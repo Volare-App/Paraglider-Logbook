@@ -725,7 +725,14 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 #bgbar .bgd div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}#bgbar .bgd .bge{color:var(--danger,#b3261e)}
 #bgbar .bgprog{height:2px;background:var(--line)}#bgbar .bgprog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 @keyframes bgrot{to{transform:rotate(360deg)}}
-.tw.gtw{overflow-x:auto!important}.hlph{margin:18px 0 6px;font-size:1rem}#hlpBk .hlph,.inbody .hlph{margin:16px 0 6px}#hlpOd ol,#hlpOd ul,#hlpBk ul,.inbody ol{padding-left:1.2em}#hlpOd>p,#hlpBk>p{margin:8px 0}.inbody ul{padding-left:1.2em}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
+.tw.gtw{overflow-x:auto!important}
+.dlg.wz{max-width:560px}.wzhd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.wzhd h2{margin:0 0 4px}.wzx{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem;cursor:pointer}
+.wzprog{font-size:.8rem;color:var(--muted);margin:2px 0 6px}.wzbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:14px}.wzbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.wzc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer}.wzc.pick{border-color:var(--accent);background:var(--sel)}.wzc[disabled]{opacity:.55;cursor:not-allowed}
+.wzc b{display:block;font-size:1.02rem;margin-bottom:4px}.wzc ul{margin:4px 0 6px;padding-left:18px}.wzc li{margin:2px 0;font-size:.9rem}.wzc .wzn{font-size:.82rem;color:var(--muted)}
+.wzbox{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--sel);font-size:.9rem}.wzwarn{background:rgba(196,81,58,.12)}
+.dlg.wz ol,.dlg.wz ul{padding-left:20px}.dlg.wz li{margin:5px 0}.wzbig{display:block;width:100%;margin:12px 0 4px;padding:12px;font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.wzbar2{margin:0 0 14px}.hlph{margin:18px 0 6px;font-size:1rem}#hlpBk .hlph,.inbody .hlph{margin:16px 0 6px}#hlpOd ol,#hlpOd ul,#hlpBk ul,.inbody ol{padding-left:1.2em}#hlpOd>p,#hlpBk>p{margin:8px 0}.inbody ul{padding-left:1.2em}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
 .gsv .gc-date{width:10.2rem}.gsv .gc-cost{width:5.6rem}.gsv .gc-cost input{text-align:right}.gsv .gc-type{width:7.8rem}.gsv .gc-by{width:9rem}.gsv .gc-x{width:2.6rem}
 .gsv textarea{resize:none;overflow:hidden;line-height:1.35;min-height:2.3em;font-family:inherit;padding:6px 8px}
 @media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.importbar button{font-size:.85rem}.bfilter input[type=search]{font-size:.85rem}.mrow .mfsx{display:none!important}}
@@ -794,6 +801,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <div class="sthead"><h2>Daten und Info</h2></div>
   <p class="sub" id="dataSum"></p>
   <div class="infobox">
+  <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button></div>
   <div id="hlpTop"></div>
   <details class="insec"><summary>Flüge hinzufügen</summary><div class="inbody">
     <p class="sub">IGC-Dateien aus dem Speicher deines Varios oder deiner Flug-App. Du kannst sie auch einfach ins Fenster ziehen.</p>
@@ -5775,7 +5783,8 @@ async function startDlg(){
   first.onclick=()=>setupPage(ov,box);
   again.onclick=()=>{box.textContent="";box.append(langRow(),el("h2","","Willkommen zurück"),chromeNote(),el("p","","Dann gib bitte den Ordner frei, den du das letzte Mal gewählt hast. Wähle im Auswahlfenster denselben Ordner wie zuvor."),accessNote(),folderGuide());
     const r=el("div","dlgbtn"),g=el("button","yes","Flugbuch-Ordner wählen"),bk=el("button","","Zurück");g.type=bk.type="button";g.onclick=()=>{$("#bDir").onclick()};bk.onclick=()=>{ov.remove();startDlg()};r.append(bk,g);box.append(r);waitFolder(ov)};
-  row.append(again,first);box.append(row);
+  const wz=el("button","","Schritt für Schritt einrichten");wz.type="button";wz.onclick=()=>wizard({parent:ov});
+  row.append(again,wz,first);box.append(row);
 }
 
 /* ---------- Startplätze (lokal: eigene Eingaben oder importierte Liste) ---------- */
@@ -6948,7 +6957,7 @@ function odStart(){
   if(odStarted)return;odStarted=true;
   Promise.resolve(odCb).then(cb=>{
     if(!odAvail()||!odLS("fb_od_on")){odUi();return}
-    if(cb==="ok"){odMsg(odL("Mit OneDrive verbunden. Der Abgleich läuft …","Connected to OneDrive. Syncing …"));odSync(true);return}
+    if(cb==="ok"){odMsg(odL("Mit OneDrive verbunden. Der Abgleich läuft …","Connected to OneDrive. Syncing …"));odSync(true);if(odLS("fb_wiz")){odLS("fb_wiz",null);setTimeout(()=>wizard({route:"od",step:9}),700)}return}
     if(cb==="error"){odUi();return}
     odSync(false,true);
   });
@@ -6962,6 +6971,86 @@ function odBind(){
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&odReady&&odLS("fb_od_on")&&Date.now()-odLastRun>120000)odSync(false)});
   addEventListener("online",()=>{if(odReady&&odLS("fb_od_on"))odSync(false)});
 }
+
+/* ---------- Einrichtungs-Assistent (Schritt für Schritt) ---------- */
+function wizard(o){
+  o=o||{};
+  const{ov,box}=startOverlay();ov.style.zIndex=110;box.classList.add("wz");
+  const L=odL,ph=isPhone,ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||""),dirOkHere=canDir&&!ph;
+  let route=o.route||"",i=o.step||0,poll=null;
+  const close=()=>{if(poll){clearInterval(poll);poll=null}ov.remove()};
+  const odOn=()=>!!odLS("fb_od_on")&&!odLS("fb_od_need");
+  const li=(arr)=>{const u=el("ul");arr.forEach(t=>u.append(el("li","",t)));return u};
+  const ol=(arr)=>{const u=el("ol");arr.forEach(t=>u.append(el("li","",t)));return u};
+  const bx=(t,w)=>el("div","wzbox"+(w?" wzwarn":""),t);
+  const appSteps=()=>{const c=el("div");c.append(el("h3","",L("Als App auf den Startbildschirm","Add to the home screen")));
+    c.append(ios?ol([L("Öffne das Flugbuch in Safari.","Open the logbook in Safari."),L("Tippe auf das Teilen-Symbol (Quadrat mit Pfeil).","Tap the Share icon (square with arrow)."),L("Wähle «Zum Home-Bildschirm».","Choose “Add to Home Screen”."),L("Tippe auf «Hinzufügen».","Tap “Add”.")])
+      :ol([L("Öffne das Flugbuch in Chrome.","Open the logbook in Chrome."),L("Tippe oben rechts auf das Menü (drei Punkte ⋮).","Tap the menu at the top right (three dots ⋮)."),L("Wähle «Zum Startbildschirm hinzufügen» oder «App installieren».","Choose “Add to Home screen” or “Install app”."),L("Tippe auf «Hinzufügen».","Tap “Add”.")]));return c};
+  /* Schritte */
+  const odSteps=()=>{
+    if(odOn())return[{t:L("Geschafft","Done"),b:c=>{
+      c.append(bx(L("Verbunden mit OneDrive. Deine Flüge werden automatisch abgeglichen.","Connected to OneDrive. Your flights are synced automatically.")));
+      if(ph){c.append(appSteps());c.append(bx(L("Hast du Flüge am Computer? Dann richte dort auch OneDrive ein (mit demselben Konto). Dann erscheinen die Flüge hier.","Do you have flights on a computer? Set up OneDrive there too (same account). Then the flights appear here.")))}
+      else{c.append(el("h3","",L("Jetzt das Handy","Now the phone")),ol([L("Öffne auf dem Handy den Link zum Flugbuch (in Chrome oder Safari).","On the phone, open the logbook link (in Chrome or Safari)."),L("Tippe auf «Einrichten (Schritt für Schritt)» und wähle OneDrive.","Tap “Set up (step by step)” and choose OneDrive."),L("Melde dich mit demselben Microsoft-Konto an. Deine Flüge erscheinen.","Sign in with the same Microsoft account. Your flights appear.")]));
+        if(dirOkHere&&!fm)c.append(bx(L("Tipp: Am Computer kannst du zusätzlich einen Flugbuch-Ordner nutzen.","Tip: on the computer you can also use a logbook folder.")))}
+    },fin:1,alt:dirOkHere&&!fm?[L("Auch Flugbuch-Ordner einrichten","Also set up a logbook folder"),()=>{route="dir";i=0;render()}]:null}];
+    return[
+    {t:L("Das brauchst du","What you need"),b:c=>{
+      c.append(bx(L("Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","At the moment, automatic sync with the phone only works via OneDrive.")));
+      c.append(li([L("Ein Microsoft-Konto. Es ist gratis. Du kannst es bei Microsoft selbst erstellen.","A Microsoft account. It is free. You can create one at Microsoft."),L("Internet.","Internet."),L("Das Flugbuch über den Link geöffnet, nicht über eine gespeicherte Datei.","The logbook opened via the link, not via a saved file.")]));
+      if(!odAvail())c.append(bx(L("Dieses Flugbuch ist nicht über die offizielle Adresse geöffnet. Öffne es über diesen Link: ","This logbook is not opened via the official address. Open it via this link: ")+OD_HOSTS[0],1));
+      if(ph)c.append(bx(L("Öffnest du den Link aus WhatsApp, einer Mail oder einer anderen App? Dann öffnet sich oft ein eingebauter Browser, in dem die Anmeldung nicht klappt. Öffne den Link dann in Chrome oder Safari (Menü ▸ «Im Browser öffnen»).","Did you open the link from WhatsApp, an email or another app? Then an in-app browser often opens, where sign-in does not work. Open the link in Chrome or Safari then (menu ▸ “Open in browser”)."),0))},need:()=>odAvail()},
+    {t:L("Bei Microsoft anmelden","Sign in at Microsoft"),b:c=>{
+      c.append(ol([L("Tippe auf «Jetzt verbinden».","Tap “Connect now”."),L("Melde dich bei Microsoft an.","Sign in at Microsoft."),L("Wenn Microsoft nach dem Zugriff fragt, wähle «Ja».","When Microsoft asks for access, choose “Yes”."),L("Danach kommst du automatisch zurück ins Flugbuch.","Afterwards you come back to the logbook automatically.")]));
+      const b=el("button","wzbig",L("Jetzt verbinden","Connect now"));b.type="button";b.disabled=!odAvail();b.onclick=()=>{odLS("fb_wiz",1);odLogin(false)};c.append(b)},hideNext:1}];
+  };
+  const dirSteps=()=>{
+    if(fm)return[{t:L("Geschafft","Done"),b:c=>dirDone(c),fin:1,alt:odOn()?null:[L("Auch Handy einrichten (OneDrive)","Also set up the phone (OneDrive)"),()=>{route="od";i=0;render()}]}];
+    return[
+    {t:L("Ordner anlegen","Create a folder"),b:c=>{
+      c.append(el("p","",L("Das ist ein normaler Ordner auf deinem Computer. Darin liegen deine Flüge. Du siehst ihn im Datei-Explorer oder Finder und kannst ihn kopieren wie jeden Ordner.","This is a normal folder on your computer. Your flights are stored in it. You see it in File Explorer or Finder and can copy it like any folder.")));
+      c.append(ol([L("Lege einen neuen Ordner an, zum Beispiel «Flugbuch» unter «Dokumente».","Create a new folder, for example “Flugbuch” in “Documents”."),L("Nimm nicht «Downloads» und nicht den Desktop.","Do not use “Downloads” or the desktop.")]));
+      c.append(bx(L("Das geht nur mit Chrome oder Edge am Computer. Am Handy brauchst du OneDrive. Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","This only works with Chrome or Edge on a computer. On the phone you need OneDrive. At the moment, automatic sync with the phone only works via OneDrive.")))}},
+    {t:L("Das fragt der Browser","What the browser asks"),b:c=>{
+      c.append(el("p","",L("Gleich fragt der Browser, ob das Flugbuch den Ordner nutzen darf. Das ist normal und sicher.","The browser will ask whether the logbook may use the folder. This is normal and safe.")));
+      c.append(ol([L("Wähle deinen Ordner und klicke «Ordner auswählen».","Pick your folder and click “Select folder”."),L("Klicke «Dateien ansehen».","Click “View files”."),L("Klicke «Änderungen speichern».","Click “Save changes”.")]));
+      c.append(bx(L("Bei jedem Start fragt der Browser wieder. Klicke dann «Ordner freigeben» und wähle «Bei jedem Besuch zulassen».","The browser asks again at every start. Then click “Allow folder” and choose “Allow on every visit”.")))}},
+    {t:L("Ordner wählen","Choose the folder"),b:c=>{
+      c.append(el("p","",L("Tippe auf den Knopf und wähle deinen Ordner.","Click the button and pick your folder.")));
+      const b=el("button","wzbig",L("Flugbuch-Ordner wählen","Choose logbook folder"));b.type="button";
+      b.onclick=()=>{try{$("#bDir").onclick()}catch(e){}if(poll)clearInterval(poll);poll=setInterval(()=>{if(fm){clearInterval(poll);poll=null;i=0;render()}},400)};c.append(b)},hideNext:1}];
+  };
+  const dirDone=c=>{c.append(bx(L("Dein Flugbuch-Ordner «","Your logbook folder “")+(dirH?dirH.name:"")+L("» ist bereit.","” is ready.")));
+    c.append(el("h3","",L("Als Nächstes","Next")),ol([L("Öffne «Einstellungen» ▸ «Daten und Info» ▸ «Flüge hinzufügen».","Open “Settings” ▸ “Data and info” ▸ “Add flights”."),L("Wähle deine IGC-Dateien. Sie werden in den Ordner kopiert.","Pick your IGC files. They are copied into the folder.")]));
+    c.append(bx(L("Für das Handy brauchst du OneDrive. Im Moment geht der automatische Abgleich mit dem Handy nur darüber.","For the phone you need OneDrive. At the moment, automatic sync with the phone only works that way.")))};
+  const choice=()=>{
+    const hd=el("div","wzhd"),x=el("button","wzx","✕");x.type="button";x.setAttribute("aria-label",L("Schliessen","Close"));x.onclick=close;
+    hd.append(el("h2","",L("Flugbuch einrichten","Set up the logbook")),x);box.append(hd);
+    box.append(el("p","",L("Wo sollen deine Flüge gespeichert werden? Wähle einen Weg.","Where should your flights be stored? Choose one way.")));
+    const mk=(k,title,pts,note,dis)=>{const b=el("button","wzc"+((k==="od"&&(ph||!dirOkHere))||(k==="dir"&&!ph&&dirOkHere&&!o.pick)?" pick":""));b.type="button";b.append(el("b","",title),li(pts));if(note)b.append(el("div","wzn",note));b.disabled=!!dis;if(!dis)b.onclick=()=>{route=k;i=0;render()};return b};
+    box.append(mk("od",L("Handy und Computer abgleichen (OneDrive)","Sync phone and computer (OneDrive)"),[L("Dieselben Flüge auf Handy und Computer, automatisch.","The same flights on phone and computer, automatically."),L("Sicherung in der Cloud, auch wenn ein Gerät verloren geht.","Backup in the cloud, even if a device is lost."),L("Mit jedem Browser und als Handy-App.","With any browser and as a phone app.")],L("Du brauchst ein kostenloses Microsoft-Konto. Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","You need a free Microsoft account. At the moment, automatic sync with the phone only works via OneDrive.")));
+    box.append(mk("dir",L("Flugbuch-Ordner (nur Computer)","Logbook folder (computer only)"),[L("Kein Konto nötig. Alles bleibt auf deinem Computer.","No account needed. Everything stays on your computer."),L("Deine Flüge sind normale Dateien, die du selbst kopieren und sichern kannst.","Your flights are normal files you can copy and back up yourself."),L("Die Flüge bleiben, auch wenn du die Browserdaten löschst.","The flights stay even if you clear browser data.")],dirOkHere?L("Nur mit Chrome oder Edge am Computer. Für das Handy brauchst du OneDrive.","Only with Chrome or Edge on a computer. For the phone you need OneDrive."):L("Nur am Computer mit Chrome oder Edge.","Only on a computer with Chrome or Edge."),!dirOkHere));
+    box.append(el("p","wzn",L("Tipp: Am Computer kannst du beides nutzen: den Ordner und OneDrive fürs Handy.","Tip: on the computer you can use both: the folder and OneDrive for the phone.")));
+  };
+  function render(){
+    box.textContent="";
+    if(!route){choice();return}
+    const st=(route==="od"?odSteps():dirSteps()),n=st.length,cur=st[Math.min(i,n-1)];i=Math.min(i,n-1);
+    const hd=el("div","wzhd"),x=el("button","wzx","✕");x.type="button";x.setAttribute("aria-label",L("Schliessen","Close"));x.onclick=close;
+    hd.append(el("h2","",cur.t),x);box.append(hd);
+    if(n>1){box.append(el("div","wzprog",L("Schritt ","Step ")+(i+1)+L(" von "," of ")+n));const bar=el("div","wzbar"),f=el("i");f.style.width=Math.round((i+1)/n*100)+"%";bar.append(f);box.append(bar)}
+    const c=el("div");box.append(c);cur.b(c);
+    const row=el("div","dlgbtn"),bk=el("button","",L("Zurück","Back"));bk.type="button";
+    bk.onclick=()=>{if(poll){clearInterval(poll);poll=null}if(i>0)i--;else route="";render()};row.append(bk);
+    if(cur.alt){const a=el("button","",cur.alt[0]);a.type="button";a.onclick=cur.alt[1];row.append(a)}
+    if(cur.fin){const f=el("button","yes",L("Fertig","Finish"));f.type="button";f.onclick=()=>{const par=o.parent;close();if(route==="dir"&&fm&&par){par.remove();let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)deskOffer()}else if(par&&route==="od"&&!(canDir&&!fm)){par.remove()}};row.append(f)}
+    else if(!cur.hideNext){const nx=el("button","yes",L("Weiter","Next"));nx.type="button";nx.disabled=cur.need?!cur.need():false;nx.onclick=()=>{i++;render()};row.append(nx)}
+    box.append(row);
+  }
+  if(!route&&ph&&!dirOkHere&&o.auto){route="od"}
+  render();
+}
+$("#bWiz").onclick=()=>wizard();
 /* Handy: Startfenster ohne Ordnerwahl */
 function phoneDlg(){
   let seen=false;try{seen=localStorage.getItem("fb_phone")==="1"}catch(e){}
@@ -6972,7 +7061,8 @@ function phoneDlg(){
   box.append(el("p","sub","Tipp: Im Chrome-Menü (⋮) «Zum Startbildschirm hinzufügen» wählen, dann öffnet sich das Flugbuch wie eine App."));
   const row=el("div","dlgbtn"),a=el("button","yes",odAvail()?"Mit OneDrive verbinden":"Los geht's"),b=el("button","","Ohne OneDrive starten");a.type=b.type="button";
   a.onclick=()=>{if(odAvail()){try{localStorage.setItem("fb_phone","1")}catch(e){}odLogin(false)}else done()};
-  b.onclick=done;if(odAvail())row.append(b,a);else row.append(a);box.append(row);
+  b.onclick=done;const w=el("button","","Schritt für Schritt einrichten");w.type="button";w.onclick=()=>{try{localStorage.setItem("fb_phone","1")}catch(e){}ov.remove();wizard({route:"od"})};
+  if(odAvail())row.append(b,w,a);else row.append(w,a);box.append(row);
 }
 odCb=odCallback();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -7079,7 +7169,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
-EN["OneDrive-Abgleich"]="OneDrive sync";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · gespeichert im Browser dieses Geräts"]=" · stored in this device's browser";EN["Auf diesem Gerät speichert das Flugbuch im Browser. Einen Flugbuch-Ordner gibt es nur in Chrome oder Edge am Computer. Mit dem OneDrive-Abgleich bleiben Handy und Computer auf demselben Stand."]="On this device the logbook stores data in the browser. A logbook folder only exists in Chrome or Edge on a computer. With OneDrive sync, phone and computer stay up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
+EN["OneDrive-Abgleich"]="OneDrive sync";EN["Einrichten (Schritt für Schritt)"]="Set up (step by step)";EN["Schritt für Schritt einrichten"]="Set up step by step";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · gespeichert im Browser dieses Geräts"]=" · stored in this device's browser";EN["Auf diesem Gerät speichert das Flugbuch im Browser. Einen Flugbuch-Ordner gibt es nur in Chrome oder Edge am Computer. Mit dem OneDrive-Abgleich bleiben Handy und Computer auf demselben Stand."]="On this device the logbook stores data in the browser. A logbook folder only exists in Chrome or Edge on a computer. With OneDrive sync, phone and computer stay up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
   EN["Gleicht dein Flugbuch zwischen Handy und Computer über dein privates OneDrive ab. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts."]="Syncs your logbook between phone and computer via your private OneDrive. The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else.";
   EN["Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen werden noch nicht übertragen. Auf jedem Gerät: einmal verbinden, dann läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Pro Eintrag gilt die jüngste Änderung."]="Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos of flights are not transferred yet. On each device: connect once, then the sync runs by itself when you open the logbook and after changes. For each entry the most recent change wins.";
   EN["Willkommen im Flugbuch"]="Welcome to the logbook";EN["Auf diesem Gerät speichert das Flugbuch deine Flüge im Browser."]="On this device the logbook stores your flights in the browser.";
