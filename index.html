@@ -5637,7 +5637,7 @@ function renderPrefs(){
   const pw=el("div"),pl=el("label"),pc=el("input");pc.type="checkbox";pc.id="p_perf";try{pc.checked=localStorage.getItem("fb_perf")==="1"}catch(e){}pl.htmlFor=pc.id;pl.className="opt";pl.append(pc," Leistungsanzeige in der Pilotenansicht (Bilder pro Sekunde, Auflösung)");pc.onchange=()=>{try{localStorage.setItem("fb_perf",pc.checked?"1":"0")}catch(e){}};pw.append(pl);
   sect("Darstellung",[tw,lw,pw]);
 }
-const LINK="https://marcellipp.github.io/Volare-Flugbuch/";
+const LINK="https://volare-app.github.io/Paraglider-Logbook/";
 function installApp(){const e=window.__bip;if(!e)return;e.prompt();window.__bip=null;setTimeout(()=>{if(view==="data")renderHelp()},400)}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;if(typeof view!=="undefined"&&view==="data")renderHelp()});
 async function saveSelfFile(){const msg=$("#msg");try{await(downloads||LOCALDL).save({filename:fileName(),data:SELF_SRC});msg.textContent="Datei «"+fileName()+"» gespeichert."}catch(e){msg.textContent="Speichern abgebrochen."}}
@@ -6739,7 +6739,7 @@ $("#bDirSync").onclick=()=>fm?loadFolder():dirSync();
 /* ---------- Start ---------- */
 /* ---------- OneDrive-Abgleich (Handy und Computer über einen eigenen App-Ordner in OneDrive) ---------- */
 const OD_CLIENT="43800bda-b705-47ff-aa30-42e76f9744d3";
-const OD_HOSTS=["https://marcellipp.github.io/Volare-Flugbuch/"];
+const OD_HOSTS=["https://volare-app.github.io/Paraglider-Logbook/"];
 const OD_AUTH="https://login.microsoftonline.com/consumers/oauth2/v2.0/";
 const OD_ROOT="https://graph.microsoft.com/v1.0/me/drive/special/approot";
 const OD_SCOPE="Files.ReadWrite.AppFolder offline_access";
