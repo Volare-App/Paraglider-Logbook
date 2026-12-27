@@ -1617,6 +1617,7 @@ function dropZone(){
 }
 function renderList(){
   const L=$("#list");L.textContent="";L.hidden=!!flights.length;$(".grid").classList.add("one");
+  if(!flights.length&&!fgMode&&(()=>{try{return odRun||(odLS("fb_od_on")&&!odDone)}catch(e){return false}})()){const d=el("div","empty");d.append(el("strong","",odL("Flüge werden geladen …","Loading flights …")),el("span","",odL("Deine Flüge werden von OneDrive geladen. Das kann einen Moment dauern.","Your flights are being loaded from OneDrive. This can take a moment.")));L.append(d);return}
   if(!flights.length){const d=el("div","empty");d.append(el("strong","",fgMode?"Noch keine fremden Flüge":"Noch keine Flüge"),el("span","","Wähle IGC-Dateien aus oder ziehe sie hierher. Du findest sie im Speicher deines Varios (per USB), in XCTrack oder auf deinem Flugportal."));if(typeof mobQ!=="undefined"&&mobQ.matches){const ib=el("button","btn yes","Flug importieren");ib.type="button";ib.style.marginTop="16px";ib.onclick=()=>{const fi=$("#file");if(fi)fi.click()};d.append(el("div","",""));d.lastChild.append(ib)}d.append(dropZone());L.append(d);return}
   for(const f of flights){
     const b=el("button","row");b.setAttribute("aria-current",f.id===sel);
@@ -6744,7 +6745,7 @@ const OD_ROOT="https://graph.microsoft.com/v1.0/me/drive/special/approot";
 const OD_SCOPE="Files.ReadWrite.AppFolder offline_access";
 const OD_SKIP=new Set(["ter","media","videos"]);
 const odL=(d,e)=>prefs.lang==="en"?e:d;
-let odTimer=0,odApplying=false,odRun=false,odReady=false,odStarted=false,odLater=false,odLastRun=0,odCb=null;
+let odTimer=0,odDone=false,odApplying=false,odRun=false,odReady=false,odStarted=false,odLater=false,odLastRun=0,odCb=null;
 const odRedirect=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 const odAvail=()=>!!OD_CLIENT&&location.protocol==="https:"&&OD_HOSTS.includes(odRedirect());
 const odLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
@@ -7015,7 +7016,7 @@ async function odSync(manual,atStart){
     }else if(e instanceof TypeError)odMsg(odL("OneDrive ist gerade nicht erreichbar. Der Abgleich wird später wiederholt.","OneDrive is not reachable right now. The sync will be retried later."));
     else if(e&&e.status===403)odMsg(odL("OneDrive hat den Zugriff verweigert. Bitte neu anmelden.","OneDrive denied access. Please sign in again."));
     else odMsg(odL("Abgleich mit OneDrive fehlgeschlagen: ","Sync with OneDrive failed: ")+(e&&e.message||e));
-  }finally{odRun=false;odUi();BG.fin("od",odOk)}
+  }finally{odRun=false;odDone=true;odUi();BG.fin("od",odOk);try{if(!flights.length&&!fgMode)renderList()}catch(x){}}
 }
 document.addEventListener("focusout",()=>{if(odLater){const a=odLater;setTimeout(()=>{if(odLater&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){odLater=false;odRender(a)}},400)}});
 function odUi(){
@@ -7035,9 +7036,9 @@ function odStart(){
   odReady=true;odUi();
   if(odStarted)return;odStarted=true;
   Promise.resolve(odCb).then(cb=>{
-    if(!odAvail()||!odLS("fb_od_on")){odUi();return}
+    if(!odAvail()||!odLS("fb_od_on")){odDone=true;odUi();return}
     if(cb==="ok"){odMsg(odL("Mit OneDrive verbunden. Der Abgleich läuft …","Connected to OneDrive. Syncing …"));odSync(true);if(odLS("fb_wiz")){odLS("fb_wiz",null);setTimeout(()=>wizard({route:"od",step:9}),700)}return}
-    if(cb==="error"){odUi();return}
+    if(cb==="error"){odDone=true;odUi();return}
     odSync(false,true);
   });
 }
