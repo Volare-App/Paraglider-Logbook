@@ -1606,7 +1606,7 @@ function renderTotals(){
 function dropZone(){
   const z=el("div","dropzone");z.tabIndex=0;z.setAttribute("role","button");
   const a=el("strong","","IGC-Dateien hierher ziehen"),b=el("span","","oder klicken, um sie auszuwählen");a.style.display=b.style.display="block";
-  z.append(a,b);z.style.cssText="margin:10px 0;padding:20px 16px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);cursor:pointer;max-width:860px";
+  z.append(a,b);z.style.cssText="margin:10px auto;padding:20px 16px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);cursor:pointer;max-width:860px";
   if(typeof mobQ!=="undefined"&&mobQ.matches){a.textContent="Flug hochladen (IGC)";b.remove();z.style.cssText="margin:10px 0;padding:13px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:12px;text-align:center;cursor:pointer;font-weight:600;max-width:860px"}
   const on=v=>{z.style.borderColor=v?"var(--accent)":"var(--line)";z.style.background=v?"var(--sel)":""};
   const pick=()=>{const fi=$("#file");if(fi)fi.click()};
@@ -1617,7 +1617,7 @@ function dropZone(){
 }
 function renderList(){
   const L=$("#list");L.textContent="";L.hidden=!!flights.length;$(".grid").classList.add("one");
-  if(!flights.length){const d=el("div","empty");d.append(el("strong","",fgMode?"Noch keine fremden Flüge":"Noch keine Flüge"),el("span","","Wähle IGC-Dateien aus oder ziehe sie hierher. Du findest sie im Speicher deines Varios (per USB), in XCTrack oder auf deinem Flugportal."));{const ib=el("button","btn yes","Flug importieren");ib.type="button";ib.style.marginTop="16px";ib.onclick=()=>{const fi=$("#file");if(fi)fi.click()};d.append(el("div","",""));d.lastChild.append(ib)}d.append(dropZone());L.append(d);return}
+  if(!flights.length){const d=el("div","empty");d.append(el("strong","",fgMode?"Noch keine fremden Flüge":"Noch keine Flüge"),el("span","","Wähle IGC-Dateien aus oder ziehe sie hierher. Du findest sie im Speicher deines Varios (per USB), in XCTrack oder auf deinem Flugportal."));if(typeof mobQ!=="undefined"&&mobQ.matches){const ib=el("button","btn yes","Flug importieren");ib.type="button";ib.style.marginTop="16px";ib.onclick=()=>{const fi=$("#file");if(fi)fi.click()};d.append(el("div","",""));d.lastChild.append(ib)}d.append(dropZone());L.append(d);return}
   for(const f of flights){
     const b=el("button","row");b.setAttribute("aria-current",f.id===sel);
     b.append(el("span","d",fDT(f)),el("span","r",fDur(f.dur)),(()=>{const sp=el("span","s",(f.foreign&&f.fpilot?f.fpilot+" · ":"")+(f.site||"Ohne Startplatz")+(f.tandem?" (Tandem"+(f.guest?", "+f.guest:"")+")":""));const fg=f.country?flag(f.country):null;if(fg){fg.classList.add("flr");sp.append(fg)}return sp})(),el("span","s r",f.manual?"ohne Flugspur":km(dsc(f))+(f.xc?" · "+dec(f.xc.pts,1)+" P":"")));
