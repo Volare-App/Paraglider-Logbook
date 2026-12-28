@@ -732,7 +732,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 .wzc b{display:block;font-size:1.02rem;margin-bottom:4px}.wzc ul{margin:4px 0 6px;padding-left:18px}.wzc li{margin:2px 0;font-size:.9rem}.wzc .wzn{font-size:.82rem;color:var(--muted)}
 .wzbox{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--sel);font-size:.9rem}.wzwarn{background:rgba(196,81,58,.12)}
 .dlg.wz ol,.dlg.wz ul{padding-left:20px}.dlg.wz li{margin:5px 0}.wzbig{display:block;width:100%;margin:12px 0 4px;padding:12px;font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--accent);color:#fff;cursor:pointer}
-.wzbar2{margin:0 0 14px}.hlph{margin:18px 0 6px;font-size:1rem}#hlpBk .hlph,.inbody .hlph{margin:16px 0 6px}#hlpOd ol,#hlpOd ul,#hlpBk ul,.inbody ol{padding-left:1.2em}#hlpOd>p,#hlpBk>p{margin:8px 0}.inbody ul{padding-left:1.2em}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
+.wzbox .gacts{margin-top:10px}.wzbox>.sub{margin-top:10px}.wzbar2{margin:0 0 14px}.hlph{margin:18px 0 6px;font-size:1rem}#hlpBk .hlph,.inbody .hlph{margin:16px 0 6px}#hlpOd ol,#hlpOd ul,#hlpBk ul,.inbody ol{padding-left:1.2em}#hlpOd>p,#hlpBk>p{margin:8px 0}.inbody ul{padding-left:1.2em}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
 .gsv .gc-date{width:10.2rem}.gsv .gc-cost{width:5.6rem}.gsv .gc-cost input{text-align:right}.gsv .gc-type{width:7.8rem}.gsv .gc-by{width:9rem}.gsv .gc-x{width:2.6rem}
 .gsv textarea{resize:none;overflow:hidden;line-height:1.35;min-height:2.3em;font-family:inherit;padding:6px 8px}
 @media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.importbar button{font-size:.85rem}.bfilter input[type=search]{font-size:.85rem}.mrow .mfsx{display:none!important}}
@@ -804,14 +804,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button><button type="button" class="ghost" id="bMig" hidden>Vorhandenes Flugbuch auf OneDrive übernehmen</button></div>
   <div id="hlpTop"></div>
   <input type="file" id="file" accept=".igc,.IGC" multiple hidden>
-  <details class="insec" id="odSec"><summary>Handy und Computer abgleichen (OneDrive)</summary><div class="inbody">
-    <div id="hlpOd"></div>
-    <p class="sub" id="odSt"></p>
-    <div class="gacts"><button type="button" id="odConn">Mit OneDrive verbinden</button><button type="button" id="odSync" hidden>Jetzt abgleichen</button><button type="button" id="odOff" hidden>Trennen</button></div></div></details>
-  <details class="insec"><summary>Flugbuch-Ordner (nur Computer)</summary><div class="inbody">
-    <div id="hlpDir"></div>
-    <p class="sub" id="dataDir"></p>
-    <div class="gacts"><button id="bDir" hidden title="Ordner für dein ganzes Flugbuch wählen. Dort liegen die IGC-Dateien und deine Eingaben (Flugbuddys, Startplätze, Notizen, Schirme in der Datei flugbuch-daten.json). Neue Flüge und Änderungen werden dort automatisch gespeichert.">Flugbuch-Ordner wählen</button><button id="bDirSync" hidden title="Neue IGC-Dateien aus dem Ordner einlesen">Mit Flugbuch-Ordner abgleichen</button><button id="bUnhide" hidden>Ausgeblendete Flüge einblenden</button></div></div></details>
+  <div id="ctlHold" hidden><p class="sub" id="odSt"></p><div class="gacts" id="odActs"><button type="button" id="odConn">Mit OneDrive verbinden</button><button type="button" id="odSync" hidden>Jetzt abgleichen</button><button type="button" id="odOff" hidden>Trennen</button></div><p class="sub" id="dataDir"></p><div class="gacts" id="dirActs"><button id="bDir" hidden title="Ordner für dein ganzes Flugbuch wählen. Dort liegen die IGC-Dateien und deine Eingaben (Flugbuddys, Startplätze, Notizen, Schirme in der Datei flugbuch-daten.json). Neue Flüge und Änderungen werden dort automatisch gespeichert.">Flugbuch-Ordner wählen</button><button id="bDirSync" hidden title="Neue IGC-Dateien aus dem Ordner einlesen">Mit Flugbuch-Ordner abgleichen</button><button id="bUnhide" hidden>Ausgeblendete Flüge einblenden</button></div></div>
   <details class="insec"><summary>Sichern und exportieren</summary><div class="inbody">
     <div id="hlpBk"></div>
     <p class="sub" id="dataBk"></p>
@@ -5651,6 +5644,7 @@ function whereStatus(c){
     }).catch(()=>{})}catch(e){}
   }
   if(!(fm&&dirH)&&!od)box.append(el("div","",L("Noch kein Speicherort eingerichtet. Richte einen Flugbuch-Ordner oder OneDrive ein.","No storage set up yet. Set up a logbook folder or OneDrive.")));
+  ["odSt","odActs","dirActs"].forEach(id=>{const x=document.getElementById(id);if(x)box.append(x)});
   c.append(box);
 }
 function renderHelp(){
@@ -5658,6 +5652,7 @@ function renderHelp(){
   const keep=x=>{const o=x&&x.querySelector&&[...x.querySelectorAll("details")].filter(d=>d.open&&d.id).map(d=>d.id);return o||[]};
   const top=$("#hlpTop"),bot=$("#hlpBottom"),od=$("#hlpOd"),bk=$("#hlpBk"),dr=$("#hlpDir");if(!top||!bot)return;
   const was=new Set([...keep(top),...keep(bot)]);
+  {const h=$("#ctlHold");if(h)["odSt","odActs","dirActs"].forEach(id=>{const x=document.getElementById(id);if(x)h.append(x)})}
   top.textContent="";bot.textContent="";if(od)od.textContent="";if(bk)bk.textContent="";if(dr)dr.textContent="";
   top.append(hlpSec(B.start[0],F("start"),true,"hStart"));
   top.append(hlpSec(B.where[0],c=>{whereStatus(c);infoRender(c,B.where[1])},false,"hWhere"));
