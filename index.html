@@ -5412,15 +5412,15 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.2",INFO_V="21.12.2026";
+const APP_VERSION="11.3",INFO_V="28.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Pilotenansicht mit Verfolger-Kamera, Vario-Fenster und eigenem Dummy-Schirm in Rot und Grün",
-  "Flugbuddys aus IGC-Dateien erscheinen automatisch unter «Fremde Flüge», mit Pilotenname, Startplatz und Land",
-  "3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzoomen beim Abspielen und schärferem Luftbild bei langen Flügen",
-  "Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch",
-  "Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört",
-  "Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"
+  "Beim ersten Öffnen richtest du den Speicherort ein: einen Flugbuch-Ordner auf dem Computer oder OneDrive. Die Einrichtung führt dich Schritt für Schritt.",
+  "Ein vorhandenes Flugbuch mit Flugbuch-Ordner lässt sich auf OneDrive übernehmen, mit Fotos, Videos und fremden Flügen",
+  "Fotos und Videos werden mit OneDrive abgeglichen",
+  "Programm-Datei als Reserve speichern, falls der Link nicht mehr geht, und Flüge aus dem OneDrive-Ordner in einen Flugbuch-Ordner einlesen",
+  "«Daten und Info» ist übersichtlicher: Alle Reiter sind immer sichtbar, und die Box «Dein Speicherort jetzt» zeigt deinen Speicherort mit den Knöpfen zum Verbinden und Abgleichen",
+  "Hilfetexte überarbeitet und präzisiert"
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7528,6 +7528,12 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Beim ersten Öffnen richtest du den Speicherort ein: einen Flugbuch-Ordner auf dem Computer oder OneDrive. Die Einrichtung führt dich Schritt für Schritt."]="When you open the logbook for the first time, you set up the storage: a logbook folder on the computer or OneDrive. The setup guides you step by step.";
+EN["Ein vorhandenes Flugbuch mit Flugbuch-Ordner lässt sich auf OneDrive übernehmen, mit Fotos, Videos und fremden Flügen"]="An existing logbook with a logbook folder can be moved to OneDrive, with photos, videos and foreign flights";
+EN["Fotos und Videos werden mit OneDrive abgeglichen"]="Photos and videos are synced with OneDrive";
+EN["Programm-Datei als Reserve speichern, falls der Link nicht mehr geht, und Flüge aus dem OneDrive-Ordner in einen Flugbuch-Ordner einlesen"]="Save the program file as a backup in case the link stops working, and read flights from the OneDrive folder into a logbook folder";
+EN["«Daten und Info» ist übersichtlicher: Alle Reiter sind immer sichtbar, und die Box «Dein Speicherort jetzt» zeigt deinen Speicherort mit den Knöpfen zum Verbinden und Abgleichen"]="“Data and info” is clearer: all tabs are always visible, and the box “Your storage now” shows your storage with the buttons to connect and sync";
+EN["Hilfetexte überarbeitet und präzisiert"]="Help texts revised and made more precise";
 EN["OneDrive-Abgleich"]="OneDrive sync";EN["Aus OneDrive-Ordner einlesen"]="Read from OneDrive folder";EN["Vorhandenes Flugbuch auf OneDrive übernehmen"]="Move an existing logbook to OneDrive";EN["Einrichten (Schritt für Schritt)"]="Set up (step by step)";EN["Schritt für Schritt einrichten"]="Set up step by step";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · abgeglichen mit OneDrive"]=" · synced with OneDrive";EN[" · noch kein Speicherort eingerichtet (Flugbuch-Ordner oder OneDrive)"]=" · no storage set up yet (logbook folder or OneDrive)";EN["Auf diesem Gerät gibt es keinen Flugbuch-Ordner (den gibt es nur in Chrome oder Edge am Computer). Hier speichert das Programm dein Flugbuch automatisch in OneDrive. So bleiben Handy und Computer auf demselben Stand."]="On this device there is no logbook folder (it only exists in Chrome or Edge on a computer). Here the program saves your logbook automatically in OneDrive. This keeps phone and computer up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
   EN["Gleicht dein Flugbuch zwischen Handy und Computer über dein privates OneDrive ab. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts."]="Syncs your logbook between phone and computer via your private OneDrive. The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else.";
   EN["Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen werden noch nicht übertragen. Auf jedem Gerät: einmal verbinden, dann läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Pro Eintrag gilt die jüngste Änderung."]="Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos of flights are not transferred yet. On each device: connect once, then the sync runs by itself when you open the logbook and after changes. For each entry the most recent change wins.";
