@@ -5765,7 +5765,8 @@ async function startDlg(){
   let ok=false;
   if(canDir&&fm){try{ok=await dirOk(false)}catch(e){}}
   let skip=false;try{skip=localStorage.getItem("fb_nodir")==="1"}catch(e){}
-  if(ok||(!fm&&skip))return;
+  let odOn0=false;try{odOn0=!!odLS("fb_od_on")}catch(e){}
+  if(ok||(!fm&&(skip||odOn0)))return;
   const{ov,box}=startOverlay();
   if(!canDir&&window.self===window.top){ov.remove();phoneDlg();return}
   if(!canDir){
@@ -7059,7 +7060,9 @@ function wizard(o){
   const L=odL,ph=isPhone,ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||""),dirOkHere=canDir&&!ph;
   let route=o.route||"",i=o.step||0,poll=null;
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
-  const close=()=>{if(poll){clearInterval(poll);poll=null}ov.remove()};
+  const close=()=>{if(poll){clearInterval(poll);poll=null}ov.remove();if(o.parent)o.parent.remove();
+    /* Willkommensfenster nicht stehen lassen (sonst Endlosschleife) */
+    document.querySelectorAll(".ovl").forEach(x=>{if(x!==ov&&x.style.zIndex==="90")x.remove()})};
   const odOn=()=>!!odLS("fb_od_on")&&!odLS("fb_od_need");
   const li=(arr)=>{const u=el("ul");arr.forEach(t=>u.append(el("li","",t)));return u};
   const ol=(arr)=>{const u=el("ol");arr.forEach(t=>u.append(el("li","",t)));return u};
@@ -7132,7 +7135,7 @@ function wizard(o){
     const row=el("div","dlgbtn"),bk=el("button","",L("Zurück","Back"));bk.type="button";
     bk.onclick=()=>{if(poll){clearInterval(poll);poll=null}if(i>0)i--;else route="";render()};row.append(bk);
     if(cur.alt){const a=el("button","",cur.alt[0]);a.type="button";a.onclick=cur.alt[1];row.append(a)}
-    if(cur.fin){const f=el("button","yes",L("Fertig","Finish"));f.type="button";f.onclick=()=>{const par=o.parent;close();if(route==="dir"&&fm&&par){par.remove();let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)deskOffer()}else if(par&&route==="od"&&!(canDir&&!fm)){par.remove()}};row.append(f)}
+    if(cur.fin){const f=el("button","yes",L("Fertig","Finish"));f.type="button";f.onclick=()=>{const par=o.parent;close();if(route==="dir"&&fm){let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)deskOffer()}};row.append(f)}
     else if(!cur.hideNext){const nx=el("button","yes",L("Weiter","Next"));nx.type="button";nx.disabled=cur.need?!cur.need():false;nx.onclick=()=>{i++;render()};row.append(nx)}
     box.append(row);
   }
