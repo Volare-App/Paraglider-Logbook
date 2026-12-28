@@ -1618,7 +1618,7 @@ function dropZone(){
 function renderList(){
   const L=$("#list");L.textContent="";L.hidden=!!flights.length;$(".grid").classList.add("one");
   if(!flights.length&&!fgMode&&(()=>{try{return odRun||(odLS("fb_od_on")&&!odDone)}catch(e){return false}})()){const d=el("div","empty");d.append(el("strong","",odL("Flüge werden geladen …","Loading flights …")),el("span","",odL("Deine Flüge werden von OneDrive geladen. Das kann einen Moment dauern.","Your flights are being loaded from OneDrive. This can take a moment.")));L.append(d);return}
-  if(!flights.length){const d=el("div","empty");d.append(el("strong","",fgMode?"Noch keine fremden Flüge":"Noch keine Flüge"),el("span","","Wähle IGC-Dateien aus oder ziehe sie hierher. Du findest sie im Speicher deines Varios (per USB), in XCTrack oder auf deinem Flugportal."));if(typeof mobQ!=="undefined"&&mobQ.matches){const ib=el("button","btn yes","Flug importieren");ib.type="button";ib.style.marginTop="16px";ib.onclick=()=>{const fi=$("#file");if(fi)fi.click()};d.append(el("div","",""));d.lastChild.append(ib)}d.append(dropZone());L.append(d);return}
+  if(!flights.length){const d=el("div","empty");d.append(el("strong","",fgMode?"Noch keine fremden Flüge":"Noch keine Flüge"),el("span","","Wähle IGC-Dateien aus oder ziehe sie hierher. Du findest sie im Speicher deines Varios (per USB), in XCTrack oder auf deinem Flugportal."));try{if(!fgMode&&mobQ.matches&&odLS("fb_od_on")){const hb=el("div","",odL("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here."));hb.style.marginTop="10px";d.append(hb)}}catch(e){}if(typeof mobQ!=="undefined"&&mobQ.matches){const ib=el("button","btn yes","Flug importieren");ib.type="button";ib.style.marginTop="16px";ib.onclick=()=>{const fi=$("#file");if(fi)fi.click()};d.append(el("div","",""));d.lastChild.append(ib)}d.append(dropZone());L.append(d);return}
   for(const f of flights){
     const b=el("button","row");b.setAttribute("aria-current",f.id===sel);
     b.append(el("span","d",fDT(f)),el("span","r",fDur(f.dur)),(()=>{const sp=el("span","s",(f.foreign&&f.fpilot?f.fpilot+" · ":"")+(f.site||"Ohne Startplatz")+(f.tandem?" (Tandem"+(f.guest?", "+f.guest:"")+")":""));const fg=f.country?flag(f.country):null;if(fg){fg.classList.add("flr");sp.append(fg)}return sp})(),el("span","s r",f.manual?"ohne Flugspur":km(dsc(f))+(f.xc?" · "+dec(f.xc.pts,1)+" P":"")));
@@ -5766,7 +5766,7 @@ async function startDlg(){
   if(canDir&&fm){try{ok=await dirOk(false)}catch(e){}}
   let skip=false;try{skip=localStorage.getItem("fb_nodir")==="1"}catch(e){}
   let odOn0=false;try{odOn0=!!odLS("fb_od_on")}catch(e){}
-  if(ok||(!fm&&(skip||odOn0)))return;
+  if(ok||(!fm&&odOn0))return;
   const{ov,box}=startOverlay();
   if(!canDir&&window.self===window.top){ov.remove();phoneDlg();return}
   if(!canDir){
@@ -7120,7 +7120,7 @@ function odBind(){
   c.onclick=()=>{if(!odAvail())return;odLogin(false)};
   s.onclick=()=>odSync(true);
   o.onclick=async()=>{if(!await askConfirm(odL("Die Verbindung zu OneDrive trennen?\n\nDeine Flüge bleiben auf diesem Gerät. Die Dateien in OneDrive werden nicht gelöscht.","Disconnect from OneDrive?\n\nYour flights stay on this device. The files in OneDrive are not deleted."),odL("Trennen","Disconnect")))return;
-    ["fb_od","fb_od_on","fb_od_need","fb_od_hash","fb_od_last"].forEach(k=>odLS(k,null));odUi();odMsg(odL("Von OneDrive getrennt.","Disconnected from OneDrive."))};
+    ["fb_od","fb_od_on","fb_od_need","fb_od_hash","fb_od_last"].forEach(k=>odLS(k,null));odUi();odMsg(odL("Von OneDrive getrennt.","Disconnected from OneDrive."));if(!fm)setTimeout(startDlg,300)};
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&odReady&&odLS("fb_od_on")&&Date.now()-odLastRun>120000)odSync(false)});
   addEventListener("online",()=>{if(odReady&&odLS("fb_od_on"))odSync(false)});
 }
@@ -7242,9 +7242,10 @@ function wizard(o){
   const L=odL,ph=isPhone,ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||""),dirOkHere=canDir&&!ph;
   let route=o.route||"",i=o.step||0,poll=null;
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
-  const close=()=>{if(poll){clearInterval(poll);poll=null}ov.remove();if(o.parent)o.parent.remove();
-    /* Willkommensfenster nicht stehen lassen (sonst Endlosschleife) */
-    document.querySelectorAll(".ovl").forEach(x=>{if(x!==ov&&x.style.zIndex==="90")x.remove()})};
+  const close=()=>{if(poll){clearInterval(poll);poll=null}ov.remove();
+    /* Willkommensfenster bleibt, bis ein Flugbuch-Ordner oder OneDrive aktiv ist */
+    let done=!!fm;try{done=done||!!odLS("fb_od_on")}catch(e){}
+    if(done){if(o.parent)o.parent.remove();document.querySelectorAll(".ovl").forEach(x=>{if(x!==ov&&x.style.zIndex==="90")x.remove()})}};
   const odOn=()=>!!odLS("fb_od_on")&&!odLS("fb_od_need");
   const li=(arr)=>{const u=el("ul");arr.forEach(t=>u.append(el("li","",t)));return u};
   const ol=(arr)=>{const u=el("ol");arr.forEach(t=>u.append(el("li","",t)));return u};
@@ -7264,6 +7265,7 @@ function wizard(o){
     {t:L("Das brauchst du","What you need"),b:c=>{
       c.append(bx(L("Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","At the moment, automatic sync with the phone only works via OneDrive.")));
       c.append(li([L("Ein Microsoft-Konto. Hast du keines, kannst du es bei Microsoft erstellen.","A Microsoft account. If you do not have one, you can create it at Microsoft."),L("Internet.","Internet."),L("Das Flugbuch über den Link geöffnet, nicht über eine gespeicherte Datei.","The logbook opened via the link, not via a saved file.")]));
+      if(ph)c.append(bx(L("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here.")));
       if(!odAvail())c.append(bx(L("Dieses Flugbuch ist nicht über die offizielle Adresse geöffnet. Öffne es über diesen Link: ","This logbook is not opened via the official address. Open it via this link: ")+OD_HOSTS[0],1));
       if(ph)c.append(bx(L("Öffnest du den Link aus WhatsApp, einer Mail oder einer anderen App? Dann öffnet sich oft ein eingebauter Browser, in dem die Anmeldung nicht klappt. Öffne den Link dann in Chrome oder Safari (Menü ▸ «Im Browser öffnen»).","Did you open the link from WhatsApp, an email or another app? Then an in-app browser often opens, where sign-in does not work. Open the link in Chrome or Safari then (menu ▸ “Open in browser”)."),0))},need:()=>odAvail()},
     {t:L("Bei Microsoft anmelden","Sign in at Microsoft"),b:c=>{
@@ -7329,18 +7331,18 @@ function wizard(o){
 $("#bWiz").onclick=()=>wizard();{const b=$("#bMig");b.hidden=!(canDir&&!isPhone);b.onclick=()=>odMigrate()}
 /* Handy: Startfenster ohne Ordnerwahl */
 function phoneDlg(){
-  let seen=false;try{seen=localStorage.getItem("fb_phone")==="1"}catch(e){}
-  if(seen||odLS("fb_od_on"))return;
+  if(odLS("fb_od_on"))return;
   const{ov,box}=startOverlay();
   const main=()=>{box.textContent="";
     box.append(langRow(),el("h2","",odL("Willkommen im Flugbuch","Welcome to the logbook")));
     box.append(el("p","",isPhone?odL("Am Handy funktioniert das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne es am Computer in Chrome oder Edge.","On the phone, the logbook only works with OneDrive. For a logbook folder, open it on a computer in Chrome or Edge."):odL("In diesem Browser funktioniert das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne das Flugbuch in Chrome oder Edge am Computer.","In this browser the logbook only works with OneDrive. For a logbook folder, open the logbook in Chrome or Edge on a computer.")));
+    box.append(el("div","wzbox",odL("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here.")));
     const row=el("div","dlgbtn"),w=el("button","yes",odL("Schritt für Schritt einrichten","Set up step by step"));w.type="button";w.onclick=confirm;row.append(w);box.append(row)};
   const confirm=()=>{box.textContent="";
     box.append(langRow(),el("h2","",odL("Weiter mit OneDrive","Continue with OneDrive")));
     box.append(el("p","",odL("Du machst jetzt mit der Schritt-für-Schritt-Anleitung für die Nutzung von OneDrive weiter.","You now continue with the step-by-step guide for using OneDrive.")));
     const row=el("div","dlgbtn"),no=el("button","",odL("Abbrechen","Cancel")),go=el("button","yes",odL("Weiter","Continue"));no.type=go.type="button";
-    no.onclick=main;go.onclick=()=>{try{localStorage.setItem("fb_phone","1")}catch(e){}ov.remove();wizard({route:"od"})};
+    no.onclick=main;go.onclick=()=>{wizard({route:"od",parent:ov})};
     row.append(no,go);box.append(row)};
   main();
 }
