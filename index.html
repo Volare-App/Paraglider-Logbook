@@ -5639,6 +5639,25 @@ async function saveSelfFile(){const msg=$("#msg");try{await(downloads||LOCALDL).
 async function copyLink(){const msg=$("#msg");try{await navigator.clipboard.writeText(LINK);msg.textContent="Link kopiert: "+LINK}catch(e){msg.textContent="Link: "+LINK}}
 function mailLink(){const en=prefs.lang==="en",sub=en?"My paragliding logbook":"Mein Gleitschirm-Flugbuch",body=en?"Hi\n\nI use a personal paragliding logbook. Open this link in your browser, on a computer or on a phone. You do not have to install anything. The first time you open it, you choose where your logbook is stored: in a folder on your computer or in OneDrive (you need a Microsoft account for that):\n\n"+LINK+"\n\nYour flights stay with you. In the logbook, open «Settings» > «Data and info» for a short guide.\n":"Hallo\n\nich nutze ein persönliches Gleitschirm-Flugbuch. Öffne diesen Link im Browser, am Computer oder am Handy. Du musst nichts installieren. Beim ersten Öffnen wählst du, wo dein Flugbuch gespeichert wird: in einem Ordner auf dem Computer oder in OneDrive (dafür brauchst du ein Microsoft-Konto):\n\n"+LINK+"\n\nDeine Flüge bleiben bei dir. Eine kurze Anleitung findest du im Flugbuch unter «Einstellungen» ▸ «Daten und Info».\n";location.href="mailto:?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}
 function hlpSec(t,fill,open,id){const d=el("details","insec");if(id)d.id=id;if(open)d.open=true;d.append(el("summary","",t));const c=el("div","inbody");fill(c);d.append(c);return d}
+/* Zeigt, wo die Flüge gerade gespeichert werden (Ordner und/oder OneDrive) */
+function whereStatus(c){
+  const en=prefs.lang==="en",L=(d,e)=>en?e:d,box=el("div","wzbox");
+  let od=false;try{od=!!odLS("fb_od_on")}catch(e){}
+  box.append(el("b","",L("Dein Speicherort jetzt","Your storage now")));
+  if(fm&&dirH){const n=dirH.name||"";
+    box.append(el("div","",L("Flugbuch-Ordner: «"+n+"»","Logbook folder: “"+n+"”")));
+    box.append(el("div","sub",L("Der Browser verrät nur den Ordnernamen, nicht den ganzen Pfad auf deinem Computer. Suche im Datei-Explorer oder Finder nach «"+n+"».","The browser only tells the folder name, not the full path on your computer. Search File Explorer or Finder for “"+n+"”.")))}
+  if(od){
+    const d=el("div","",L("OneDrive: OneDrive ▸ Apps ▸ Volare Flugbuch","OneDrive: OneDrive ▸ Apps ▸ Volare Flugbuch"));box.append(d);
+    try{odFetch(OD_ROOT+"?$select=name,webUrl,parentReference").then(r=>r.ok?r.json():null).then(j=>{
+      if(!j||!j.name)return;const par=((j.parentReference&&j.parentReference.path)||"").split("root:")[1]||"";
+      const parts=(par+"/"+j.name).split("/").filter(Boolean);d.textContent="OneDrive: "+["OneDrive",...parts].join(" ▸ ");
+      if(j.webUrl&&/^https:\/\//.test(j.webUrl)){const a=el("a","",L(" In OneDrive öffnen"," Open in OneDrive"));a.href=j.webUrl;a.target="_blank";a.rel="noopener";d.append(" · ",a)}
+    }).catch(()=>{})}catch(e){}
+  }
+  if(!(fm&&dirH)&&!od)box.append(el("div","",L("Noch kein Speicherort eingerichtet. Richte einen Flugbuch-Ordner oder OneDrive ein.","No storage set up yet. Set up a logbook folder or OneDrive.")));
+  c.append(box);
+}
 function renderHelp(){
   const en=prefs.lang==="en",B=infoBlocks(),F=(k)=>c=>infoRender(c,B[k][1]||B[k]);
   const keep=x=>{const o=x&&x.querySelector&&[...x.querySelectorAll("details")].filter(d=>d.open&&d.id).map(d=>d.id);return o||[]};
@@ -5646,7 +5665,7 @@ function renderHelp(){
   const was=new Set([...keep(top),...keep(bot)]);
   top.textContent="";bot.textContent="";if(od)od.textContent="";if(bk)bk.textContent="";if(dr)dr.textContent="";
   top.append(hlpSec(B.start[0],F("start"),true,"hStart"));
-  top.append(hlpSec(B.where[0],F("where"),false,"hWhere"));
+  top.append(hlpSec(B.where[0],c=>{whereStatus(c);infoRender(c,B.where[1])},false,"hWhere"));
   top.append(hlpSec(B.first[0],F("first"),!flights.length,"hFirst"));
   if(od){infoRender(od,B.od);od.append(hlpSec(en?"I already use a logbook folder":"Ich nutze schon einen Flugbuch-Ordner",c=>infoRender(c,B.sw),false,"hSw"))}
   if(dr)infoRender(dr,B.dir);
