@@ -5441,12 +5441,13 @@ function infoBlocks(){
       T("Updates: Öffne einfach wieder den Link. Du hast immer die neueste Version. Deine Flüge bleiben erhalten.","Updates: just open the link again. You always have the newest version. Your flights are kept.")]],
     ["bb",[...inst,[T("Flugbuch als Datei speichern","Save the logbook as a file"),()=>saveSelfFile()]]],
     ]],
-  where:[T("Wo speichere ich meine Flüge?","Where do I store my flights?"),[
-    ["p",T("Es gibt zwei Möglichkeiten:","There are two options:")],
+  where:[T("Wo werden meine Flüge gespeichert?","Where are my flights stored?"),[
+    ["p",T("Es gibt zwei Möglichkeiten. Du wählst sie bei der Einrichtung.","There are two options. You choose one during setup.")],
     ["ul",[
-      T("Ordner auf dem Computer: Deine Flüge liegen in einem Ordner. Das geht nur am Computer.","Folder on the computer: your flights are in a folder. This only works on a computer."),
-      T("OneDrive: Deine Flüge sind auf Handy und Computer gleich. Das geht überall.","OneDrive: your flights are the same on phone and computer. This works everywhere.")]],
-    ["p",T("Nur Computer? Nimm den Ordner. Auch Handy? Nimm OneDrive.","Computer only? Take the folder. Phone too? Take OneDrive.")]]],
+      T("Flugbuch-Ordner (nur Computer): Alles liegt in dem Ordner, den du bei der Einrichtung gewählt hast. Seinen Namen siehst du unter «Einstellungen» ▸ «Daten und Info». Darin liegen die IGC-Dateien deiner Flüge, die Datei «flugbuch-daten.json» mit deinen Eingaben (Startplätze, Schirme, Notizen), die Unterordner «fotos» und «videos» sowie «fremde» für fremde Flüge.","Logbook folder (computer only): everything is in the folder you chose during setup. You see its name under “Settings” ▸ “Data and info”. It holds the IGC files of your flights, the file “flugbuch-daten.json” with your entries (sites, gliders, notes), the subfolders “fotos” and “videos”, and “fremde” for foreign flights."),
+      T("OneDrive (Computer und Handy): Alles liegt in deinem OneDrive im Ordner «Apps» ▸ «Volare Flugbuch». Darin liegen die Unterordner «igc», «fotos», «videos» und «fremde» sowie die Datei «flugbuch-daten.json». Zusätzlich hat jedes Gerät eine Kopie im Speicher des Browsers, damit das Flugbuch schnell bleibt.","OneDrive (computer and phone): everything is in your OneDrive in the folder “Apps” ▸ “Volare Flugbuch”. It holds the subfolders “igc”, “fotos”, “videos” and “fremde” and the file “flugbuch-daten.json”. In addition, each device keeps a copy in the browser storage so the logbook stays fast.")]],
+    ["p",T("Nur Computer? Nimm den Ordner. Auch Handy? Nimm OneDrive.","Computer only? Take the folder. Phone too? Take OneDrive.")],
+    ["p",T("Du kannst die Dateien im Datei-Explorer, im Finder oder bei OneDrive im Browser ansehen und kopieren. Ändere oder lösche darin nichts von Hand, sonst stimmt das Flugbuch nicht mehr.","You can view and copy the files in File Explorer, Finder or in OneDrive in the browser. Do not change or delete anything in there by hand, or the logbook will no longer match.")]]],
   first:[T("Erste Schritte","Getting started"),[
     ["ol",[
       T("Lade deine Flüge hoch: Öffne den Reiter «Flugbuch» und wähle deine IGC-Dateien aus dem Vario oder der Flug-App, oder ziehe sie ins Fenster. Du kannst mehrere Flüge auf einmal hochladen.","Upload your flights: open the “Logbook” tab and pick your IGC files from your vario or flight app, or drag them into the window. You can upload several flights at once."),
