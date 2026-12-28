@@ -5619,7 +5619,7 @@ function renderData(){
   odUi();
   $("#dataExp").textContent=flights.length?"Alle Flüge als Tabelle (CSV), die Original-IGC-Dateien als ZIP oder die Wartungshistorie deiner Ausrüstung.":"Sobald Flüge oder Ausrüstung vorhanden sind, kannst du sie hier exportieren.";
   renderSites();pkDataUi();
-  {const h=$("#impMore");if(h){h.textContent="";h.append(...importBar(true).childNodes);if(h.parentNode)h.parentNode.querySelectorAll(":scope > .dropzone").forEach(x=>x.remove());h.after(dropZone())}}
+  {const h=$("#impMore");if(h){h.textContent="";h.append(...importBar(true).childNodes);if(h.parentNode)h.parentNode.querySelectorAll(":scope > .dropzone").forEach(x=>x.remove())}}
 }
 $("#bHistCsv").onclick=()=>gHistCsv();$("#bHistPrint").onclick=()=>gHistPrint();
 function renderPrefs(){
