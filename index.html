@@ -801,7 +801,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <div class="sthead"><h2>Daten und Info</h2></div>
   <p class="sub" id="dataSum"></p>
   <div class="infobox">
-  <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button><button type="button" class="ghost" id="bMig" hidden>Vorhandenes Flugbuch auf OneDrive übernehmen</button></div>
+  <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button><button type="button" class="ghost" id="bMig" hidden>Vorhandenes Flugbuch auf OneDrive übernehmen</button><button type="button" class="ghost" id="bOdDir" hidden>Aus OneDrive-Ordner einlesen</button></div>
   <div id="hlpTop"></div>
   <input type="file" id="file" accept=".igc,.IGC" multiple hidden>
   <div id="ctlHold" hidden><p class="sub" id="odSt"></p><div class="gacts" id="odActs"><button type="button" id="odConn">Mit OneDrive verbinden</button><button type="button" id="odSync" hidden>Jetzt abgleichen</button><button type="button" id="odOff" hidden>Trennen</button></div><p class="sub" id="dataDir"></p><div class="gacts" id="dirActs"><button id="bDir" hidden title="Ordner für dein ganzes Flugbuch wählen. Dort liegen die IGC-Dateien und deine Eingaben (Flugbuddys, Startplätze, Notizen, Schirme in der Datei flugbuch-daten.json). Neue Flüge und Änderungen werden dort automatisch gespeichert.">Flugbuch-Ordner wählen</button><button id="bDirSync" hidden title="Neue IGC-Dateien aus dem Ordner einlesen">Mit Flugbuch-Ordner abgleichen</button><button id="bUnhide" hidden>Ausgeblendete Flüge einblenden</button></div></div>
@@ -5427,11 +5427,13 @@ function infoBlocks(){
   const inst=window.__bip?[[T("Als App installieren","Install as app"),()=>installApp()]]:[];
   return{
   start:[T("So funktioniert das Flugbuch","How the logbook works"),[
-    ["p",T("Hier trägst du deine Gleitschirm-Flüge ein. Lade die Datei (IGC) von deinem Vario oder deiner App hinein. Du siehst den Flug dann auf der Karte, in 3D und mit Wetter. Deine Flüge speicherst du in einem Flugbuch-Ordner auf dem Computer oder in OneDrive.","Here you keep your paragliding flights. Load the file (IGC) from your vario or app. You then see the flight on a map, in 3D and with weather. You keep your flights in a logbook folder on your computer or in OneDrive.")],
+    ["p",T("Hier trägst du deine Gleitschirm-Flüge ein. Lade die Datei (IGC) von deinem Vario oder deiner App hinein. Du siehst jeden Flug auf der Karte, in 3D und mit Wetter. Dazu kommen Statistik mit Rekorden, Startplätze, Ausrüstung mit Wartung und Notschirm-Packen, Fotos, Videos und Dokumente. Deine Flüge speicherst du in einem Flugbuch-Ordner auf dem Computer oder in OneDrive.","Here you keep your paragliding flights. Load the file (IGC) from your vario or app. You see each flight on a map, in 3D and with weather. There are also statistics with records, launch sites, equipment with maintenance and reserve packing, photos, videos and documents. You keep your flights in a logbook folder on your computer or in OneDrive.")],
     ["ul",[
       T("Deine Flüge bleiben bei dir. Niemand sonst sieht sie.","Your flights stay with you. Nobody else sees them."),
-      T("Updates: Öffne das Flugbuch einfach wieder, über den Link oder als App. Du hast immer die neueste Version. Deine Flüge bleiben erhalten.","Updates: just open the logbook again, via the link or as an app. You always have the newest version. Your flights are kept.")]],
-    ...(inst.length?[["bb",inst]]:[]),
+      T("Updates: Wir arbeiten laufend am Flugbuch, immer wieder kommen kleine Updates. Öffne das Flugbuch einfach wieder, über den Link oder als App. Deine Flüge bleiben erhalten.","Updates: we keep working on the logbook and small updates come now and then. Just open the logbook again, via the link or as an app. Your flights are kept."),
+      T("Wichtig: Das Flugbuch läuft über einen Link. Geht der Link eines Tages nicht mehr, funktioniert das Flugbuch dort nicht mehr. Speichere darum die Programm-Datei (nur das Programm, ohne deine Flüge) an einem sicheren Ort. Deine Flüge bleiben in deinem Ordner oder in OneDrive. Mach dazu ab und zu «Alles sichern». Anleitung: «Wenn der Link nicht mehr geht».","Important: the logbook runs via a link. If the link stops working one day, the logbook stops working there. So save the program file (only the program, without your flights) in a safe place. Your flights stay in your folder or in OneDrive. Also use “Back up everything” now and then. Instructions: “If the link stops working”.")]],
+    ["bb",[...inst,[T("Programm-Datei speichern (Reserve)","Save program file (backup)"),()=>saveSelfFile()]]],
+    ["p",T("Die Programm-Datei enthält nur das Programm, keine Flüge.","The program file contains only the program, no flights.")],
     ]],
   where:[T("Wo werden meine Flüge gespeichert?","Where are my flights stored?"),[]],
   first:[T("Erste Schritte","Getting started"),[
@@ -5494,6 +5496,15 @@ function infoBlocks(){
       T("Statistik: Übersicht, Startplatz / Land, Rekorde, Gleitschirm und Jahresrückblick. Oben rechts wechselst du den Zeitraum.","Statistics: overview, launch site / country, records, glider and year review. Switch the period at the top right."),
       T("Ausrüstung: Schirme, Gurtzeuge, Notschirme, Wartung und Kosten.","Equipment: gliders, harnesses, reserves, maintenance and costs."),
       T("Einstellungen: Daten und Info (Speicherort, Sicherung, Hilfe), Pilot und Darstellung (Name, Farbschema, Sprache).","Settings: data and info (storage, backup, help), pilot and appearance (name, colour scheme, language).")]]]],
+  link:[T("Wenn der Link nicht mehr geht","If the link stops working"),[
+    ["p",T("Das Flugbuch ist ein Programm. Deine Flüge liegen getrennt davon in deinem Flugbuch-Ordner oder in OneDrive. Geht der Link einmal nicht mehr, verlierst du keine Flüge. Du brauchst nur wieder das Programm, nämlich die Programm-Datei, die du vorher gespeichert hast.","The logbook is a program. Your flights are stored separately in your logbook folder or in OneDrive. If the link stops working, you do not lose any flights. You only need the program again, that is the program file you saved beforehand.")],
+    ["bb",[[T("Programm-Datei jetzt speichern","Save program file now"),()=>saveSelfFile()]]],
+    ["ol",[
+      T("Öffne die gespeicherte Programm-Datei mit Doppelklick, in Chrome oder Edge am Computer.","Open the saved program file with a double click, in Chrome or Edge on a computer."),
+      T("Mit Flugbuch-Ordner: Klicke «Flugbuch-Ordner wählen» und wähle deinen Ordner. Deine Flüge erscheinen.","With a logbook folder: click “Choose logbook folder” and pick your folder. Your flights appear."),
+      T("Mit OneDrive: Die Programm-Datei kann sich nicht mit OneDrive verbinden. Richte zuerst einen neuen Flugbuch-Ordner ein. Klicke dann hier auf «Aus OneDrive-Ordner einlesen» und wähle den Ordner aus der OneDrive-App auf deinem Computer: OneDrive ▸ Apps ▸ Volare Flugbuch. Flüge, Einträge, Fotos und Videos werden in deinen Flugbuch-Ordner kopiert.","With OneDrive: the program file cannot connect to OneDrive. First set up a new logbook folder. Then click “Read from OneDrive folder” here and pick the folder from the OneDrive app on your computer: OneDrive ▸ Apps ▸ Volare Flugbuch. Flights, entries, photos and videos are copied into your logbook folder.")]],
+    ["bb",[[T("Aus OneDrive-Ordner einlesen","Read from OneDrive folder"),()=>odFolderImport()]]],
+    ["p",T("Liegen die Dateien nur online? Klicke im Datei-Explorer oder Finder mit der rechten Maustaste auf den Ordner und wähle «Immer auf diesem Gerät behalten». Oder nimm die ZIP-Sicherung: «Aus Sicherung laden».","Are the files only online? In File Explorer or Finder right-click the folder and choose “Always keep on this device”. Or use the ZIP backup: “Load from backup”.")]]],
   upd:[T("Updates","Updates"),[
     ["p",T("Über den Link bekommst du neue Versionen automatisch. Du musst nichts tun, und deine Flüge bleiben erhalten. Was neu ist, steht unten unter «Neu in Version».","Via the link you get new versions automatically. You do not have to do anything and your flights are kept. What is new is listed below under “What's new in version”.")]]],
   buddies:[T("Flugbuch weitergeben","Share the logbook"),[
@@ -5615,7 +5626,7 @@ function renderPrefs(){
 const LINK="https://volare-app.github.io/Paraglider-Logbook/";
 function installApp(){const e=window.__bip;if(!e)return;e.prompt();window.__bip=null;setTimeout(()=>{if(view==="data")renderHelp()},400)}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;if(typeof view!=="undefined"&&view==="data")renderHelp()});
-async function saveSelfFile(){const msg=$("#msg");try{await(downloads||LOCALDL).save({filename:fileName(),data:SELF_SRC});msg.textContent="Datei «"+fileName()+"» gespeichert."}catch(e){msg.textContent="Speichern abgebrochen."}}
+async function saveSelfFile(){const msg=$("#msg");try{await(downloads||LOCALDL).save({filename:fileName(),data:SELF_SRC});msg.textContent="Programm-Datei «"+fileName()+"» gespeichert (ohne deine Flüge)."}catch(e){msg.textContent="Speichern abgebrochen."}}
 async function copyLink(){const msg=$("#msg");try{await navigator.clipboard.writeText(LINK);msg.textContent="Link kopiert: "+LINK}catch(e){msg.textContent="Link: "+LINK}}
 function mailLink(){const en=prefs.lang==="en",sub=en?"My paragliding logbook":"Mein Gleitschirm-Flugbuch",body=en?"Hi\n\nI use a personal paragliding logbook. Open this link in your browser, on a computer or on a phone. You do not have to install anything. The first time you open it, you choose where your logbook is stored: in a folder on your computer or in OneDrive (you need a Microsoft account for that):\n\n"+LINK+"\n\nYour flights stay with you. In the logbook, open «Settings» > «Data and info» for a short guide.\n":"Hallo\n\nich nutze ein persönliches Gleitschirm-Flugbuch. Öffne diesen Link im Browser, am Computer oder am Handy. Du musst nichts installieren. Beim ersten Öffnen wählst du, wo dein Flugbuch gespeichert wird: in einem Ordner auf dem Computer oder in OneDrive (dafür brauchst du ein Microsoft-Konto):\n\n"+LINK+"\n\nDeine Flüge bleiben bei dir. Eine kurze Anleitung findest du im Flugbuch unter «Einstellungen» ▸ «Daten und Info».\n";location.href="mailto:?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}
 function hlpSec(t,fill,open,id){const d=el("details","insec");if(id)d.id=id;if(open)d.open=true;d.append(el("summary","",t));const c=el("div","inbody");fill(c);d.append(c);return d}
@@ -5654,7 +5665,7 @@ function renderHelp(){
   if(dr)infoRender(dr,B.dir);
   if(bk)infoRender(bk,B.bk);
   bot.append(el("h3","hlph",en?"Help and notes":"Hilfe und Hinweise"));
-  [["pages","hPages"],["upd","hUpd"],["buddies","hBud"],["internet","hNet"],["accuracy","hAcc"],["notes","hNote"],["tips","hTips"]].forEach(([k,id])=>{bot.append(hlpSec(B[k][0],F(k),false,id))});
+  [["pages","hPages"],["upd","hUpd"],["link","hLink"],["buddies","hBud"],["internet","hNet"],["accuracy","hAcc"],["notes","hNote"],["tips","hTips"]].forEach(([k,id])=>{bot.append(hlpSec(B[k][0],F(k),false,id))});
   bot.append(openGuideSec());
   {const d=el("details","insec"),sm=el("summary","",(en?"What's new in version ":"Neu in Version ")+APP_VERSION),c=el("div","inbody"),u=el("ul");CHANGES.forEach(x=>u.append(el("li","",x)));c.append(u);d.append(sm,c);bot.append(d)}
   bot.append(el("p","insub",(en?"By Volaré · Version ":"Hersteller: Volaré · Version ")+APP_VERSION+" · "+(en?"as of ":"Stand: ")+INFO_V));
@@ -7124,6 +7135,75 @@ function odBind(){
 
 /* ---------- Einrichtungs-Assistent (Schritt für Schritt) ---------- */
 /* Wechsel von einem vorhandenen Flugbuch (Ordner) auf OneDrive: alles einmalig hochladen */
+/* OneDrive-Ordner (lokal synchronisiert: Apps/Volare Flugbuch) in den Flugbuch-Ordner einlesen. Nützlich, wenn der Link nicht mehr geht. */
+async function odFolderImport(){
+  const L=odL,{ov,box}=startOverlay();ov.style.zIndex=115;box.classList.add("wz");
+  const close=()=>ov.remove(),title=L("Aus OneDrive-Ordner einlesen","Read from OneDrive folder");
+  const screen=(t,items,btns)=>{box.textContent="";box.append(el("h3","",t));items.forEach(x=>box.append(typeof x==="string"?el("p","",x):x));
+    const r=el("div");r.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px";btns.forEach(([tx,fn,big])=>{const b=el("button",big?"wzbig":"ghost",tx);b.type="button";b.onclick=fn;r.append(b)});box.append(r)};
+  const readJ=async(d,n)=>{try{return JSON.parse(await(await(await d.getFileHandle(n)).getFile()).text())}catch(e){return null}};
+  const subList=async(d,n)=>{const out=[];try{const sd=await d.getDirectoryHandle(n);for await(const[nm,h]of sd.entries())if(h.kind==="file")out.push([nm,h])}catch(e){}return out};
+  const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.max(1,Math.round(n/1e6))+" MB";
+  const intro=()=>{
+    if(!(fm&&dirH)){screen(title,[L("Zuerst brauchst du einen Flugbuch-Ordner. Dorthin werden deine Flüge kopiert.","First you need a logbook folder. Your flights are copied there.")],[[L("Flugbuch-Ordner einrichten","Set up logbook folder"),()=>{close();wizard({route:"dir"})},1],[L("Abbrechen","Cancel"),close]]);return}
+    screen(title,[L("Wähle den OneDrive-Ordner auf deinem Computer: OneDrive ▸ Apps ▸ Volare Flugbuch. Flüge, Einträge, Ausrüstung, Startplätze, Fotos und Videos werden in deinen Flugbuch-Ordner «"+(dirH.name||"")+"» kopiert.","Choose the OneDrive folder on your computer: OneDrive ▸ Apps ▸ Volare Flugbuch. Flights, entries, equipment, sites, photos and videos are copied into your logbook folder “"+(dirH.name||"")+"”."),L("Der OneDrive-Ordner wird nicht verändert. Vorhandene Flüge bleiben.","The OneDrive folder is not changed. Existing flights stay.")],[[L("Ordner wählen","Choose folder"),pick,1],[L("Abbrechen","Cancel"),close]]);
+  };
+  const pick=async()=>{
+    if(!window.showDirectoryPicker){screen(title,[L("Dieser Browser kann keinen Ordner auswählen. Öffne das Flugbuch in Chrome oder Edge am Computer.","This browser cannot choose a folder. Open the logbook in Chrome or Edge on a computer.")],[[L("Zurück","Back"),intro]]);return}
+    let h;try{h=await showDirectoryPicker({id:"fbod",mode:"read"})}catch(e){return}
+    scan(h);
+  };
+  const scan=async src=>{
+    screen(title,[L("Ordner wird gelesen …","Reading folder …")],[]);
+    let D=null,igc=[],ph=[],vd=[],fg=[];
+    try{D=await readJ(src,"flugbuch-daten.json");await listIgc(src,"",igc,0);ph=await subList(src,"fotos");vd=await subList(src,"videos");fg=(await subList(src,"fremde")).filter(x=>/\.igc$/i.test(x[0]))}catch(e){}
+    if(!D&&!igc.length){screen(title,[L("In diesem Ordner wurden keine Flugbuch-Daten gefunden. Wähle den Ordner «Volare Flugbuch» in OneDrive (Apps ▸ Volare Flugbuch).","No logbook data was found in this folder. Choose the folder “Volare Flugbuch” in OneDrive (Apps ▸ Volare Flugbuch).")],[[L("Anderen Ordner wählen","Choose another folder"),pick,1],[L("Abbrechen","Cancel"),close]]);return}
+    const u=el("ul");[igc.length+((D&&D.manual)||[]).length+L(" Flüge"," flights"),fg.length+L(" fremde Flüge"," foreign flights"),ph.length+L(" Fotos"," photos"),vd.length+L(" Videos"," videos")].forEach(t=>u.append(el("li","",t)));
+    screen(title,[L("Gefunden:","Found:"),u,L("Das Fenster muss offen bleiben, bis alles kopiert ist.","Keep this window open until everything is copied.")],[[L("Einlesen","Read in"),()=>run(src,{D,igc,ph,vd,fg}),1],[L("Zurück","Back"),intro],[L("Abbrechen","Cancel"),close]]);
+  };
+  const run=async(src,S)=>{
+    const{D,igc,ph,vd,fg}=S,line=el("p",""),bar=el("progress");bar.style.cssText="width:100%";bar.max=100;bar.value=0;
+    screen(title,[line,bar,L("Bitte dieses Fenster nicht schliessen.","Please do not close this window.")],[]);
+    const say=t=>{line.textContent=t};const miss=[];let nF=0,nFg=0,nP=0,nV=0;
+    try{
+      say(L("IGC-Dateien werden eingelesen …","Reading IGC files …"));
+      const pre=new Set(flights.map(f=>f.id));
+      const files=[];for(const[,h]of igc)files.push(await h.getFile());
+      if(files.length)await importFiles(files);
+      const O=D||{},fm0=O.flights||{};
+      for(const f of flights){const m=fm0[f.id];if(!m||typeof m!=="object")continue;if(pre.has(f.id)&&(f.upd||0)>=(m.upd||0))continue;for(const k of META)if(k!=="upd"&&m[k]!==undefined)f[k]=m[k];f.upd=m.upd||Date.now();dbPut(f)}
+      const have=new Set(flights.map(f=>f.id));
+      for(const f of Array.isArray(O.manual)?O.manual:[]){if(f&&typeof f.id==="string"&&!have.has(f.id)){flights.push(f);have.add(f.id);dbPut(f)}}
+      const hs=new Set(sites.map(x=>x.id));for(const x of Array.isArray(O.sites)?O.sites:[])if(x&&typeof x.id==="string"&&typeof x.name==="string"&&Number.isFinite(x.la)&&Number.isFinite(x.lo)&&!hs.has(x.id)){sites.push(x);sPut(x)}
+      const hg=new Set(gear.map(x=>x.id));for(const x of Array.isArray(O.gear)?O.gear:[])if(x&&typeof x.id==="string"&&(x.kind==="glider"||x.kind==="reserve"||x.kind==="harness")&&!hg.has(x.id)){x.svc=Array.isArray(x.svc)?x.svc.slice(0,500):[];x.packs=Array.isArray(x.packs)?x.packs.slice(0,500):[];gear.push(x);gPut(x)}
+      const ht=new Set(trips.map(x=>x.id));for(const x of Array.isArray(O.trips)?O.trips:[])if(x&&typeof x.id==="string"&&x.kind==="trip"&&!ht.has(x.id)){x.add=Array.isArray(x.add)?x.add:[];x.rem=Array.isArray(x.rem)?x.rem:[];trips.push(x);gPut(x)}
+      if(O.prefs&&typeof O.prefs==="object"&&!Array.isArray(O.prefs)){const q={};for(const k of["pilot","club","title","theme","lang"])if(typeof O.prefs[k]==="string")q[k]=O.prefs[k].slice(0,120);prefs={...q,...prefs};try{localStorage.setItem("fb_prefs",JSON.stringify(prefs))}catch(e){}applyPrefs()}
+      const fmeta=(O.foreign&&typeof O.foreign==="object")?O.foreign:{};
+      for(const[nm,h]of fg){const id=nm.replace(/\.igc$/i,"");if(!/^fg_/.test(id)||foreignFl.some(x=>x.id===id))continue;
+        try{const raw=await readText(await h.getFile()),f=parseIGC(raw);if(!f)continue;f.id=id;f.raw=raw;f.name=id+".igc";f.site=f.site??"";f.notes=f.notes??"";Object.assign(f,fmeta[id]||{});f.foreign=true;f.added=f.added||Date.now()+nFg;applyIgc(f);foreignFl.push(f);dbPut(f);nFg++}catch(e){}}
+      if(nFg)foreignFl.sort(fgSort);
+      flights.sort((a,b)=>b.ts-a.ts);flights.forEach(f=>{try{ensureXc(f)}catch(x){}});
+      nF=flights.length-pre.size;
+      if(!sel||!flights.some(f=>f.id===sel))sel=flights[0]?.id||null;
+      renderAll();renderSites();
+      const todo=[...ph.map(x=>["fotos",x[0],x[1]]),...vd.map(x=>["videos",x[0],x[1]])];let done=0;
+      for(const[dir,nm,h]of todo){
+        say(L("Kopiere: ","Copying: ")+nm+" ("+(++done)+" / "+todo.length+")");bar.value=Math.round(done/todo.length*100);
+        try{const dd=await dirH.getDirectoryHandle(dir,{create:true});let ex=null;try{ex=await dd.getFileHandle(nm)}catch(e){}
+          if(ex){continue}
+          const fl=await h.getFile(),nh=await dd.getFileHandle(nm,{create:true}),w=await nh.createWritable();
+          try{await fl.stream().pipeTo(w)}catch(e){try{await w.abort()}catch(_){}try{await dd.removeEntry(nm)}catch(_){}throw e}
+          if(dir==="fotos")nP++;else nV++}
+        catch(e){miss.push(nm)}
+      }
+      try{dirty()}catch(e){}try{fgDirty()}catch(e){}
+    }catch(e){screen(title,[L("Das Einlesen wurde abgebrochen: ","Reading was stopped: ")+(e&&e.message||e)],[[L("Schliessen","Close"),close,1]]);return}
+    const items=[L("Fertig. Neu eingelesen: ","Done. Newly read: ")+nF+L(" Flüge, "," flights, ")+nFg+L(" fremde Flüge, "," foreign flights, ")+nP+L(" Fotos, "," photos, ")+nV+L(" Videos."," videos.")];
+    if(miss.length)items.push(L("Diese Dateien konnten nicht kopiert werden: ","These files could not be copied: ")+miss.slice(0,10).join(", ")+(miss.length>10?" …":"")+L(". Liegen sie nur online in OneDrive? Wähle im Datei-Explorer «Immer auf diesem Gerät behalten» und lies noch einmal ein.",". Are they only online in OneDrive? In File Explorer choose “Always keep on this device” and read again."));
+    screen(title,items,[[L("Schliessen","Close"),close,1]]);
+  };
+  intro();
+}
 async function odMigrate(){
   const L=odL,{ov,box}=startOverlay();ov.style.zIndex=115;box.classList.add("wz");
   const close=()=>ov.remove(),fmt=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.max(1,Math.round(n/1e6))+" MB";
@@ -7325,7 +7405,7 @@ function wizard(o){
   if(!route&&ph&&!dirOkHere&&o.auto){route="od"}
   render();
 }
-$("#bWiz").onclick=()=>wizard();{const b=$("#bMig");b.hidden=!(canDir&&!isPhone);b.onclick=()=>odMigrate()}
+$("#bWiz").onclick=()=>wizard();{const b=$("#bMig");b.hidden=!(canDir&&!isPhone);b.onclick=()=>odMigrate();const b2=$("#bOdDir");b2.hidden=!(canDir&&!isPhone);b2.onclick=()=>odFolderImport()}
 /* Handy: Startfenster ohne Ordnerwahl */
 function phoneDlg(){
   if(odLS("fb_od_on"))return;
@@ -7448,7 +7528,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
-EN["OneDrive-Abgleich"]="OneDrive sync";EN["Vorhandenes Flugbuch auf OneDrive übernehmen"]="Move an existing logbook to OneDrive";EN["Einrichten (Schritt für Schritt)"]="Set up (step by step)";EN["Schritt für Schritt einrichten"]="Set up step by step";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · abgeglichen mit OneDrive"]=" · synced with OneDrive";EN[" · noch kein Speicherort eingerichtet (Flugbuch-Ordner oder OneDrive)"]=" · no storage set up yet (logbook folder or OneDrive)";EN["Auf diesem Gerät gibt es keinen Flugbuch-Ordner (den gibt es nur in Chrome oder Edge am Computer). Hier speicherst du dein Flugbuch in OneDrive. So bleiben Handy und Computer auf demselben Stand."]="On this device there is no logbook folder (it only exists in Chrome or Edge on a computer). Here you keep your logbook in OneDrive. This keeps phone and computer up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
+EN["OneDrive-Abgleich"]="OneDrive sync";EN["Aus OneDrive-Ordner einlesen"]="Read from OneDrive folder";EN["Vorhandenes Flugbuch auf OneDrive übernehmen"]="Move an existing logbook to OneDrive";EN["Einrichten (Schritt für Schritt)"]="Set up (step by step)";EN["Schritt für Schritt einrichten"]="Set up step by step";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · abgeglichen mit OneDrive"]=" · synced with OneDrive";EN[" · noch kein Speicherort eingerichtet (Flugbuch-Ordner oder OneDrive)"]=" · no storage set up yet (logbook folder or OneDrive)";EN["Auf diesem Gerät gibt es keinen Flugbuch-Ordner (den gibt es nur in Chrome oder Edge am Computer). Hier speicherst du dein Flugbuch in OneDrive. So bleiben Handy und Computer auf demselben Stand."]="On this device there is no logbook folder (it only exists in Chrome or Edge on a computer). Here you keep your logbook in OneDrive. This keeps phone and computer up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
   EN["Gleicht dein Flugbuch zwischen Handy und Computer über dein privates OneDrive ab. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts."]="Syncs your logbook between phone and computer via your private OneDrive. The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else.";
   EN["Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen werden noch nicht übertragen. Auf jedem Gerät: einmal verbinden, dann läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Pro Eintrag gilt die jüngste Änderung."]="Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos of flights are not transferred yet. On each device: connect once, then the sync runs by itself when you open the logbook and after changes. For each entry the most recent change wins.";
   EN["Willkommen im Flugbuch"]="Welcome to the logbook";EN["Auf diesem Gerät speichert das Flugbuch deine Flüge im Browser."]="On this device the logbook stores your flights in the browser.";
