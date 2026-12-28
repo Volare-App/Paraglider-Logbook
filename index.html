@@ -751,10 +751,10 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <div class="navdd" id="navdd">
   <nav class="navL" aria-label="Meine Flüge">
     <button type="button" class="mbtn" id="mDash">Dashboard</button>
-    <div class="menu" id="mBook" hidden>
+    <div class="menu" id="mBook">
       <button type="button" class="mbtn" id="bBookM">Flugbuch</button>
     </div>
-    <div class="menu" id="mStat" hidden>
+    <div class="menu" id="mStat">
       <button type="button" class="mbtn" id="bStatM" aria-haspopup="true" aria-expanded="false">Statistik ▾</button>
       <div class="mpop" hidden role="menu">
         <button id="sOverall">Übersicht</button>
@@ -803,11 +803,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <div class="infobox">
   <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button><button type="button" class="ghost" id="bMig" hidden>Vorhandenes Flugbuch auf OneDrive übernehmen</button></div>
   <div id="hlpTop"></div>
-  <details class="insec"><summary>Flüge hinzufügen</summary><div class="inbody">
-    <p class="sub">IGC-Dateien aus dem Speicher deines Varios oder deiner Flug-App. Du kannst sie auch einfach ins Fenster ziehen.</p>
-    <div class="gacts"><label class="btn"><input type="file" id="file" accept=".igc,.IGC" multiple>IGC-Dateien importieren</label></div>
-    <p class="sub">Für Flüge ohne IGC-Datei: von Hand erfassen oder eine Excel- oder CSV-Tabelle mit den Spalten Datum, Startplatz, Flugzeit, Gleitschirm und Kommentar importieren.</p>
-    <div class="gacts" id="impMore"></div></div></details>
+  <input type="file" id="file" accept=".igc,.IGC" multiple hidden>
   <details class="insec" id="odSec"><summary>Handy und Computer abgleichen (OneDrive)</summary><div class="inbody">
     <div id="hlpOd"></div>
     <p class="sub" id="odSt"></p>
@@ -1598,7 +1594,7 @@ function renderTotals(){
   [[flights.length,"Flüge","Flüge"],[fDur(sum),"Flugzeit","Flugzeit"],[km(flights.reduce((a,f)=>a+dsc(f),0)),"XC-Strecke gesamt","XC-Strecke"],...(pts>0?[[dec(pts,1),"XContest-Punkte "+yr+", beste 6","XContest "+yr]]:[])].forEach(([v,l,sh])=>{const d=el("div");d.append(el("b","",v),el("span","lg",l),el("span","sm",sh));t.append(d)});
   if(fgMode){t.textContent="";const d=el("div");d.append(el("b","",flights.length),el("span","","Fremde Flüge (nicht in der Statistik)"));t.append(d)}
   $("#bCsv").hidden=$("#bZip").hidden=!(downloads&&flights.length);$("#bBackup").hidden=!(downloads&&(flights.length||sites.length||gear.length));$("#bWxAll").hidden=!flights.length;
-  $("#mBook").hidden=$("#mStat").hidden=!(fgMode?mainFl:flights).length;updBookMenu();$("#bReeval").hidden=!flights.length;$("#bWipe").hidden=!(flights.length||sites.length||(fm&&hiddenIds.size));
+  $("#mBook").hidden=$("#mStat").hidden=false;updBookMenu();$("#bReeval").hidden=!flights.length;$("#bWipe").hidden=!(flights.length||sites.length||(fm&&hiddenIds.size));
   $("#bCtry").hidden=!flights.some(f=>!f.country);
   $("#bZip").hidden=!(downloads&&flights.some(f=>f.raw||(fm&&fileH.has(f.id))));
 }
@@ -5453,7 +5449,7 @@ function infoBlocks(){
     ["p",T("Nur Computer? Nimm den Ordner. Auch Handy? Nimm OneDrive.","Computer only? Take the folder. Phone too? Take OneDrive.")]]],
   first:[T("Erste Schritte","Getting started"),[
     ["ol",[
-      T("Lade deine Flüge hoch: Öffne «Flüge hinzufügen» und wähle deine IGC-Dateien aus dem Vario oder der Flug-App. Du kannst mehrere Flüge auf einmal hochladen.","Upload your flights: open “Add flights” and pick your IGC files from your vario or flight app. You can upload several flights at once."),
+      T("Lade deine Flüge hoch: Öffne den Reiter «Flugbuch» und wähle deine IGC-Dateien aus dem Vario oder der Flug-App, oder ziehe sie ins Fenster. Du kannst mehrere Flüge auf einmal hochladen.","Upload your flights: open the “Logbook” tab and pick your IGC files from your vario or flight app, or drag them into the window. You can upload several flights at once."),
       T("Klicke auf einen Flug. Du siehst Karte, 3D und Wetter. Mit ▶ läuft der Flug ab.","Click a flight. You see map, 3D and weather. ▶ plays the flight."),
       T("Trage Startplatz, Schirm und Notizen ein.","Enter launch site, glider and notes."),
       T("Unter «Ausrüstung» trägst du deine Schirme und Gurtzeuge ein.","Under “Equipment” you enter your gliders and harnesses."),
@@ -5619,7 +5615,6 @@ function renderData(){
   odUi();
   $("#dataExp").textContent=flights.length?"Alle Flüge als Tabelle (CSV), die Original-IGC-Dateien als ZIP oder die Wartungshistorie deiner Ausrüstung.":"Sobald Flüge oder Ausrüstung vorhanden sind, kannst du sie hier exportieren.";
   renderSites();pkDataUi();
-  {const h=$("#impMore");if(h){h.textContent="";h.append(...importBar(true).childNodes);if(h.parentNode)h.parentNode.querySelectorAll(":scope > .dropzone").forEach(x=>x.remove())}}
 }
 $("#bHistCsv").onclick=()=>gHistCsv();$("#bHistPrint").onclick=()=>gHistPrint();
 function renderPrefs(){
@@ -7296,7 +7291,7 @@ function wizard(o){
       b.onclick=()=>{try{$("#bDir").onclick()}catch(e){}if(poll)clearInterval(poll);poll=setInterval(()=>{if(fm){clearInterval(poll);poll=null;i=0;render()}},400)};c.append(b)},hideNext:1}];
   };
   const dirDone=c=>{c.append(bx(L("Dein Flugbuch-Ordner «","Your logbook folder “")+(dirH?dirH.name:"")+L("» ist bereit.","” is ready.")));
-    c.append(el("h3","",L("Als Nächstes","Next")),ol([L("Öffne «Einstellungen» ▸ «Daten und Info» ▸ «Flüge hinzufügen».","Open “Settings” ▸ “Data and info” ▸ “Add flights”."),L("Wähle deine IGC-Dateien. Sie werden in den Ordner kopiert.","Pick your IGC files. They are copied into the folder.")]));
+    c.append(el("h3","",L("Als Nächstes","Next")),ol([L("Öffne den Reiter «Flugbuch».","Open the “Logbook” tab."),L("Wähle deine IGC-Dateien. Sie werden in den Ordner kopiert.","Pick your IGC files. They are copied into the folder.")]));
     c.append(bx(L("Für das Handy brauchst du OneDrive. Im Moment geht der automatische Abgleich mit dem Handy nur darüber.","For the phone you need OneDrive. At the moment, automatic sync with the phone only works that way.")))};
   const choice=()=>{
     const hd=el("div","wzhd"),x=el("button","wzx","✕");x.type="button";x.setAttribute("aria-label",L("Schliessen","Close"));x.onclick=close;
