@@ -5432,7 +5432,7 @@ function infoBlocks(){
       T("Öffnen: Nimm den Link im Browser (Computer oder Handy). Beim ersten Mal richtest du den Speicherort ein: Flugbuch-Ordner (nur Computer) oder OneDrive.","Open it: use the link in your browser (computer or phone). The first time, you set up where your data is stored: logbook folder (computer only) or OneDrive."),
       T("Deine Flüge bleiben bei dir. Niemand sonst sieht sie.","Your flights stay with you. Nobody else sees them."),
       T("Updates: Öffne einfach wieder den Link. Du hast immer die neueste Version. Deine Flüge bleiben erhalten.","Updates: just open the link again. You always have the newest version. Your flights are kept.")]],
-    ["bb",[...inst,[T("Flugbuch als Datei speichern","Save the logbook as a file"),()=>saveSelfFile()]]],
+    ...(inst.length?[["bb",inst]]:[]),
     ]],
   where:[T("Wo werden meine Flüge gespeichert?","Where are my flights stored?"),[]],
   first:[T("Erste Schritte","Getting started"),[
@@ -5440,8 +5440,7 @@ function infoBlocks(){
       T("Lade deine Flüge hoch: Öffne den Reiter «Flugbuch» und wähle deine IGC-Dateien aus dem Vario oder der Flug-App, oder ziehe sie ins Fenster. Du kannst mehrere Flüge auf einmal hochladen.","Upload your flights: open the “Logbook” tab and pick your IGC files from your vario or flight app, or drag them into the window. You can upload several flights at once."),
       T("Klicke auf einen Flug. Du siehst Karte, 3D und Wetter. Mit ▶ läuft der Flug ab.","Click a flight. You see map, 3D and weather. ▶ plays the flight."),
       T("Trage Startplatz, Schirm und Notizen ein.","Enter launch site, glider and notes."),
-      T("Unter «Ausrüstung» trägst du deine Schirme und Gurtzeuge ein.","Under “Equipment” you enter your gliders and harnesses."),
-      T("Richte zuletzt Ordner oder OneDrive ein, damit deine Flüge sicher sind.","Finally set up the folder or OneDrive so your flights are safe.")]]]],
+      T("Unter «Ausrüstung» trägst du deine Schirme und Gurtzeuge ein.","Under “Equipment” you enter your gliders and harnesses.")]]]],
   dir:[
     ["p",T("Ein Ordner auf deinem Computer. Darin liegen deine Flüge. Du kannst ihn kopieren wie jeden Ordner.","A folder on your computer. Your flights are inside. You can copy it like any folder.")],
     ["p",T("Du brauchst: Google Chrome oder Microsoft Edge am Computer.","You need: Google Chrome or Microsoft Edge on a computer.")],
@@ -5451,7 +5450,7 @@ function infoBlocks(){
       T("Klicke unten auf «Flugbuch-Ordner wählen».","Click “Choose logbook folder” below."),
       T("Wähle deinen Ordner. Klicke «Ordner auswählen».","Pick your folder. Click “Select folder”."),
       T("Der Browser fragt nach Erlaubnis. Klicke «Dateien ansehen», dann «Änderungen speichern».","The browser asks for permission. Click “View files”, then “Save changes”."),
-      T("Fertig. Jetzt kannst du Flüge hinzufügen.","Done. Now you can add flights.")]],
+      T("Fertig. Jetzt kannst du im Reiter «Flugbuch» Flüge hochladen.","Done. Now you can upload flights in the “Logbook” tab.")]],
     ["p",T("Bei jedem Start fragt der Browser wieder. Klicke «Ordner freigeben» und dann «Bei jedem Besuch zulassen». Das ist normal.","At every start the browser asks again. Click “Allow folder” and then “Allow on every visit”. This is normal.")],
     ["p",T("Tipp: Kopiere den Ordner ab und zu an einen sicheren Ort.","Tip: now and then copy the folder to a safe place.")]],
   od:[
@@ -5487,7 +5486,6 @@ function infoBlocks(){
     ["ul",[
       T("Sicherung: «Alles sichern» speichert alles in einer ZIP-Datei: deine Flüge mit den IGC-Dateien (auch fremde Flüge), Fotos, Videos, Dokumente, Eingaben, Startplätze, Ausrüstung, Wetter und Pilot-Angaben. Sehr grosse Videos können fehlen, dann meldet das Flugbuch es. Lege die Datei in deine Cloud oder auf einen USB-Stick.","Backup: “Back up everything” saves everything in one ZIP file: your flights with the IGC files (also foreign flights), photos, videos, documents, entries, launch sites, equipment, weather and pilot details. Very large videos may be missing, the logbook then tells you. Put the file in your cloud or on a USB stick."),
       T("Aus Sicherung laden: Wähle die ZIP-Datei (oder eine ältere JSON-Datei). Vorhandene Einträge bleiben, Neueres gewinnt. IGC-Dateien, Fotos und Videos kommen bei einem Flugbuch-Ordner wieder in den Ordner.","Load from backup: choose the ZIP file (or an older JSON file). Existing entries stay, newer wins. With a logbook folder, IGC files, photos and videos go back into the folder."),
-      T("Wiederherstellen: «Aus Sicherung laden». Vorhandene Einträge bleiben, Neueres gewinnt.","Restore: “Load from backup”. Existing entries stay, newer ones win."),
       T("Mit Flugbuch-Ordner (Computer): Kopiere den ganzen Ordner, dann hast du auch die IGC-Dateien.","With a logbook folder (computer): copy the whole folder, then you also have the IGC files."),
       T("Am Handy liegen deine Daten in OneDrive. Verlierst du das Handy oder löschst du die Browserdaten, holt sich das Flugbuch alles wieder aus OneDrive.","On a phone your data is in OneDrive. If you lose the phone or clear the browser data, the logbook gets everything back from OneDrive.")]]],
   pages:[T("Die Seiten im Überblick","The pages at a glance"),[
@@ -5496,25 +5494,21 @@ function infoBlocks(){
       T("Flugbuch: alle Flüge als Tabelle und Karte, mit Suche, Filtern, Favoriten (★) und Jahreswahl.","Logbook: all flights as table and map, with search, filters, favourites (★) and year switch."),
       T("Statistik: Übersicht, Startplatz / Land, Rekorde, Gleitschirm und Jahresrückblick. Oben rechts wechselst du den Zeitraum.","Statistics: overview, launch site / country, records, glider and year review. Switch the period at the top right."),
       T("Ausrüstung: Schirme, Gurtzeuge, Notschirme, Wartung und Kosten.","Equipment: gliders, harnesses, reserves, maintenance and costs."),
-      T("Einstellungen: Daten (Import, Sicherung, Ordner), Pilot und Darstellung (Name, Farbschema, Sprache) und diese Info.","Settings: data (import, backup, folder), pilot and appearance (name, colour scheme, language) and this info.")]]]],
-  upd:[T("Updates und gespeicherte Datei","Updates and saved file"),[
-    ["p",T("Über den Link bekommst du neue Versionen automatisch. Du musst nichts tun, und deine Flüge bleiben erhalten. Was neu ist, steht unten unter «Neu in Version».","Via the link you get new versions automatically. You do not have to do anything and your flights are kept. What is new is listed below under “What's new in version”.")],
-    ["p",T("Nutzt du das Flugbuch als gespeicherte Datei? Dann gibt es keine automatischen Updates. Lade die neue Datei über den Knopf «Flugbuch auf diesem Gerät speichern» (oben auf dieser Seite im Link-Flugbuch) und öffne sie. Die Flüge der alten Datei bringst du über Flugbuch-Ordner, OneDrive oder die Sicherungsdatei mit.","Using the logbook as a saved file? Then there are no automatic updates. Download the new file with the button “Save the logbook on this device” (at the top of this page in the link version) and open it. Take the flights of the old file along via logbook folder, OneDrive or the backup file.")]]],
+      T("Einstellungen: Daten und Info (Speicherort, Sicherung, Hilfe), Pilot und Darstellung (Name, Farbschema, Sprache).","Settings: data and info (storage, backup, help), pilot and appearance (name, colour scheme, language).")]]]],
+  upd:[T("Updates","Updates"),[
+    ["p",T("Über den Link bekommst du neue Versionen automatisch. Du musst nichts tun, und deine Flüge bleiben erhalten. Was neu ist, steht unten unter «Neu in Version».","Via the link you get new versions automatically. You do not have to do anything and your flights are kept. What is new is listed below under “What's new in version”.")]]],
   buddies:[T("Flugbuch weitergeben","Share the logbook"),[
     ["p",T("Am einfachsten schickst du den Link zum Flugbuch. Er öffnet sich im Browser, ohne Installation. Wer ihn öffnet, richtet beim ersten Mal seinen eigenen Speicherort ein (Flugbuch-Ordner oder OneDrive). Deine Flüge werden nicht mitgeschickt.","The easiest way is to send the link to the logbook. It opens in the browser, without installation. Whoever opens it sets up their own storage the first time (logbook folder or OneDrive). Your flights are not sent along.")],
-    ["bb",[[T("Link kopieren","Copy link"),()=>copyLink()],[T("E-Mail mit Link","Email with link"),()=>mailLink()]]],
-    ["p",T("Lieber die Datei weitergeben? Bereite eine E-Mail mit Anleitung und der Flugbuch-Datei vor:","Prefer to pass on the file? Prepare an email with instructions and the logbook file:")],
-    ["bb",[[T("E-Mail mit Anhang","Email with attachment"),()=>sendSelf()],[T("Webmail (Anhang selbst hinzufügen)","Webmail (add attachment yourself)"),()=>sendSelfWeb()]]],
-    ["p",T("Neue Version der Datei? Dann die Update-Mail:","New version of the file? Send the update email:")],
-    ["bb",[[T("Update-Mail mit Anhang","Update email with attachment"),()=>sendSelf("update")],[T("Update per Webmail","Update via webmail"),()=>sendSelfWeb("update")]]]]],
+    ["bb",[[T("Link kopieren","Copy link"),()=>copyLink()],[T("E-Mail mit Link","Email with link"),()=>mailLink()]]]]],
   internet:[T("Internet und Datenschutz","Internet and privacy"),[
-    ["p",T("Es gibt keinen Server, Volaré erhält keine Daten. Bei Bedarf fragt das Flugbuch diese Dienste ab (Koordinaten und Zeiten, nie die IGC-Datei):","There is no server; Volaré receives no data. When needed, the logbook queries these services (coordinates and times, never the IGC file):")],
+    ["p",T("Volaré hat keinen Server und erhält keine Daten. Bei Bedarf fragt das Flugbuch diese Dienste ab (Koordinaten und Zeiten, nie die IGC-Datei):","Volaré has no server and receives no data. When needed, the logbook queries these services (coordinates and times, never the IGC file):")],
     ["ul",[
       T("OpenTopoMap: Kartenbilder.","OpenTopoMap: map tiles."),
       T("Open-Meteo: Wetter, Wind und Geländehöhen.","Open-Meteo: weather, wind and terrain heights."),
       T("BigDataCloud: Land und Ort (Start, Landung).","BigDataCloud: country and place (launch, landing)."),
       T("data.velivole.fr: Startplatz-Liste (einmal geladen, dann offline).","data.velivole.fr: launch site list (loaded once, then offline)."),
-      T("YouTube (Vorschaubild) und Google Fonts (Schrift).","YouTube (thumbnail) and Google Fonts (typeface).")]],
+      T("YouTube (Vorschaubild) und Google Fonts (Schrift).","YouTube (thumbnail) and Google Fonts (typeface)."),
+      T("Microsoft OneDrive: nur wenn du es verbindest. Deine Flüge, Fotos und Videos liegen dann in deinem eigenen OneDrive.","Microsoft OneDrive: only if you connect it. Your flights, photos and videos are then stored in your own OneDrive.")]],
     ["p",T("Ohne Internet läuft der Rest weiter; es fehlen Kartenbild, Wetter, Gelände und Ortsnamen.","Without internet the rest keeps working; map tiles, weather, terrain and place names are missing.")]]],
   accuracy:[T("Wie genau sind die Auswertungen?","How accurate are the results?"),[
     ["p",T("Alle Werte (Höhe, Steigen, Strecke, XContest-Punkte, Thermik, Startplatz-Erkennung) werden aus der IGC-Datei berechnet. Das sind Näherungen und können von deinem Vario oder XContest abweichen. Das Wetter sind Modellwerte, keine Messung am Startplatz.","All values (altitude, climb, distance, XContest points, thermals, launch detection) are calculated from the IGC file. They are approximations and may differ from your vario or XContest. Weather values come from a model, not from a measurement at your launch.")],
@@ -7267,8 +7261,8 @@ function wizard(o){
     },fin:1,alt:ph&&!standalone?[L("Als App speichern","Save as app"),()=>{route="app";i=0;render()}]:null}];
     return[
     {t:L("Das brauchst du","What you need"),b:c=>{
-      c.append(bx(L("Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","At the moment, automatic sync with the phone only works via OneDrive.")));
-      c.append(li([L("Ein Microsoft-Konto. Hast du keines, kannst du es bei Microsoft erstellen.","A Microsoft account. If you do not have one, you can create it at Microsoft."),L("Internet.","Internet."),L("Das Flugbuch über den Link geöffnet, nicht über eine gespeicherte Datei.","The logbook opened via the link, not via a saved file.")]));
+      c.append(bx(L("Am Handy brauchst du OneDrive.","On the phone you need OneDrive.")));
+      c.append(li([L("Ein Microsoft-Konto. Hast du keines, kannst du es bei Microsoft erstellen.","A Microsoft account. If you do not have one, you can create it at Microsoft."),L("Internet.","Internet."),L("Das Flugbuch, geöffnet über den Link.","The logbook, opened via the link.")]));
       if(ph)c.append(bx(L("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here.")));
       if(!odAvail())c.append(bx(L("Dieses Flugbuch ist nicht über die offizielle Adresse geöffnet. Öffne es über diesen Link: ","This logbook is not opened via the official address. Open it via this link: ")+OD_HOSTS[0],1));
       if(ph)c.append(bx(L("Öffnest du den Link aus WhatsApp, einer Mail oder einer anderen App? Dann öffnet sich oft ein eingebauter Browser, in dem die Anmeldung nicht klappt. Öffne den Link dann in Chrome oder Safari (Menü ▸ «Im Browser öffnen»).","Did you open the link from WhatsApp, an email or another app? Then an in-app browser often opens, where sign-in does not work. Open the link in Chrome or Safari then (menu ▸ “Open in browser”)."),0))},need:()=>odAvail()},
@@ -7281,7 +7275,7 @@ function wizard(o){
     if(standalone)c.append(bx(L("Das Flugbuch läuft hier schon als App.","The logbook already runs as an app here.")));
     else if(ph)c.append(appSteps());
     else c.append(ol([L("Öffne das Flugbuch in Chrome oder Edge.","Open the logbook in Chrome or Edge."),L("Klicke in der Adressleiste auf das Installieren-Symbol (Bildschirm mit Pfeil) oder im Menü auf «Flugbuch installieren».","Click the install icon in the address bar (screen with arrow) or choose “Install” in the menu."),L("Bestätige mit «Installieren».","Confirm with “Install”.")]));
-    c.append(bx(fm?L("Deine Flüge bleiben in deinem Flugbuch-Ordner. Für den Abgleich mit dem Handy brauchst du OneDrive.","Your flights stay in your logbook folder. For syncing with the phone you need OneDrive."):L("Die App ist nur die Oberfläche. Deine Flüge speicherst du in OneDrive. Richte OneDrive nach der Installation ein.","The app is only the surface. You keep your flights in OneDrive. Set up OneDrive after installing.")));
+    c.append(bx(fm?L("Deine Flüge bleiben in deinem Flugbuch-Ordner. Für den Abgleich mit dem Handy brauchst du OneDrive.","Your flights stay in your logbook folder. For syncing with the phone you need OneDrive."):(isPhone?L("Die App ist nur die Oberfläche. Deine Flüge speicherst du in OneDrive. Richte OneDrive nach der Installation ein.","The app is only the surface. You keep your flights in OneDrive. Set OneDrive up after installing."):L("Die App ist nur die Oberfläche. Deine Flüge speicherst du in einem Flugbuch-Ordner oder in OneDrive. Richte das nach der Installation ein.","The app is only the surface. You keep your flights in a logbook folder or in OneDrive. Set it up after installing."))));
     if(!fm){const nb=el("button","wzbig",L("Weiter mit OneDrive","Continue with OneDrive"));nb.type="button";nb.onclick=()=>{route="od";i=0;render()};c.append(nb)}
     if(ios)c.append(bx(L("iPhone: Die App auf dem Startbildschirm hat einen eigenen Speicher, getrennt von Safari. Richte OneDrive darum in der App ein, nicht in Safari. Safari kann Daten von Webseiten löschen, die du lange nicht geöffnet hast. Mit OneDrive sind deine Flüge sicher.","iPhone: the app on the home screen has its own storage, separate from Safari. So set up OneDrive in the app, not in Safari. Safari can delete data of websites you have not opened for a long time. With OneDrive your flights are safe.")))},fin:1,alt:odOn()?null:[L("Mit OneDrive abgleichen","Sync with OneDrive"),()=>{route="od";i=0;render()}]}];
   const dirSteps=()=>{
@@ -7290,7 +7284,7 @@ function wizard(o){
     {t:L("Ordner anlegen","Create a folder"),b:c=>{
       c.append(el("p","",L("Das ist ein normaler Ordner auf deinem Computer. Darin liegen deine Flüge. Du siehst ihn im Datei-Explorer oder Finder und kannst ihn kopieren wie jeden Ordner.","This is a normal folder on your computer. Your flights are stored in it. You see it in File Explorer or Finder and can copy it like any folder.")));
       c.append(ol([L("Lege einen neuen Ordner an, zum Beispiel «Flugbuch» unter «Dokumente».","Create a new folder, for example “Flugbuch” in “Documents”."),L("Nimm nicht «Downloads» und nicht den Desktop.","Do not use “Downloads” or the desktop.")]));
-      c.append(bx(L("Das geht nur mit Chrome oder Edge am Computer. Am Handy brauchst du OneDrive. Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","This only works with Chrome or Edge on a computer. On the phone you need OneDrive. At the moment, automatic sync with the phone only works via OneDrive.")))},alt:[L("Ich habe schon einen Ordner","I already have a folder"),()=>{i=2;render()}]},
+      c.append(bx(L("Das geht nur mit Chrome oder Edge am Computer. Am Handy brauchst du OneDrive.","This only works with Chrome or Edge on a computer. On the phone you need OneDrive.")))},alt:[L("Ich habe schon einen Ordner","I already have a folder"),()=>{i=2;render()}]},
     {t:L("Das fragt der Browser","What the browser asks"),b:c=>{
       c.append(el("p","",L("Gleich fragt der Browser, ob das Flugbuch den Ordner nutzen darf. Das ist normal und sicher.","The browser will ask whether the logbook may use the folder. This is normal and safe.")));
       c.append(ol([L("Wähle deinen Ordner und klicke «Ordner auswählen».","Pick your folder and click “Select folder”."),L("Klicke «Dateien ansehen».","Click “View files”."),L("Klicke «Änderungen speichern».","Click “Save changes”.")]));
@@ -7302,7 +7296,7 @@ function wizard(o){
   };
   const dirDone=c=>{c.append(bx(L("Dein Flugbuch-Ordner «","Your logbook folder “")+(dirH?dirH.name:"")+L("» ist bereit.","” is ready.")));
     c.append(el("h3","",L("Als Nächstes","Next")),ol([L("Öffne den Reiter «Flugbuch».","Open the “Logbook” tab."),L("Wähle deine IGC-Dateien. Sie werden in den Ordner kopiert.","Pick your IGC files. They are copied into the folder.")]));
-    c.append(bx(L("Für das Handy brauchst du OneDrive. Im Moment geht der automatische Abgleich mit dem Handy nur darüber.","For the phone you need OneDrive. At the moment, automatic sync with the phone only works that way.")))};
+    c.append(bx(L("Am Handy brauchst du OneDrive.","On the phone you need OneDrive.")))};
   const choice=()=>{
     const hd=el("div","wzhd"),x=el("button","wzx","✕");x.type="button";x.setAttribute("aria-label",L("Schliessen","Close"));x.onclick=close;
     hd.append(el("h2","",L("Flugbuch einrichten","Set up the logbook")),x);box.append(hd);
@@ -7310,7 +7304,7 @@ function wizard(o){
     if(!ph&&!canDir)box.append(bx(L("In diesem Browser geht das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne das Flugbuch in Chrome oder Edge am Computer.","In this browser the logbook only works with OneDrive. For a logbook folder, open the logbook in Chrome or Edge on a computer."),1));
     const mk=(k,title,pts,note,dis)=>{const b=el("button","wzc"+((k==="od"&&!ph&&!dirOkHere)||(k==="app"&&ph)||(k==="dir"&&!ph&&dirOkHere&&!o.pick)?" pick":""));b.type="button";b.append(el("b","",title),li(pts));if(note)b.append(el("div","wzn",note));b.disabled=!!dis;if(!dis)b.onclick=()=>{route=k;i=0;render()};return b};
     if(ph&&!standalone)box.append(mk("app",L("Als App auf den Startbildschirm","Add to the home screen as an app"),[L("Das Flugbuch öffnet sich wie eine App.","The logbook opens like an app."),L("Danach richtest du OneDrive ein.","Afterwards you set up OneDrive.")],L("Deine Flüge speicherst du in OneDrive.","You keep your flights in OneDrive.")));
-    box.append(mk("od",L("Mit OneDrive (Das Flugbuch kann auch auf dem Handy verwendet werden)","With OneDrive (the logbook can also be used on the phone)"),[L("Handy und Computer werden automatisch synchronisiert.","Phone and computer are synchronized automatically."),L("Sicherung in der Cloud, auch wenn ein Gerät verloren geht.","Backup in the cloud, even if a device is lost."),L("Funktioniert am Handy und am Computer, in den gängigen Browsern (Chrome, Edge, Safari, Firefox).","Works on phone and computer, in the common browsers (Chrome, Edge, Safari, Firefox).")],L("Du brauchst ein Microsoft-Konto. Im Moment geht der automatische Abgleich mit dem Handy nur über OneDrive.","You need a Microsoft account. At the moment, automatic sync with the phone only works via OneDrive.")));
+    box.append(mk("od",L("Mit OneDrive (Das Flugbuch kann auch auf dem Handy verwendet werden)","With OneDrive (the logbook can also be used on the phone)"),[L("Handy und Computer werden automatisch synchronisiert.","Phone and computer are synchronized automatically."),L("Sicherung in der Cloud, auch wenn ein Gerät verloren geht.","Backup in the cloud, even if a device is lost."),L("Funktioniert am Handy und am Computer, in den gängigen Browsern (Chrome, Edge, Safari, Firefox).","Works on phone and computer, in the common browsers (Chrome, Edge, Safari, Firefox).")],L("Du brauchst ein Microsoft-Konto.","You need a Microsoft account.")));
     box.append(mk("dir",L("Ohne OneDrive (funktioniert nur am Computer)","Without OneDrive (works on a computer only)"),[L("Alles bleibt auf deinem Computer, nichts in der Cloud.","Everything stays on your computer, nothing in the cloud."),L("Kein OneDrive-Konto nötig.","No OneDrive account needed."),L("Du bestimmst selbst, wo der Ordner liegt, und kannst ihn wie jeden Ordner kopieren und sichern.","You decide where the folder is and can copy and back it up like any folder.")],dirOkHere?L("Nur mit Chrome oder Edge am Computer. Für das Handy brauchst du OneDrive.","Only with Chrome or Edge on a computer. For the phone you need OneDrive."):L("Nur am Computer mit Chrome oder Edge.","Only on a computer with Chrome or Edge."),!dirOkHere));
     if(!ph&&!standalone){const ia=el("button","wzn",L("Flugbuch auch als App installieren (Computer) ▸","Also install the logbook as an app (computer) ▸"));ia.type="button";ia.style.cssText="background:none;border:0;padding:0;margin:0 0 8px;text-decoration:underline;cursor:pointer;display:block";ia.onclick=()=>{route="app";i=0;render()};box.append(ia)}
   };
