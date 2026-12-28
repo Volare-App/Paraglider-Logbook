@@ -5646,7 +5646,8 @@ function whereStatus(c){
   box.append(el("b","",L("Dein Speicherort jetzt","Your storage now")));
   if(fm&&dirH){const n=dirH.name||"";
     box.append(el("div","",L("Flugbuch-Ordner: «"+n+"»","Logbook folder: “"+n+"”")));
-    box.append(el("div","sub",L("Der Browser verrät nur den Ordnernamen, nicht den ganzen Pfad auf deinem Computer. Suche im Datei-Explorer oder Finder nach «"+n+"».","The browser only tells the folder name, not the full path on your computer. Search File Explorer or Finder for “"+n+"”.")))}
+    box.append(el("div","sub",L("Der Browser verrät nur den Ordnernamen, nicht den ganzen Pfad auf deinem Computer. So findest du ihn:","The browser only tells the folder name, not the full path on your computer. How to find it:")));
+    const ul=el("ul");[L("Windows: Suche im Datei-Explorer nach «"+n+"». Rechtsklick auf den Ordner ▸ «Als Pfad kopieren» (bei Windows 11 mit gedrückter Umschalttaste). Der Pfad steht dann in der Zwischenablage.","Windows: search File Explorer for “"+n+"”. Right-click the folder ▸ “Copy as path” (on Windows 11 hold the Shift key). The path is then on the clipboard."),L("Mac: Suche im Finder (Befehl+F) nach «"+n+"». Rechtsklick auf den Ordner ▸ «Informationen». Unter «Ort» steht der Pfad.","Mac: search Finder (Cmd+F) for “"+n+"”. Right-click the folder ▸ “Get Info”. The path is shown under “Where”.")].forEach(t=>ul.append(el("li","",t)));box.append(ul)}
   if(od){
     const d=el("div","",L("OneDrive: OneDrive ▸ Apps ▸ Volare Flugbuch","OneDrive: OneDrive ▸ Apps ▸ Volare Flugbuch"));box.append(d);
     try{odFetch(OD_ROOT+"?$select=name,webUrl,parentReference").then(r=>r.ok?r.json():null).then(j=>{
