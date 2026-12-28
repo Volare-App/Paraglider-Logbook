@@ -6287,6 +6287,14 @@ $("#restoreFile").onchange=async e=>{
       flights.forEach(f=>{if(!pre.has(f.id))forced.add(f.id)});
     }
   }
+  let nfg=0;
+  if(Z&&!fgMode){
+    for(const n of Z.names.filter(n=>/^fremde-fluege\/.+\.igc$/i.test(n))){
+      try{const raw=new TextDecoder().decode(await Z.get(n)),g=parseIGC(raw);if(!g)continue;g.id="fg_"+g.id;if(foreignFl.some(x=>x.id===g.id))continue;
+        applyIgc(g);g.raw=raw;g.name=n.split("/").pop();g.foreign=true;g.added=Date.now()+nfg;g.fpilot=g.name.replace(/\.[^.]*$/,"").replace(/[_-]+/g," ").trim();foreignFl.push(g);dbPut(g);nfg++}catch(x){}
+    }
+    if(nfg)foreignFl.sort(fgSort);
+  }
   const have=new Map(flights.map(f=>[f.id,f]));
   for(const f of o.flights){
     if(!okF(f)){skip++;continue}
@@ -6335,7 +6343,7 @@ $("#restoreFile").onchange=async e=>{
   if(!sel||!flights.some(f=>f.id===sel))sel=flights[0]?.id||null;
   if(fm)dirty();
   renderAll();renderSites();
-  msg.textContent=nf+" Flüge, "+ns+" Startplätze und "+ng+" Schirme aus der Sicherung geladen"+(Z?" ("+nm+" Fotos, "+nv+" Videos neu im Ordner bzw. wiederhergestellt)":"")+(skip?" ("+skip+" ungültige Einträge übersprungen)":"")+".";
+  msg.textContent=nf+" Flüge, "+ns+" Startplätze und "+ng+" Schirme aus der Sicherung geladen"+(Z?" ("+nm+" Fotos, "+nv+" Videos neu im Ordner bzw. wiederhergestellt"+(nfg?", "+nfg+" fremde Flüge":"")+")":"")+(skip?" ("+skip+" ungültige Einträge übersprungen)":"")+".";
 };
 function backupHint(){
   try{const last=+localStorage.getItem("fb_lastbk")||0;
@@ -7143,15 +7151,15 @@ async function odMigrate(){
   };
   const scan=async(src,own)=>{
     screen(title,[L("Ordner wird gelesen …","Reading folder …")],[]);
-    let D=null,igc=[],ph=[],vd=[],pb=0,vb=0;
+    let D=null,igc=[],ph=[],vd=[],pb=0,vb=0,fgN=0;
     try{
-      D=await readJ(src,"flugbuch-daten.json");await listIgc(src,"",igc,0);ph=await subList(src,"fotos");vd=await subList(src,"videos");
+      D=await readJ(src,"flugbuch-daten.json");await listIgc(src,"",igc,0);ph=await subList(src,"fotos");vd=await subList(src,"videos");fgN=(await subList(src,"fremde")).filter(x=>/\.igc$/i.test(x[0])).length;
       for(const[,h]of ph)pb+=(await h.getFile()).size;for(const[,h]of vd)vb+=(await h.getFile()).size;
     }catch(e){}
     if(!D&&!igc.length){screen(title,[L("In diesem Ordner wurden keine Flugbuch-Daten gefunden (keine IGC-Dateien und keine Datei «flugbuch-daten.json»). Wähle den Ordner, in dem dein Flugbuch liegt.","No logbook data was found in this folder (no IGC files and no «flugbuch-daten.json»). Choose the folder that holds your logbook.")],[[L("Anderen Ordner wählen","Choose another folder"),intro,1],[L("Abbrechen","Cancel"),close]]);return}
     let rem=null;try{const r=await odFetch(OD_ROOT.replace(/\/special\/approot$/,"")+"?$select=quota");if(r.ok){const j=await r.json();if(j.quota&&typeof j.quota.remaining==="number")rem=j.quota.remaining}}catch(e){}
     const nF=igc.length+((D&&D.manual)||[]).length,tot=pb+vb;let withV=true;
-    const items=[L("Gefunden:","Found:"),(()=>{const u=el("ul");[nF+L(" Flüge"," flights"),ph.length+L(" Fotos"," photos")+" ("+fmt(pb)+")",vd.length+L(" Videos"," videos")+" ("+fmt(vb)+")",((D&&D.gear)||[]).length+L(" Schirme, Gurtzeuge und Rettungen"," wings, harnesses and reserves"),((D&&D.sites)||[]).length+L(" Startplätze"," sites")].forEach(t=>u.append(el("li","",t)));return u})()];
+    const items=[L("Gefunden:","Found:"),(()=>{const u=el("ul");[nF+L(" Flüge"," flights"),fgN+L(" fremde Flüge"," foreign flights"),ph.length+L(" Fotos"," photos")+" ("+fmt(pb)+")",vd.length+L(" Videos"," videos")+" ("+fmt(vb)+")",((D&&D.gear)||[]).length+L(" Schirme, Gurtzeuge und Rettungen"," wings, harnesses and reserves"),((D&&D.sites)||[]).length+L(" Startplätze"," sites")].forEach(t=>u.append(el("li","",t)));return u})()];
     const bt=[];
     if(rem!==null&&tot>rem){
       items.push(el("div","wzbox wzwarn",L("Dein OneDrive hat noch "+fmt(rem)+" frei. Fotos und Videos brauchen "+fmt(tot)+". Das reicht nicht für alles.","Your OneDrive has "+fmt(rem)+" free. Photos and videos need "+fmt(tot)+". That is not enough for everything.")));
@@ -7184,6 +7192,10 @@ async function odMigrate(){
         const hg=new Set(gear.map(x=>x.id));for(const x of Array.isArray(O.gear)?O.gear:[])if(x&&typeof x.id==="string"&&(x.kind==="glider"||x.kind==="reserve"||x.kind==="harness")&&!hg.has(x.id)){x.svc=Array.isArray(x.svc)?x.svc.slice(0,500):[];x.packs=Array.isArray(x.packs)?x.packs.slice(0,500):[];gear.push(x);gPut(x)}
         const ht=new Set(trips.map(x=>x.id));for(const x of Array.isArray(O.trips)?O.trips:[])if(x&&typeof x.id==="string"&&x.kind==="trip"&&!ht.has(x.id)){x.add=Array.isArray(x.add)?x.add:[];x.rem=Array.isArray(x.rem)?x.rem:[];trips.push(x);gPut(x)}
         if(O.prefs&&typeof O.prefs==="object"&&!Array.isArray(O.prefs)){const q={};for(const k of["pilot","club","title","theme","lang"])if(typeof O.prefs[k]==="string")q[k]=O.prefs[k].slice(0,120);prefs={...q,...prefs};try{localStorage.setItem("fb_prefs",JSON.stringify(prefs))}catch(e){}applyPrefs()}
+        try{const fd=await src.getDirectoryHandle("fremde"),fmeta=((await fgReadJ(fd))||{}).flights||{};let nFg=0;
+          for await(const[nm,h]of fd.entries()){const m=/^(fg_.+)\.igc$/i.exec(nm);if(!m||h.kind!=="file")continue;const id=m[1];if(foreignFl.some(x=>x.id===id))continue;
+            try{const raw=await readText(await h.getFile()),f=parseIGC(raw);if(!f)continue;f.id=id;f.raw=raw;f.name=id+".igc";f.site=f.site??"";f.notes=f.notes??"";Object.assign(f,fmeta[id]||{});f.foreign=true;f.added=f.added||Date.now()+nFg;applyIgc(f);foreignFl.push(f);dbPut(f);nFg++}catch(e){}}
+          if(nFg)foreignFl.sort(fgSort)}catch(e){}
         flights.sort((a,b)=>b.ts-a.ts);flights.forEach(f=>{try{ensureXc(f)}catch(x){}});
         if(!sel||!flights.some(f=>f.id===sel))sel=flights[0]?.id||null;
         renderAll();renderSites();
@@ -7209,7 +7221,7 @@ async function odMigrate(){
       let rIgc=new Set();try{rIgc=await odListIgc();await odMediaList()}catch(e){}
       const mf=flights.filter(f=>!f.manual&&!f.foreign&&!rIgc.has(f.id)).length;
       const mp=ph.filter(x=>!odRM.fotos.has(x[0])).map(x=>x[0]),mv=vd.filter(x=>!odRM.videos.has(x[0])).map(x=>x[0]);
-      const sum=[nFl+L(" Flüge im Flugbuch"," flights in the logbook"),(ph.length-mp.length)+L(" Fotos in OneDrive"," photos in OneDrive"),(vd.length-mv.length)+L(" Videos in OneDrive"," videos in OneDrive")];
+      const sum=[nFl+L(" Flüge im Flugbuch"," flights in the logbook"),foreignFl.length+L(" fremde Flüge"," foreign flights"),(ph.length-mp.length)+L(" Fotos in OneDrive"," photos in OneDrive"),(vd.length-mv.length)+L(" Videos in OneDrive"," videos in OneDrive")];
       const items=[(()=>{const u=el("ul");sum.forEach(t=>u.append(el("li","",t)));return u})()];
       const prob=[];if(mf)prob.push(mf+L(" Flüge noch nicht in OneDrive. Das Flugbuch versucht es beim nächsten Abgleich nochmals."," flights not in OneDrive yet. The logbook will retry at the next sync."));
       if(mp.length)prob.push(mp.length+L(" Fotos fehlen: "," photos missing: ")+mp.slice(0,5).join(", ")+(mp.length>5?" …":""));
