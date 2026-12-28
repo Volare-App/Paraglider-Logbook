@@ -801,7 +801,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
   <div class="sthead"><h2>Daten und Info</h2></div>
   <p class="sub" id="dataSum"></p>
   <div class="infobox">
-  <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button></div>
+  <div class="wzbar2"><button type="button" class="wzbig" id="bWiz">Einrichten (Schritt für Schritt)</button><button type="button" class="ghost" id="bMig" hidden>Vorhandenes Flugbuch auf OneDrive übernehmen</button></div>
   <div id="hlpTop"></div>
   <details class="insec"><summary>Flüge hinzufügen</summary><div class="inbody">
     <p class="sub">IGC-Dateien aus dem Speicher deines Varios oder deiner Flug-App. Du kannst sie auch einfach ins Fenster ziehen.</p>
@@ -3240,7 +3240,7 @@ function renderTrips(S,scope){
       /* Fotos */
       bd.append(el("h4","",L("Fotos","Photos")));
       const ph=el("div","fmgrid"),inp=el("input"),add=el("button","ghost",L("+ Foto hinzufügen","+ Add photo")),note=el("p","sub");inp.type="file";inp.multiple=true;inp.accept="image/*";inp.hidden=true;add.type="button";
-      const bad=new Set(),drawP=()=>{ph.textContent="";const A=(t.media||[]).filter(m=>(m.data||(fm&&m.file))&&!bad.has(m.id));ph.hidden=!A.length;A.forEach(m=>{
+      const bad=new Set(),drawP=()=>{ph.textContent="";const A=(t.media||[]).filter(m=>(m.data||(m.file&&(fm||odLS("fb_od_on"))))&&!bad.has(m.id));ph.hidden=!A.length;A.forEach(m=>{
         const b=el("div","fmi"),im=el("img"),x=el("button","fmx","✕");
         if(!m.data){b.classList.add("ld");mediaRead(m).then(u=>{if(u)im.src=u;else{bad.add(m.id);drawP()}})}b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label",L("Foto vergrössern","Enlarge photo"));if(m.data)im.src=m.data;im.alt=m.name;im.loading="lazy";
         x.type="button";x.title=L("Foto entfernen","Remove photo");x.setAttribute("aria-label",x.title);
@@ -5206,7 +5206,7 @@ function fMedia(f){
     note.textContent=(ok?L(ok+" Video(s) hinzugefügt. ",ok+" video(s) added. "):"")+(bad?L(bad+" Datei(en) sind keine Videos. ",bad+" file(s) are not videos. "):"")+(full?L(full+" Video(s) nicht hinzugefügt: höchstens "+VID_MAX+" pro Flug. ",full+" video(s) not added: at most "+VID_MAX+" per flight. "):"")+(err?L(err+" Video(s) konnten nicht kopiert werden (zu wenig Platz oder Zugriff verweigert). ",err+" video(s) could not be copied (not enough space or access denied). "):"");
   };
   const bad=new Set();
-  const drawP=()=>{ph.textContent="";const L=(f.media||[]).filter(m=>(m.data||(fm&&m.file))&&!bad.has(m.id));ph.hidden=!L.length;L.forEach(m=>{
+  const drawP=()=>{ph.textContent="";const L=(f.media||[]).filter(m=>(m.data||(m.file&&(fm||odLS("fb_od_on"))))&&!bad.has(m.id));ph.hidden=!L.length;L.forEach(m=>{
     const b=el("div","fmi"),im=el("img"),x=el("button","fmx","✕");
     if(!m.data){b.classList.add("ld");mediaRead(m).then(u=>{if(u)im.src=u;else{bad.add(m.id);drawP()}});}b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label","Foto "+m.name+" vergrössern");if(m.data)im.src=m.data;im.alt=m.name;im.loading="lazy";
     x.type="button";x.title="Foto entfernen";x.setAttribute("aria-label","Foto entfernen");
@@ -6559,8 +6559,11 @@ async function mediaFlush(){
   }
 }
 async function mediaRead(m){
-  if(m.data)return m.data;if(!m.file||!fm||!dirH)return null;
-  try{const fd=await dirH.getDirectoryHandle("fotos"),h=await fd.getFileHandle(m.file);const fl=await h.getFile(),ext=(m.file.split(".").pop()||"jpg").toLowerCase();m.data=await readUrl(fl.type?fl:new Blob([fl],{type:"image/"+(ext==="jpg"?"jpeg":ext)}));return m.data}catch(e){return null}
+  if(m.data)return m.data;if(!m.file)return null;
+  const ext=(m.file.split(".").pop()||"jpg").toLowerCase(),mt="image/"+(ext==="jpg"?"jpeg":ext);
+  if(fm&&dirH){try{const fd=await dirH.getDirectoryHandle("fotos"),h=await fd.getFileHandle(m.file);const fl=await h.getFile();m.data=await readUrl(fl.type?fl:new Blob([fl],{type:mt}));return m.data}catch(e){}}
+  if(odLS("fb_od_on")){try{const b=await odGetFile("fotos",m.file);m.data=await readUrl(b.type&&/^image\//.test(b.type)?b:new Blob([b],{type:mt}));return m.data}catch(e){}}
+  return null;
 }
 /* Videos im Ordner-Modus: jede Datei wird unverändert in den Unterordner «videos» kopiert, in flugbuch-daten.json stehen nur Name und Dateiname */
 async function videoSave(file,id){
@@ -6570,9 +6573,13 @@ async function videoSave(file,id){
   try{await file.stream().pipeTo(w)}catch(e){try{await w.abort()}catch(_){}try{await fd.removeEntry(nm)}catch(_){}throw e}
   return nm;
 }
-async function videoDel(v){if(!fm||!dirH||!v||!v.file)return;try{const fd=await dirH.getDirectoryHandle("videos");await fd.removeEntry(v.file)}catch(e){}}
-async function videoFile(v){const fd=await dirH.getDirectoryHandle("videos"),h=await fd.getFileHandle(v.file);return h.getFile()}
-async function mediaDel(m){if(!fm||!dirH||!m.file)return;try{const fd=await dirH.getDirectoryHandle("fotos");await fd.removeEntry(m.file)}catch(e){}}
+async function videoDel(v){if(!v||!v.file)return;if(fm&&dirH){try{const fd=await dirH.getDirectoryHandle("videos");await fd.removeEntry(v.file)}catch(e){}}odDelFile("videos",v.file)}
+async function videoFile(v){
+  if(fm&&dirH){try{const fd=await dirH.getDirectoryHandle("videos"),h=await fd.getFileHandle(v.file);return await h.getFile()}catch(e){if(!odLS("fb_od_on"))throw e}}
+  if(!odLS("fb_od_on"))throw new Error("novideo");
+  const b=await odGetFile("videos",v.file);return new File([b],v.name||v.file,{type:v.type||b.type||"video/mp4"});
+}
+async function mediaDel(m){if(!m||!m.file)return;if(fm&&dirH){try{const fd=await dirH.getDirectoryHandle("fotos");await fd.removeEntry(m.file)}catch(e){}}odDelFile("fotos",m.file)}
 const metaVal=(k,v)=>k==="media"&&Array.isArray(v)?v.map(x=>x.file?{id:x.id,name:x.name,date:x.date,file:x.file}:x):v;
 async function writeData(){
   if(!fm||!dirH)return;
@@ -6831,14 +6838,69 @@ async function odPutIgc(id,raw,dir){
   if(!r.ok)throw odErr(r);
 }
 async function odGetIgc(id,dir){const r=await odFetch(odP((dir||"igc")+"/"+id+".igc")+":/content");if(!r.ok)throw odErr(r);return r.text()}
+/* Fotos und Videos in OneDrive: Unterordner fotos/ und videos/ im App-Ordner */
+let odRM={fotos:null,videos:null};
+async function odListNames(dir){const s=new Set();let u=odP(dir)+":/children?$select=name&$top=999";while(u){const r=await odFetch(u);if(r.status===404)return s;if(!r.ok)throw odErr(r);const j=await r.json();(j.value||[]).forEach(x=>x.name&&s.add(x.name));u=j["@odata.nextLink"]||null}return s}
+async function odMediaList(){odRM={fotos:await odListNames("fotos"),videos:await odListNames("videos")}}
+async function odEnsureDir(dir){const c=await odFetch(OD_ROOT+"/children",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:dir,folder:{},"@microsoft.graph.conflictBehavior":"fail"})});if(!c.ok&&c.status!==409)throw odErr(c)}
+async function odUploadFile(dir,name,blob,prog){
+  const path=dir+"/"+name,hd={"Content-Type":blob.type||"application/octet-stream"};
+  if(blob.size<=3.5*1048576){
+    let r=await odFetch(odP(path)+":/content",{method:"PUT",headers:hd,body:blob});
+    if(r.status===404||r.status===400){await odEnsureDir(dir);r=await odFetch(odP(path)+":/content",{method:"PUT",headers:hd,body:blob})}
+    if(!r.ok)throw odErr(r);if(prog)prog(blob.size);return;
+  }
+  await odEnsureDir(dir);
+  const ss=await odFetch(odP(path)+":/createUploadSession",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item:{"@microsoft.graph.conflictBehavior":"replace"}})});
+  if(!ss.ok)throw odErr(ss);const{uploadUrl}=await ss.json();
+  const CH=327680*32;let pos=0;
+  while(pos<blob.size){
+    const end=Math.min(pos+CH,blob.size);let ok=false,last=null;
+    for(let t=0;t<5&&!ok;t++){
+      try{const r=await fetch(uploadUrl,{method:"PUT",headers:{"Content-Range":"bytes "+pos+"-"+(end-1)+"/"+blob.size},body:blob.slice(pos,end)});
+        if(r.ok||r.status===202)ok=true;else if(r.status>=500||r.status===429){last=odErr(r);await new Promise(x=>setTimeout(x,2000*(t+1)))}else throw odErr(r)}
+      catch(e){if(e instanceof TypeError){last=e;await new Promise(x=>setTimeout(x,2000*(t+1)))}else throw e}
+    }
+    if(!ok)throw last||new Error("upload");
+    pos=end;if(prog)prog(pos);
+  }
+}
+async function odGetFile(dir,name){const r=await odFetch(odP(dir+"/"+name)+":/content");if(!r.ok)throw odErr(r);return r.blob()}
+async function odDelFile(dir,name){if(!name||!odLS("fb_od_on"))return;try{const r=await odFetch(odP(dir+"/"+name)+":",{method:"DELETE"});if(r.ok||r.status===404){const k=dir==="fotos"?"fotos":"videos";if(odRM[k])odRM[k].delete(name)}}catch(e){}}
+/* Verweise auf Fotos und Videos: nur Dateien, die wirklich in OneDrive liegen */
+function odRef(f,k){const set=odRM[k==="media"?"fotos":"videos"];if(!set||f.foreign)return null;const a=(f[k]||[]).filter(m=>m&&m.file&&set.has(m.file)).map(m=>k==="media"?{id:m.id,name:m.name,date:m.date,file:m.file}:{id:m.id,name:m.name,size:m.size,type:m.type,file:m.file,date:m.date});return a.length?a:null}
+function odApplyMedia(l,meta){
+  for(const k of["media","videos"]){
+    const set=odRM[k==="media"?"fotos":"videos"],R=Array.isArray(meta[k])?meta[k].filter(r=>r&&typeof r.id==="string"&&typeof r.file==="string"):[],loc=Array.isArray(l[k])?l[k]:[];
+    if(!set&&!R.length)continue;
+    const byId=new Map(loc.map(m=>[m.id,m])),out=R.map(r=>{const e=byId.get(r.id);return e?Object.assign(e,r):{...r}}),ids=new Set(out.map(x=>x.id));
+    for(const m of loc)if(!ids.has(m.id)&&!(m.file&&set&&set.has(m.file)))out.push(m);
+    if(out.length)l[k]=out;else delete l[k];
+  }
+}
+/* Fotos, die nur auf diesem Gerät liegen (ohne Ordner), nach OneDrive hochladen */
+async function odMediaPush(prog){
+  if(fm||fgMode||!odRM.fotos)return 0;let n=0;
+  for(const f of flights){
+    let ch=false;
+    for(const m of f.media||[]){
+      if(!m||!m.data||(m.file&&odRM.fotos.has(m.file)))continue;
+      const nm=m.file||(String(m.id).replace(/[^\w-]/g,"_")+"."+mimeExt(m.data));
+      try{await odUploadFile("fotos",nm,dataBlob(m.data));m.file=nm;odRM.fotos.add(nm);ch=true;n++;if(prog)prog(n)}catch(e){if(e instanceof TypeError||(e&&(e.code==="relogin"||e.status===401||e.status===403)))throw e}
+    }
+    if(ch){f.upd=Date.now();dbPut(f)}
+  }
+  return n;
+}
 async function odPool(list,n,fn){let i=0;const w=async()=>{while(i<list.length){const x=list[i++];await fn(x)}};await Promise.all(Array.from({length:Math.min(n,list.length)},w))}
 const odCanon=v=>{if(Array.isArray(v))return"["+v.map(odCanon).join(",")+"]";if(v&&typeof v==="object")return"{"+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+":"+odCanon(v[k])).join(",")+"}";const j=JSON.stringify(v);return j===undefined?"null":j};
 const odH=o=>odHash(odCanon({...o,t:0}));
 const odHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+"_"+s.length};
 const odMain=()=>(fgMode?mainFl:flights)||[];
-function odMeta(f){const m={};for(const k of META){if(OD_SKIP.has(k))continue;const v=f[k];if(v!==undefined&&v!==""&&v!==false&&v!==null)m[k]=v}return m}
+function odMeta(f){const m={};for(const k of META){if(OD_SKIP.has(k))continue;const v=f[k];if(v!==undefined&&v!==""&&v!==false&&v!==null)m[k]=v}for(const k of["media","videos"]){const a=odRef(f,k);if(a)m[k]=a}return m}
 function odApplyMeta(l,meta){
   for(const k of META){if(OD_SKIP.has(k))continue;if(k in meta)l[k]=meta[k];else delete l[k]}
+  odApplyMedia(l,meta);
   l.site=l.site??"";l.notes=l.notes??"";if(!l.upd)l.upd=meta.upd||Date.now();
   if(fm)dirty();else dbPut(l);
 }
@@ -6995,6 +7057,8 @@ async function odSync(manual,atStart){
   odRun=true;odUi();clearTimeout(odTimer);BG.add("od","OneDrive",1);let odOk=true;
   const st={dl:0,ul:0,del:0,upd:0,bad:0};let added=[],changed=false;
   try{
+    await odMediaList();
+    try{await odMediaPush()}catch(e){if(e&&(e.code==="relogin"||e.status===401||e.status===403))throw e}
     for(let i=0;i<3;i++){
       const r=await odRound(st);added.push(...r.added);changed=changed||r.changed;
       if(!r.retry)break;if(i===2)throw new Error(odL("Zu viele gleichzeitige Änderungen, bitte nochmals abgleichen.","Too many simultaneous changes, please sync again."));
@@ -7054,6 +7118,112 @@ function odBind(){
 }
 
 /* ---------- Einrichtungs-Assistent (Schritt für Schritt) ---------- */
+/* Wechsel von einem vorhandenen Flugbuch (Ordner) auf OneDrive: alles einmalig hochladen */
+async function odMigrate(){
+  const L=odL,{ov,box}=startOverlay();ov.style.zIndex=115;box.classList.add("wz");
+  const close=()=>ov.remove(),fmt=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.max(1,Math.round(n/1e6))+" MB";
+  const odOn=()=>!!odLS("fb_od_on")&&!odLS("fb_od_need");
+  const screen=(title,items,btns)=>{box.textContent="";box.append(el("h3","",title));items.forEach(x=>box.append(typeof x==="string"?el("p","",x):x));
+    const r=el("div");r.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px";btns.forEach(([t,fn,big])=>{const b=el("button",big?"wzbig":"ghost",t);b.type="button";b.onclick=fn;r.append(b)});box.append(r)};
+  const readJ=async(d,n)=>{try{return JSON.parse(await(await(await d.getFileHandle(n)).getFile()).text())}catch(e){return null}};
+  const subList=async(d,n)=>{const out=[];try{const sd=await d.getDirectoryHandle(n);for await(const[nm,h]of sd.entries())if(h.kind==="file")out.push([nm,h])}catch(e){}return out};
+  const title=L("Vorhandenes Flugbuch auf OneDrive übernehmen","Move an existing logbook to OneDrive");
+  const intro=()=>{
+    if(!odOn()){screen(title,[L("Zuerst muss OneDrive verbunden sein. Melde dich dafür bei OneDrive an. Danach kannst du dein Flugbuch übernehmen.","OneDrive must be connected first. Sign in to OneDrive, then you can move your logbook.")],[[L("OneDrive verbinden","Connect OneDrive"),()=>{close();wizard({route:"od"})},1],[L("Abbrechen","Cancel"),close]]);return}
+    const b=[];
+    if(fm&&dirH)b.push([L("Diesen Flugbuch-Ordner nach OneDrive laden","Upload this logbook folder to OneDrive"),()=>scan(dirH,true),1]);
+    b.push([fm&&dirH?L("Anderen Ordner wählen","Choose another folder"):L("Flugbuch-Ordner wählen","Choose logbook folder"),async()=>{
+      if(!window.showDirectoryPicker){screen(title,[L("Dieser Browser kann keinen Ordner auswählen. Öffne das Flugbuch in Chrome oder Edge am Computer.","This browser cannot choose a folder. Open the logbook in Chrome or Edge on a computer.")],[[L("Zurück","Back"),intro]]);return}
+      let h;try{h=await showDirectoryPicker({id:"fbmig",mode:"read"})}catch(e){return}
+      let same=false;try{same=!!(fm&&dirH&&await dirH.isSameEntry(h))}catch(e){}
+      scan(h,same);
+    },!(fm&&dirH)]);
+    b.push([L("Abbrechen","Cancel"),close]);
+    screen(title,[L("Wähle den Flugbuch-Ordner, den du bisher benutzt hast. Alles wird gelesen und nach OneDrive geladen: Flüge mit IGC-Dateien, Einträge, Ausrüstung, Startplätze, Fotos und Videos.","Choose the logbook folder you used so far. Everything is read and uploaded to OneDrive: flights with IGC files, entries, equipment, sites, photos and videos."),L("Der alte Ordner wird nicht verändert. Es findet kein laufender Abgleich mit ihm statt.","The old folder is not changed. It is not kept in sync."),L("Mache vorher eine Sicherung (Daten ▸ Alles sichern).","Make a backup first (Data ▸ Back up everything).")],b);
+  };
+  const scan=async(src,own)=>{
+    screen(title,[L("Ordner wird gelesen …","Reading folder …")],[]);
+    let D=null,igc=[],ph=[],vd=[],pb=0,vb=0;
+    try{
+      D=await readJ(src,"flugbuch-daten.json");await listIgc(src,"",igc,0);ph=await subList(src,"fotos");vd=await subList(src,"videos");
+      for(const[,h]of ph)pb+=(await h.getFile()).size;for(const[,h]of vd)vb+=(await h.getFile()).size;
+    }catch(e){}
+    if(!D&&!igc.length){screen(title,[L("In diesem Ordner wurden keine Flugbuch-Daten gefunden (keine IGC-Dateien und keine Datei «flugbuch-daten.json»). Wähle den Ordner, in dem dein Flugbuch liegt.","No logbook data was found in this folder (no IGC files and no «flugbuch-daten.json»). Choose the folder that holds your logbook.")],[[L("Anderen Ordner wählen","Choose another folder"),intro,1],[L("Abbrechen","Cancel"),close]]);return}
+    let rem=null;try{const r=await odFetch(OD_ROOT.replace(/\/special\/approot$/,"")+"?$select=quota");if(r.ok){const j=await r.json();if(j.quota&&typeof j.quota.remaining==="number")rem=j.quota.remaining}}catch(e){}
+    const nF=igc.length+((D&&D.manual)||[]).length,tot=pb+vb;let withV=true;
+    const items=[L("Gefunden:","Found:"),(()=>{const u=el("ul");[nF+L(" Flüge"," flights"),ph.length+L(" Fotos"," photos")+" ("+fmt(pb)+")",vd.length+L(" Videos"," videos")+" ("+fmt(vb)+")",((D&&D.gear)||[]).length+L(" Schirme, Gurtzeuge und Rettungen"," wings, harnesses and reserves"),((D&&D.sites)||[]).length+L(" Startplätze"," sites")].forEach(t=>u.append(el("li","",t)));return u})()];
+    const bt=[];
+    if(rem!==null&&tot>rem){
+      items.push(el("div","wzbox wzwarn",L("Dein OneDrive hat noch "+fmt(rem)+" frei. Fotos und Videos brauchen "+fmt(tot)+". Das reicht nicht für alles.","Your OneDrive has "+fmt(rem)+" free. Photos and videos need "+fmt(tot)+". That is not enough for everything.")));
+      if(pb<rem)bt.push([L("Ohne Videos übernehmen","Move without videos"),()=>run(src,own,{D,igc,ph,vd:[]}),1]);
+      else bt.push([L("Nur Flüge und Einträge übernehmen","Move flights and entries only"),()=>run(src,own,{D,igc,ph:[],vd:[]}),1]);
+    }else bt.push([L("Alles übernehmen","Move everything"),()=>run(src,own,{D,igc,ph,vd}),1]);
+    bt.push([L("Zurück","Back"),intro],[L("Abbrechen","Cancel"),close]);
+    items.push(L("Das Fenster muss während des Hochladens offen bleiben. Grosse Videos dauern lange.","Keep this window open while uploading. Large videos take a while."));
+    screen(title,items,bt);
+  };
+  const run=async(src,own,S)=>{
+    const{D,igc,ph,vd}=S;let stop=false;
+    const line=el("p","",""),bar=el("progress");bar.style.cssText="width:100%";bar.max=100;bar.value=0;
+    screen(title,[line,bar,L("Bitte dieses Fenster nicht schliessen.","Please do not close this window.")],[]);
+    const say=t=>{line.textContent=t};
+    const miss=[];let nFl=0;
+    try{
+      if(!own){
+        say(L("IGC-Dateien werden eingelesen …","Reading IGC files …"));
+        const pre=new Set(flights.map(f=>f.id));
+        const files=[];for(const[,h]of igc)files.push(await h.getFile());
+        if(files.length)await importFiles(files);
+        const forced=new Set();flights.forEach(f=>{if(!pre.has(f.id))forced.add(f.id)});
+        const O=D||{},fm0=O.flights||{},hid=new Set(Array.isArray(O.hidden)?O.hidden:[]);
+        for(const f of flights){const m=fm0[f.id];if(!m||typeof m!=="object")continue;if(!forced.has(f.id)&&(f.upd||0)>=(m.upd||0))continue;for(const k of META)if(k!=="upd"&&m[k]!==undefined)f[k]=m[k];f.upd=m.upd||Date.now();dbPut(f)}
+        const have=new Set(flights.map(f=>f.id));
+        for(const f of Array.isArray(O.manual)?O.manual:[]){if(f&&typeof f.id==="string"&&!have.has(f.id)){flights.push(f);have.add(f.id);dbPut(f)}}
+        for(const f of flights.slice())if(forced.has(f.id)&&hid.has(f.id)){flights.splice(flights.indexOf(f),1);try{db&&db.transaction("f","readwrite").objectStore("f").delete(f.id)}catch(e){}}
+        const hs=new Set(sites.map(x=>x.id));for(const x of Array.isArray(O.sites)?O.sites:[])if(x&&typeof x.id==="string"&&typeof x.name==="string"&&Number.isFinite(x.la)&&Number.isFinite(x.lo)&&!hs.has(x.id)){sites.push(x);sPut(x)}
+        const hg=new Set(gear.map(x=>x.id));for(const x of Array.isArray(O.gear)?O.gear:[])if(x&&typeof x.id==="string"&&(x.kind==="glider"||x.kind==="reserve"||x.kind==="harness")&&!hg.has(x.id)){x.svc=Array.isArray(x.svc)?x.svc.slice(0,500):[];x.packs=Array.isArray(x.packs)?x.packs.slice(0,500):[];gear.push(x);gPut(x)}
+        const ht=new Set(trips.map(x=>x.id));for(const x of Array.isArray(O.trips)?O.trips:[])if(x&&typeof x.id==="string"&&x.kind==="trip"&&!ht.has(x.id)){x.add=Array.isArray(x.add)?x.add:[];x.rem=Array.isArray(x.rem)?x.rem:[];trips.push(x);gPut(x)}
+        if(O.prefs&&typeof O.prefs==="object"&&!Array.isArray(O.prefs)){const q={};for(const k of["pilot","club","title","theme","lang"])if(typeof O.prefs[k]==="string")q[k]=O.prefs[k].slice(0,120);prefs={...q,...prefs};try{localStorage.setItem("fb_prefs",JSON.stringify(prefs))}catch(e){}applyPrefs()}
+        flights.sort((a,b)=>b.ts-a.ts);flights.forEach(f=>{try{ensureXc(f)}catch(x){}});
+        if(!sel||!flights.some(f=>f.id===sel))sel=flights[0]?.id||null;
+        renderAll();renderSites();
+      }
+      nFl=flights.length;
+      await odMediaList();
+      const todo=[...ph.map(x=>["fotos",x[0],x[1]]),...vd.map(x=>["videos",x[0],x[1]])].filter(x=>!odRM[x[0]].has(x[1]));
+      let done=0,doneB=0,up=0;const total=todo.length;
+      for(const[dir,nm,h]of todo){
+        const fl=await h.getFile();say(L("Lade hoch: ","Uploading: ")+nm+" ("+(++done)+" / "+total+", "+fmt(fl.size)+")");bar.value=total?Math.round(done/total*100):100;
+        try{await odUploadFile(dir,nm,fl.type?fl:new Blob([fl],{type:dir==="fotos"?"image/jpeg":"video/mp4"}),b=>{bar.value=Math.round((done-1+Math.min(1,b/fl.size))/total*100)});odRM[dir].add(nm);up++;doneB+=fl.size}
+        catch(e){if(e instanceof TypeError||(e&&(e.code==="relogin"||e.status===401||e.status===403)))throw e;miss.push(nm)}
+      }
+      /* Flüge mit Fotos/Videos als geändert markieren, damit die Verweise nach OneDrive gelangen */
+      const mk=it=>(it.media||[]).some(m=>m.file&&odRM.fotos.has(m.file))||(it.videos||[]).some(v=>v.file&&odRM.videos.has(v.file));
+      for(const f of flights)if(mk(f)){f.upd=Date.now();dbPut(f)}
+      say(L("Flüge und Einträge werden abgeglichen …","Syncing flights and entries …"));bar.removeAttribute("value");
+      odReady=true;odSync(true);
+      for(let i=0;i<600&&odRun;i++)await new Promise(r=>setTimeout(r,300));
+      if(!odRun&&!odDone)await new Promise(r=>setTimeout(r,500));
+      /* Kontrolle */
+      say(L("Kontrolle …","Checking …"));
+      let rIgc=new Set();try{rIgc=await odListIgc();await odMediaList()}catch(e){}
+      const mf=flights.filter(f=>!f.manual&&!f.foreign&&!rIgc.has(f.id)).length;
+      const mp=ph.filter(x=>!odRM.fotos.has(x[0])).map(x=>x[0]),mv=vd.filter(x=>!odRM.videos.has(x[0])).map(x=>x[0]);
+      const sum=[nFl+L(" Flüge im Flugbuch"," flights in the logbook"),(ph.length-mp.length)+L(" Fotos in OneDrive"," photos in OneDrive"),(vd.length-mv.length)+L(" Videos in OneDrive"," videos in OneDrive")];
+      const items=[(()=>{const u=el("ul");sum.forEach(t=>u.append(el("li","",t)));return u})()];
+      const prob=[];if(mf)prob.push(mf+L(" Flüge noch nicht in OneDrive. Das Flugbuch versucht es beim nächsten Abgleich nochmals."," flights not in OneDrive yet. The logbook will retry at the next sync."));
+      if(mp.length)prob.push(mp.length+L(" Fotos fehlen: "," photos missing: ")+mp.slice(0,5).join(", ")+(mp.length>5?" …":""));
+      if(mv.length)prob.push(mv.length+L(" Videos fehlen: "," videos missing: ")+mv.slice(0,5).join(", ")+(mv.length>5?" …":""));
+      if(prob.length)items.push(el("div","wzbox wzwarn",prob.join("\n")));
+      else items.push(el("div","wzbox",L("Alles ist in OneDrive angekommen.","Everything arrived in OneDrive.")));
+      screen(L("Fertig","Done"),items,[[L("Schliessen","Close"),close,1]]);
+    }catch(e){
+      const msg=e&&e.code==="relogin"?L("Die Anmeldung bei OneDrive ist abgelaufen. Melde dich in den Einstellungen neu an und starte den Wechsel nochmals. Schon hochgeladene Dateien werden übersprungen.","The OneDrive sign-in expired. Sign in again in the settings and start again. Files already uploaded are skipped."):(e instanceof TypeError?L("Die Verbindung zu OneDrive ist abgebrochen. Starte den Wechsel nochmals. Schon hochgeladene Dateien werden übersprungen.","The connection to OneDrive was lost. Start again. Files already uploaded are skipped."):L("Der Wechsel ist fehlgeschlagen: ","The move failed: ")+(e&&e.message||e));
+      screen(L("Unterbrochen","Interrupted"),[msg],[[L("Nochmals versuchen","Try again"),intro,1],[L("Schliessen","Close"),close]]);
+    }
+  };
+  intro();
+}
 function wizard(o){
   o=o||{};
   const{ov,box}=startOverlay();ov.style.zIndex=110;box.classList.add("wz");
@@ -7075,7 +7245,8 @@ function wizard(o){
     if(odOn())return[{t:L("Geschafft","Done"),b:c=>{
       c.append(bx(L("Verbunden mit OneDrive. Deine Flüge werden automatisch abgeglichen.","Connected to OneDrive. Your flights are synced automatically.")));
       if(ph){if(!standalone)c.append(bx(L("Tipp: Lege das Flugbuch als App auf den Startbildschirm.","Tip: put the logbook on your home screen as an app.")));c.append(bx(L("Hast du Flüge am Computer? Dann richte dort auch OneDrive ein (mit demselben Konto). Dann erscheinen die Flüge hier.","Do you have flights on a computer? Set up OneDrive there too (same account). Then the flights appear here.")))}
-      else{c.append(el("h3","",L("Jetzt das Handy","Now the phone")),ol([L("Öffne auf dem Handy den Link zum Flugbuch (in Chrome oder Safari).","On the phone, open the logbook link (in Chrome or Safari)."),L("Tippe auf «Einrichten (Schritt für Schritt)» und wähle OneDrive.","Tap “Set up (step by step)” and choose OneDrive."),L("Melde dich mit demselben Microsoft-Konto an. Deine Flüge erscheinen.","Sign in with the same Microsoft account. Your flights appear.")]));}
+      else{if(canDir){const mb=el("button","wzbig",L("Vorhandenes Flugbuch übernehmen","Move an existing logbook"));mb.type="button";mb.onclick=()=>{close();odMigrate()};c.append(bx(L("Hast du schon ein Flugbuch mit einem Ordner auf diesem Computer? Dann übernimm alle Daten (Flüge, Einträge, Fotos, Videos) nach OneDrive.","Do you already have a logbook with a folder on this computer? Then move all data (flights, entries, photos, videos) to OneDrive.")),mb)}
+        c.append(el("h3","",L("Jetzt das Handy","Now the phone")),ol([L("Öffne auf dem Handy den Link zum Flugbuch (in Chrome oder Safari).","On the phone, open the logbook link (in Chrome or Safari)."),L("Tippe auf «Einrichten (Schritt für Schritt)» und wähle OneDrive.","Tap “Set up (step by step)” and choose OneDrive."),L("Melde dich mit demselben Microsoft-Konto an. Deine Flüge erscheinen.","Sign in with the same Microsoft account. Your flights appear.")]));}
     },fin:1,alt:ph&&!standalone?[L("Als App speichern","Save as app"),()=>{route="app";i=0;render()}]:null}];
     return[
     {t:L("Das brauchst du","What you need"),b:c=>{
@@ -7142,7 +7313,7 @@ function wizard(o){
   if(!route&&ph&&!dirOkHere&&o.auto){route="od"}
   render();
 }
-$("#bWiz").onclick=()=>wizard();
+$("#bWiz").onclick=()=>wizard();{const b=$("#bMig");b.hidden=!(canDir&&!isPhone);b.onclick=()=>odMigrate()}
 /* Handy: Startfenster ohne Ordnerwahl */
 function phoneDlg(){
   let seen=false;try{seen=localStorage.getItem("fb_phone")==="1"}catch(e){}
@@ -7265,7 +7436,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
-EN["OneDrive-Abgleich"]="OneDrive sync";EN["Einrichten (Schritt für Schritt)"]="Set up (step by step)";EN["Schritt für Schritt einrichten"]="Set up step by step";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · gespeichert im Browser dieses Geräts"]=" · stored in this device's browser";EN["Auf diesem Gerät speichert das Flugbuch im Browser. Einen Flugbuch-Ordner gibt es nur in Chrome oder Edge am Computer. Mit dem OneDrive-Abgleich bleiben Handy und Computer auf demselben Stand."]="On this device the logbook stores data in the browser. A logbook folder only exists in Chrome or Edge on a computer. With OneDrive sync, phone and computer stay up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
+EN["OneDrive-Abgleich"]="OneDrive sync";EN["Vorhandenes Flugbuch auf OneDrive übernehmen"]="Move an existing logbook to OneDrive";EN["Einrichten (Schritt für Schritt)"]="Set up (step by step)";EN["Schritt für Schritt einrichten"]="Set up step by step";EN["Daten und Info"]="Data and info";EN["Wo speichere ich meine Flüge?"]="Where do I store my flights?";EN["Flüge hinzufügen"]="Add flights";EN["Handy und Computer abgleichen (OneDrive)"]="Sync phone and computer (OneDrive)";EN["Flugbuch-Ordner (nur Computer)"]="Logbook folder (computer only)";EN["Sichern und exportieren"]="Back up and export";EN["Hilfe und Hinweise"]="Help and notes";EN["Ich nutze schon einen Flugbuch-Ordner"]="I already use a logbook folder";EN[" · gespeichert im Browser dieses Geräts"]=" · stored in this device's browser";EN["Auf diesem Gerät speichert das Flugbuch im Browser. Einen Flugbuch-Ordner gibt es nur in Chrome oder Edge am Computer. Mit dem OneDrive-Abgleich bleiben Handy und Computer auf demselben Stand."]="On this device the logbook stores data in the browser. A logbook folder only exists in Chrome or Edge on a computer. With OneDrive sync, phone and computer stay up to date.";EN["Mit OneDrive verbinden"]="Connect to OneDrive";EN["Jetzt abgleichen"]="Sync now";EN["Trennen"]="Disconnect";
   EN["Gleicht dein Flugbuch zwischen Handy und Computer über dein privates OneDrive ab. Das Flugbuch sieht dabei nur seinen eigenen Ordner im OneDrive-Ordner «Apps» und sonst nichts."]="Syncs your logbook between phone and computer via your private OneDrive. The logbook only sees its own folder inside the OneDrive folder “Apps” and nothing else.";
   EN["Abgeglichen werden Flüge (mit IGC-Dateien), deine Eingaben, Startplätze, Ausrüstung und Flugreisen. Fotos und Videos zu Flügen werden noch nicht übertragen. Auf jedem Gerät: einmal verbinden, dann läuft der Abgleich beim Öffnen und nach Änderungen von selbst. Pro Eintrag gilt die jüngste Änderung."]="Synced: flights (with IGC files), your entries, launch sites, equipment and trips. Photos and videos of flights are not transferred yet. On each device: connect once, then the sync runs by itself when you open the logbook and after changes. For each entry the most recent change wins.";
   EN["Willkommen im Flugbuch"]="Welcome to the logbook";EN["Auf diesem Gerät speichert das Flugbuch deine Flüge im Browser."]="On this device the logbook stores your flights in the browser.";
