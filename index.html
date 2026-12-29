@@ -333,6 +333,13 @@ header{margin:0 0 10px;border-radius:0;border-width:0 0 1px}
 .gcard>summary{display:grid;grid-template-columns:44px 1fr auto 1.2em;align-items:center;gap:2px 14px}.gcard>summary .gico{grid-column:1;grid-row:1/3}.gcard>summary::before{grid-column:4;grid-row:1}.gcard>summary .gt{grid-column:2;grid-row:1}.gcard>summary .gb{grid-column:3;grid-row:1;margin:0;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);white-space:nowrap}.gcard>summary .gb.ok{border-color:var(--up)}.gcard>summary .gb.warn{border-color:var(--down)}.gcard>summary .gm{grid-column:2/4;grid-row:2}
 .gico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--sel);color:var(--accent);flex:none}.gico svg{width:30px;height:30px}.gk-harness .gico{color:#8a5a14;background:rgba(217,142,4,.16)}.gk-reserve .gico{color:var(--down);background:rgba(196,81,58,.12)}
 .gcard{border-left:4px solid var(--accent);transition:box-shadow .15s}.gcard:hover{box-shadow:0 3px 10px rgba(0,0,0,.1)}.gcard.gk-harness{border-left-color:#d98e04}.gcard.gk-reserve{border-left-color:var(--down)}.gcard[open]{box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.optb:not(.mfs .optb){display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border:1px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font-weight:600}.optb:not(.mfs .optb):hover{background:var(--hover,rgba(43,93,82,.08))}.optb:not(.mfs .optb).on{background:var(--accent);color:#fff}.optb svg{width:20px;height:16px;flex:none}.optb .ch{font-size:1rem;line-height:1}
+details.gcard{border:0;border-radius:0;background:none;box-shadow:none;margin:0}details.gcard:hover,details.gcard[open]{box-shadow:none}
+details.gcard>summary{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}details.gcard>summary:hover{background:var(--hover,rgba(43,93,82,.08))}
+details.gcard>summary::before{grid-column:1;grid-row:1/3;align-self:center}details.gcard>summary .gico{display:none}details.gcard>summary .gt{grid-column:2;grid-row:1;font-size:1rem;font-weight:500}details.gcard>summary .gb{grid-column:3;grid-row:1}details.gcard>summary .gm{grid-column:2/4;grid-row:2}
+details.gcard>.gbody{padding:10px 0 16px 1.4em;border-bottom:1px solid var(--line)}
+.selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:560px){details.gcard>summary{grid-template-columns:1.2em minmax(0,1fr)}details.gcard>summary .gb{grid-column:2;grid-row:3;justify-self:start}details.gcard>summary .gm{grid-column:2;grid-row:2}}
 .gtile{flex-direction:row;align-items:center;gap:10px 12px;border-radius:14px}.gtile .gico{width:40px;height:40px}.gtile .tx{display:flex;flex-direction:column;line-height:1.15}
 .gsech h3{display:flex;align-items:center;gap:10px}.gsech .gico{width:34px;height:34px;border-radius:10px}.gsech .gico svg{width:24px;height:24px}
 .gkenn h4.gkh{margin:14px 0 6px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}.gkenn .kv.rec b{color:var(--accent)}
@@ -2423,8 +2430,8 @@ function renderDetail(){
     {const md=el("div","v3modes"),bm=el("button","","Karte"),b3=el("button","","3D");bm.type=b3.type="button";
       const setM=v=>{show3=v;try{if(!isDash())localStorage.setItem("fb_v3",v?"1":"0")}catch(e){}wrap.hidden=v;(v?v3.stage:wrap).append(mpill);tm.style.display=v?"none":"";v3.el.hidden=!v;v3.side.hidden=!v;if(mR._g3)mR._g3.hidden=!v;if(mR._fit)setTimeout(mR._fit,0);bm.classList.toggle("on",!v);b3.classList.toggle("on",v);bm.setAttribute("aria-pressed",!v);b3.setAttribute("aria-pressed",v);if(ps._spdRef)ps._spdRef();if(v){v3.show();v3.draw()}};
       bm.onclick=()=>setM(false);b3.onclick=()=>setM(true);
-      md.append(bm,b3);const mrow=el("div","mrow"),ob=el("button","ghost sm","Optionen"),topw=el("div","maptop");MAP._mrow=mrow;MAP._ob=ob;MAP._top=topw;D.insertBefore(topw,MAP);ob.type="button";let optOn=true;try{optOn=localStorage.getItem("fb_optp")!=="0"}catch(e){}
-      const optSet=()=>{mR.hidden=!optOn;MAP.classList.toggle("noR",!optOn);ob.setAttribute("aria-pressed",optOn);ob.classList.toggle("on",optOn);if(mR._fit)setTimeout(mR._fit,0)};ob.title="Optionen neben der Karte ein- oder ausblenden";
+      md.append(bm,b3);const mrow=el("div","mrow"),ob=el("button","ghost sm optb","Optionen"),topw=el("div","maptop");MAP._mrow=mrow;MAP._ob=ob;MAP._top=topw;D.insertBefore(topw,MAP);ob.type="button";let optOn=true;try{optOn=localStorage.getItem("fb_optp")!=="0"}catch(e){}
+      const optSet=()=>{mR.hidden=!optOn;MAP.classList.toggle("noR",!optOn);ob.setAttribute("aria-pressed",optOn);ob.classList.toggle("on",optOn);{const NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 20 16");sv.setAttribute("aria-hidden","true");const r1=document.createElementNS(NS,"rect");for(const[k,v]of[["x","1"],["y","1"],["width","18"],["height","14"],["rx","2.5"],["fill","none"],["stroke","currentColor"],["stroke-width","1.6"]])r1.setAttribute(k,v);const r2=document.createElementNS(NS,"rect");for(const[k,v]of[["x","12"],["y","1"],["width","7"],["height","14"],["rx","2"],["fill",optOn?"currentColor":"none"],["stroke","currentColor"],["stroke-width","1.6"]])r2.setAttribute(k,v);sv.append(r1,r2);ob.textContent="";const tx=el("span","","Optionen"),ch=el("span","ch",optOn?"›":"‹");ch.setAttribute("aria-hidden","true");ob.append(sv,tx,ch)}if(mR._fit)setTimeout(mR._fit,0)};ob.title=optOn?"Optionen rechts neben der Karte schliessen":"Optionen rechts neben der Karte öffnen";
       ob.onclick=()=>{optOn=!optOn;try{localStorage.setItem("fb_optp",optOn?"1":"0")}catch(e){}KEEPP=PLAYS?PLAYS():null;rdKeep()};
       const cli=el("p","sub"),en2=prefs.lang==="en";cli.innerHTML='<span class="clg"></span> '+(en2?"Track colour scale (average climb, smoothed over about 8 s): dark blue = strongest sink (−5 m/s), green = 0 m/s, yellow, orange and red = climb, violet = strongest climb (+5 m/s). During playback the part not yet flown is grey.":"Farbskala des Tracks (durchschnittliches Steigen, über etwa 8 s geglättet): Dunkelblau = stärkstes Sinken (−5 m/s), Grün = 0 m/s, Gelb, Orange und Rot = Steigen, Violett = stärkstes Steigen (+5 m/s). Beim Abspielen ist der noch nicht geflogene Teil grau.");
       if(mapBase!=="none"&&BASES[mapBase]){cli.append(document.createElement("br"),document.createElement("br"));const bb=document.createElement("b");bb.textContent=en2?"Map source: ":"Kartenquelle: ";cli.append(bb,document.createTextNode(BASES[mapBase].a))}
@@ -3037,12 +3044,26 @@ function bookSelBar(L,sb){
     bookSel.clear();renderAll();
   };
   si.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sb2.click()}};
+  const tdl=document.createElement("datalist");tdl.id="selguests";{const old2=document.getElementById("selguests");if(old2)old2.remove();const gc={};flights.forEach(f=>{if(f.guest)gc[f.guest]=(gc[f.guest]||0)+1});Object.keys(gc).sort((a,b)=>gc[b]-gc[a]||a.localeCompare(b,"de")).forEach(n=>{const o=document.createElement("option");o.value=n;tdl.append(o)})}
+  const ti=el("input");ti.type="text";ti.placeholder=prefs.lang==="en"?"Passenger …":"Passagier …";ti.setAttribute("aria-label",prefs.lang==="en"?"Passenger":"Passagier");ti.autocomplete="off";ti.maxLength=80;ti.setAttribute("list","selguests");sb.append(tdl);
+  const tb=el("button","yes",prefs.lang==="en"?"Set as tandem flight":"Als Tandemflug setzen");tb.type="button";
+  tb.onclick=async()=>{
+    const en=prefs.lang==="en",v=ti.value.trim(),ow=v?S.filter(f=>f.guest&&f.guest!==v).length:0;
+    if(ow&&!await askConfirm(en?"Replace the passenger of "+ow+(ow===1?" flight":" flights")+" with «"+v+"»?\n\nThe previous passenger names of these flights are overwritten. This cannot be undone.":"Bei "+ow+(ow===1?" Flug":" Flügen")+" den Passagier durch «"+v+"» ersetzen?\n\nDie bisherigen Passagier-Namen dieser Flüge werden überschrieben. Das lässt sich nicht rückgängig machen.",en?"Replace":"Ersetzen",true))return;
+    S.forEach(f=>{f.tandem=true;if(v)f.guest=v;touch(f)});
+    $("#msg").textContent=en?S.length+(S.length===1?" flight":" flights")+" set as tandem"+(v?" with passenger «"+v+"»":"")+".":S.length+(S.length===1?" Flug":" Flüge")+" als Tandemflug gesetzt"+(v?", Passagier «"+v+"»":"")+".";
+    bookSel.clear();renderAll();
+  };
+  ti.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();tb.click()}};
+  const tr2=el("button","",prefs.lang==="en"?"Remove tandem":"Tandem entfernen");tr2.type="button";tr2.title=prefs.lang==="en"?"Untick «Tandem flight» for the selected flights. Saved passenger names are kept.":"Bei den ausgewählten Flügen das Häkchen «Tandemflug» entfernen. Gespeicherte Passagier-Namen bleiben erhalten.";
+  tr2.onclick=()=>{const en=prefs.lang==="en",L=S.filter(f=>f.tandem);L.forEach(f=>{f.tandem=false;touch(f)});$("#msg").textContent=en?L.length+(L.length===1?" flight":" flights")+" are no longer tandem flights.":L.length+(L.length===1?" Flug ist":" Flüge sind")+" kein Tandemflug mehr.";bookSel.clear();renderAll()};
   const en=prefs.lang==="en",grp=(t,...k)=>{const g=el("div","selg");g.append(el("span","sgl",t),...k);return g};
   const top=el("div","selh");top.append(hb,cb);
   const gSite=grp(en?"Launch site":"Startplatz",si,sb2);
   const gGear=fgMode?null:grp(en?"Equipment":"Ausrüstung",gs,hs,rs,ab);
+  const gTan=fgMode?null:grp("Tandem",ti,tb,tr2);
   const gDel=el("div","selg seld");gDel.append(el("span","sgl",en?"Remove":"Entfernen"),dl);if(!fgMode)gDel.append(hd);
-  sb.append(top,...[gSite,gGear,gDel].filter(Boolean));
+  sb.append(top,...[gSite,gGear,gTan,gDel].filter(Boolean));
 }
 const bookF={q:"",g:"",c:"",t:"",m:false,f:false};
 const bookHay=f=>[f.site,f.fpilot,f.notes,f.guest,(f.buddies||[]).join(" "),gname(f),f.country?cName(f.country):"",fDate(f.ts),f.tandem?"tandem":"",(f.links||[]).map(l=>l.url).join(" "),(f.media||[]).map(m=>m.name).join(" "),(f.videos||[]).map(v=>v.name).join(" ")].join(" ").toLowerCase();
@@ -5416,11 +5437,12 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.12",INFO_V="29.12.2026";
+const APP_VERSION="11.13",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Alle Löschknöpfe fragen nach und nennen, was gelöscht wird, was bleibt und ob sich das rückgängig machen lässt. Neu fragt das Flugbuch auch beim ✕ bei Wartungs- und Packeinträgen nach.",
-  "Die Option «Leistungsanzeige in der Pilotenansicht» und die Anzeige oben links in der 3D-Ansicht sind entfallen."
+  "Optionen-Knopf in der Karten- und 3D-Ansicht neu gestaltet: mit Symbol und Pfeil, damit klar ist, dass rechts neben der Karte ein Bereich auf- und zugeht.",
+  "Ausrüstung: Gleitschirme, Gurtzeuge und Notschirme sind jetzt schlichte aufklappbare Zeilen wie in der Statistik, ohne Kästchen.",
+  "Flugbuch: Wenn du mehrere Flüge auswählst, kannst du sie unter «Tandem» auf einmal als Tandemflug setzen und den Passagier eintragen, oder das Tandem wieder entfernen. Die Auswahlfelder für Gleitschirm, Gurtzeug und Notschirm in dieser Leiste haben jetzt das gleiche runde Design wie die Filter im Flugbuch."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7537,6 +7559,9 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Optionen-Knopf in der Karten- und 3D-Ansicht neu gestaltet: mit Symbol und Pfeil, damit klar ist, dass rechts neben der Karte ein Bereich auf- und zugeht."]="Options button in the map and 3D view redesigned with an icon and an arrow, so it is clear that a panel opens and closes beside the map.";
+EN["Ausrüstung: Gleitschirme, Gurtzeuge und Notschirme sind jetzt schlichte aufklappbare Zeilen wie in der Statistik, ohne Kästchen."]="Equipment: gliders, harnesses and reserves are now plain expandable rows like in the statistics, without boxes.";
+EN["Flugbuch: Wenn du mehrere Flüge auswählst, kannst du sie unter «Tandem» auf einmal als Tandemflug setzen und den Passagier eintragen, oder das Tandem wieder entfernen. Die Auswahlfelder für Gleitschirm, Gurtzeug und Notschirm in dieser Leiste haben jetzt das gleiche runde Design wie die Filter im Flugbuch."]="Logbook: when you select several flights, you can set them as tandem flights in one go under “Tandem” and enter the passenger, or remove the tandem flag again. The selection fields for glider, harness and reserve in this bar now have the same rounded design as the filters in the logbook.";
 EN["Alle Löschknöpfe fragen nach und nennen, was gelöscht wird, was bleibt und ob sich das rückgängig machen lässt. Neu fragt das Flugbuch auch beim ✕ bei Wartungs- und Packeinträgen nach."]="All delete buttons now ask for confirmation and say what is deleted, what stays and whether it can be undone. The ✕ on maintenance and repacking entries now ask as well.";
 EN["Die Option «Leistungsanzeige in der Pilotenansicht» und die Anzeige oben links in der 3D-Ansicht sind entfallen."]="The option “Performance display in pilot view” and the display at the top left of the 3D view have been removed.";
 EN["Die 3D-Ansicht zoomt beim Abspielen immer auf denselben Ausschnitt von etwa 540 m Breite, unabhängig von der Länge des Flugs."]="When playing, the 3D view always zooms to the same section of about 540 m width, regardless of the length of the flight.";
