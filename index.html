@@ -759,6 +759,8 @@ select,#prefs select,.gcard select,.sthead select{padding-left:14px;text-overflo
 #prefs .gfields{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;height:16px!important;min-width:16px;margin:0;flex:none;vertical-align:middle}.gcard .gchk{align-items:flex-start;padding-bottom:0}.gcard .gchk input[type=checkbox]{margin-top:4px}.gcard .gchk label{line-height:24px}#f_gid{border-radius:999px;padding-left:14px}
 .player.dupon:not(.psfs) .pfol:not(.pfk){display:none}.player.psfs .optb{display:none}.maptop .mrow label.opt,.maptop .mrow .v3side label.opt,.maptop .mrow .pdup{display:inline-flex;align-items:center;gap:7px;height:24px;line-height:1.2;margin:0;padding:0}.maptop .mrow input[type=checkbox]{margin:0}.pdup[hidden]{display:none!important}
+.player.dupon input[type=range]{flex:1 1 0;max-width:460px}.player.dupon .optb{margin-left:auto;padding:2px 12px 2px 9px;font-size:.85rem;line-height:1.2;gap:6px}.player .optb svg{width:17px;height:13px}.player.dupon>select{order:1}.player.dupon .ptime{order:2}.player.dupon .optb.ghost.sm{order:3;padding:0 12px 0 9px;min-height:0;height:26px;box-sizing:border-box}
+@media(min-width:801px){.fields.fgrid>.fcol{display:contents}.fgrid .fa{grid-column:1}.fgrid .fb{grid-column:2}.fgrid .r1{grid-row:1}.fgrid .r2{grid-row:2}.fgrid .r3{grid-row:3}.fgrid .r4{grid-row:4}.fgrid .tblock .tandemrow{min-height:38px;display:flex;align-items:center;margin:0}.fgrid .tblock>label{font-size:.85rem;font-weight:400;color:var(--muted)}}
 .selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 </head>
@@ -2618,7 +2620,10 @@ function renderDetail(){
   const drawB=()=>{chips.textContent="";chips.hidden=!(f.buddies&&f.buddies.length);(f.buddies||[]).forEach((n,k)=>{const c=el("span","chip",n),x=el("button","","×");x.type="button";x.title=n+" entfernen";x.setAttribute("aria-label",n+" entfernen");x.onclick=()=>{f.buddies.splice(k,1);if(!f.buddies.length)delete f.buddies;touch(f);drawB();setB()};c.append(x);chips.append(c)})};
   const addB=()=>{const v=bi.value.split(/[,;]/).map(t=>t.trim()).filter(Boolean);if(!v.length)return;f.buddies=f.buddies||[];v.forEach(n=>{if(!f.buddies.some(b=>b.toLowerCase()===n.toLowerCase()))f.buddies.push(n)});bi.value="";touch(f);drawB();setB();bi.focus()};
   ba.onclick=addB;bi.onchange=addB;bi.onkeydown=e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addB()}};
-  brow.append(bi,ba);bw.append(bl,chips,brow);if(f.pt&&!f.manual)bw.append(budPanel(f));cL.append(bw);cR.append(tbk);drawB();setB()}
+  brow.append(bi,ba);bw.append(bl,chips,brow);if(f.pt&&!f.manual)bw.append(budPanel(f));cL.append(bw);cR.append(tbk);drawB();setB()
+    {const lc=cL.children,gl2=glw[0],tw2=glw[1];const tb1=el("div","tblock");tb1.append(tbk.children[0],tbk.children[1]);cR.insertBefore(tb1,tbk);
+      fl.classList.add("fgrid");const pos=(e,c,r)=>{if(e&&e.classList)e.classList.add(c==="a"?"fa":"fb","r"+r)};
+      pos(lc[0],"a",1);pos(lc[1],"a",2);pos(bw,"a",3);pos(gl2,"b",1);pos(tw2,"b",1);pos(tb1,"b",2);pos(tbk,"b",3)}}
   {const L=(d,e)=>prefs.lang==="en"?e:d,tp=f.foreign?null:tripMap().get(f.id);
    if(tp){const tw=el("div","tripref"),tl=el("label","",L("Flugreise","Trip")),tb=el("button","ghost sm",""),tn=tp.dest||L("Flugreise ohne Ziel","Trip without destination"),
      dt=tp.from?tDate(tp.from)+((tp.to&&tp.to!==tp.from)?" – "+tDate(tp.to):""):"";
