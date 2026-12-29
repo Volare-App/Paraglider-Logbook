@@ -858,6 +858,7 @@ function repairText(){
   for(const x of sites){let ch=false;for(const k of ["name","country"]){const v=fixMoji(x[k]);if(v!==x[k]){x[k]=v;ch=true}}if(ch){touchSite(x);n++}}
   return n;
 }
+const cfT=(d,e)=>prefs.lang==="en"?e:d;
 function askConfirm(text,ok,danger){
   return new Promise(res=>{
     const ov=el("div","ovl"),box=el("div","dlg"),p=el("p",""),row=el("div","dlgbtn"),no=el("button","","Abbrechen"),yes=el("button","yes"+(danger?" danger":""),ok||"OK");
@@ -1440,7 +1441,7 @@ function budPanel(f){
           let g=fnd();if(!g&&!fgMode){delete b.fid;buddiesToForeign();g=fnd()}
           if(g){b.fid=g.id;g.fpilot=b.name;touch(g);touch(f);try{if(fgMode)renderList()}catch(e){}autoSites().then(()=>fillCountries(true)).catch(()=>{})}}catch(e){}
         renderDetail()};
-      rm.onclick=async()=>{if(!await askConfirm("«"+b.name+"» von diesem Flug entfernen?","Entfernen",true))return;if(b.fid)(f.budNo=f.budNo||[]).push(b.fid);f.bud=f.bud.filter(x=>x!==b);if(!f.bud.length)delete f.bud;if(!(f.bud||[]).some(x=>x.name.toLowerCase()===b.name.toLowerCase()))bdDel(f,b.name);touch(f);renderDetail()};
+      rm.onclick=async()=>{if(!await askConfirm(cfT("«"+b.name+"» von diesem Flug entfernen?\n\nDer Buddy erscheint in diesem Flug nicht mehr in Karte und 3D-Ansicht. Sein Flug bleibt unter «Fremde Flüge» gespeichert, falls er dort liegt. Das lässt sich nicht rückgängig machen.","Remove «"+b.name+"» from this flight?\n\nThe buddy no longer appears in this flight's map and 3D view. Their flight stays under “Other pilots' flights” if it is stored there. This cannot be undone."),cfT("Entfernen","Remove"),true))return;if(b.fid)(f.budNo=f.budNo||[]).push(b.fid);f.bud=f.bud.filter(x=>x!==b);if(!f.bud.length)delete f.bud;if(!(f.bud||[]).some(x=>x.name.toLowerCase()===b.name.toLowerCase()))bdDel(f,b.name);touch(f);renderDetail()};
       const go=el("button","ghost sm bgo","Fremdflug");go.type="button";go.title="Öffnet diesen Buddy-Flug in der Fremdflug-Ansicht";go.setAttribute("aria-label",b.name+" in der Fremdflug-Ansicht öffnen");go.style.cssText="padding:1px 8px;font-size:.72rem;margin-right:6px";
       go.onclick=()=>{try{if(!b.fid)buddiesToForeign()}catch(e){}const id=b.fid;const L=fgMode?flights:foreignFl;if(!id||!L.some(x=>x.id===id)){note.textContent="Dieser Buddy ist noch nicht bei den Fremden Flügen eingetragen.";note.hidden=false;return}
         backTo=null;enterForeign();sel=id;setView("dash");try{renderAll()}catch(e){}};
@@ -2601,7 +2602,7 @@ function renderDetail(){
   sc.type="checkbox";sc.id="f_nostat";sc.checked=excl(f);sl.htmlFor="f_nostat";srow.append(sc,sl);D.append(srow);
   sc.onchange=()=>{f.noStat=sc.checked;touch(f)}}}
   const fmx=fm&&!f.foreign,del=el("button","danger",fmx&&!f.manual?"Flug ausblenden":"Flug löschen");
-  del.onclick=async()=>{if(!await askConfirm(f.manual?"Diesen von Hand erfassten Flug löschen?":f.foreign?"Diesen fremden Flug löschen?":fm?"Diesen Flug im Flugbuch ausblenden? Die IGC-Datei bleibt im Ordner.":"Diesen Flug aus dem Flugbuch löschen?",fmx&&!f.manual?"Ausblenden":"Löschen",true))return;dbDel(f.id);flights=flights.filter(x=>x.id!==f.id);sel=flights[0]?.id||null;renderAll()};
+  del.onclick=async()=>{if(!await askConfirm(f.manual?cfT("Diesen von Hand erfassten Flug löschen?\n\nDer Flug wird mit seinen Eingaben gelöscht. Das lässt sich nicht rückgängig machen.","Delete this manually entered flight?\n\nThe flight is deleted together with its entries. This cannot be undone."):f.foreign?cfT("Diesen fremden Flug löschen?\n\nDer fremde Flug wird gelöscht. Deine eigenen Flüge und deine Statistik ändern sich nicht. Das lässt sich nicht rückgängig machen.","Delete this other pilot's flight?\n\nThe flight is deleted. Your own flights and statistics do not change. This cannot be undone."):fm?cfT("Diesen Flug im Flugbuch ausblenden?\n\nDer Flug erscheint dann nicht mehr im Flugbuch und in der Statistik. Die IGC-Datei, die Fotos und die Videos bleiben im Ordner. Unter «Einstellungen» ▸ «Daten und Info» kannst du den Flug wieder einblenden.","Hide this flight in the logbook?\n\nThe flight then no longer appears in the logbook and statistics. The IGC file, photos and videos stay in the folder. Under «Settings» ▸ «Data and info» you can show the flight again."):cfT("Diesen Flug aus dem Flugbuch löschen?\n\nDer Flug wird mit seinen Eingaben gelöscht. Das lässt sich nicht rückgängig machen.","Delete this flight from the logbook?\n\nThe flight is deleted together with its entries. This cannot be undone."),fmx&&!f.manual?cfT("Ausblenden","Hide"):cfT("Löschen","Delete"),true))return;dbDel(f.id);flights=flights.filter(x=>x.id!==f.id);sel=flights[0]?.id||null;renderAll()};
   if(hasIgc(f)){const ib=el("button","igcb igcd");ib.type="button";ib.innerHTML=IGC_ICO;ib.title="IGC-Datei zeigen";ib.setAttribute("aria-label","IGC-Datei zeigen");ib.onclick=()=>igcOpen(f);D.append(ib)}
   D.append(del);
   if(fmx&&!f.manual){const hard=el("button","danger","Flug definitiv löschen");hard.title=prefs.lang==="en"?"Deletes the flight including its IGC file, photos and videos from the logbook folder":"Löscht den Flug samt IGC-Datei, Fotos und Videos aus dem Flugbuch-Ordner";
@@ -3222,7 +3223,7 @@ function renderTrips(S,scope){
         const b=el("div","fmi"),im=el("img"),x=el("button","fmx","✕");
         if(!m.data){b.classList.add("ld");mediaRead(m).then(u=>{if(u)im.src=u;else{bad.add(m.id);drawP()}})}b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label",L("Foto vergrössern","Enlarge photo"));if(m.data)im.src=m.data;im.alt=m.name;im.loading="lazy";
         x.type="button";x.title=L("Foto entfernen","Remove photo");x.setAttribute("aria-label",x.title);
-        x.onclick=async e=>{e.stopPropagation();if(!await askConfirm(L("Foto «"+m.name+"» entfernen?","Remove photo «"+m.name+"»?"),L("Entfernen","Remove"),true))return;t.media=t.media.filter(y=>y!==m);if(!t.media.length)delete t.media;tSave(t);mediaDel(m);drawP()};
+        x.onclick=async e=>{e.stopPropagation();if(!await askConfirm(L("Foto «"+m.name+"» entfernen?\n\nDas Foto wird aus dieser Reise entfernt und die Fotodatei gelöscht. Das lässt sich nicht rückgängig machen.","Remove photo «"+m.name+"»?\n\nThe photo is removed from this trip and the photo file is deleted. This cannot be undone."),L("Entfernen","Remove"),true))return;t.media=t.media.filter(y=>y!==m);if(!t.media.length)delete t.media;tSave(t);mediaDel(m);drawP()};
         b.onclick=()=>{if(m.data)lightbox(m.data,m.name)};b.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&m.data){e.preventDefault();lightbox(m.data,m.name)}};
         b.append(im,x);ph.append(b)})};
       add.onclick=()=>inp.click();
@@ -3231,7 +3232,7 @@ function renderTrips(S,scope){
         inp.value="";drawP();note.textContent=(nb?nb+L(" Datei(en) nicht hinzugefügt (kein Foto, zu gross oder nicht lesbar, Grenze 25 MB). "," file(s) not added (not a photo, too large or unreadable, limit 25 MB). "):"")+(full?full+L(" Foto(s) nicht hinzugefügt: höchstens "+TFM+" pro Reise."," photo(s) not added: at most "+TFM+" per trip."):"")};
       bd.append(ph,add,inp,note);drawP();
       const del=el("button","ghost danger",L("Reise löschen","Delete trip"));del.type="button";
-      del.onclick=async()=>{if(!await askConfirm(L("Flugreise «"+(t.dest||"ohne Ziel")+"» mit allen Fotos löschen? Die Flüge bleiben erhalten.","Delete trip «"+(t.dest||"no destination")+"» with all its photos? The flights are kept."),L("Löschen","Delete"),true))return;for(const m of t.media||[])await mediaDel(m);trips.splice(trips.indexOf(t),1);gDel(t.id);tOpen=null;renderStats()};
+      del.onclick=async()=>{if(!await askConfirm(L("Flugreise «"+(t.dest||"ohne Ziel")+"» löschen?\n\nDie Reise und alle ihre Fotos werden gelöscht. Die Flüge bleiben erhalten. Das lässt sich nicht rückgängig machen.","Delete trip «"+(t.dest||"no destination")+"»?\n\nThe trip and all its photos are deleted. The flights are kept. This cannot be undone."),L("Löschen","Delete"),true))return;for(const m of t.media||[])await mediaDel(m);trips.splice(trips.indexOf(t),1);gDel(t.id);tOpen=null;renderStats()};
       bd.append(del);card.append(bd);
     }
     S.append(card);
@@ -3706,7 +3707,7 @@ function gDocs(g){
     const a=el("a","",d.name);a.href="#";a.title="Speichern";a.onclick=e=>{e.preventDefault();save(d.name,dataBlob(d.data))};
     r.append(a,el("span","sub",sz(d.size)+(d.date?" · "+fDate(isoMs(d.date)):"")));
     const x=el("button","ghost ghead","✕");x.type="button";x.title="Anhang entfernen";x.setAttribute("aria-label","Anhang entfernen");
-    x.onclick=async()=>{if(!await askConfirm("Anhang «"+d.name+"» entfernen?","Entfernen",true))return;g.docs=g.docs.filter(y=>y!==d);gSave(g);draw()};
+    x.onclick=async()=>{if(!await askConfirm(cfT("Anhang «"+d.name+"» entfernen?\n\nDer Anhang wird aus diesem Eintrag in der Ausrüstung gelöscht. Das lässt sich nicht rückgängig machen.","Remove attachment «"+d.name+"»?\n\nThe attachment is deleted from this equipment entry. This cannot be undone."),cfT("Entfernen","Remove"),true))return;g.docs=g.docs.filter(y=>y!==d);gSave(g);draw()};
     r.append(x);list.append(r)})};
   add.onclick=()=>inp.click();
   inp.onchange=async()=>{
@@ -4746,7 +4747,7 @@ function make3D(f,o){
     ensureP();if(TERP.has(f.id)&&pilPos)fineUpdate(d,pilPos[0],pilPos[1]);
     const sv=Object.assign({},st);Object.assign(st,P);inPil=true;try{draw0()}finally{Object.assign(st,sv);inPil=false}
   };
-  const PERFON=()=>{try{return localStorage.getItem("fb_perf")==="1"}catch(e){return false}};
+  const PERFON=()=>false;
   const cssC={t:0,m:new Map(),ff:""};
   const pkC={nt:null,d:null,x:0,y:0,z:0,h:new Map(),hp:new Map()};
   const adp={ema:16,rs:1,last:0,chg:0,full:false,tm:0},pfe=el("div","v3perf");pfe.hidden=true;stage.append(pfe);
@@ -5190,7 +5191,7 @@ function fMedia(f){
     const b=el("div","fmi"),im=el("img"),x=el("button","fmx","✕");
     if(!m.data){b.classList.add("ld");mediaRead(m).then(u=>{if(u)im.src=u;else{bad.add(m.id);drawP()}});}b.tabIndex=0;b.setAttribute("role","button");b.setAttribute("aria-label","Foto "+m.name+" vergrössern");if(m.data)im.src=m.data;im.alt=m.name;im.loading="lazy";
     x.type="button";x.title="Foto entfernen";x.setAttribute("aria-label","Foto entfernen");
-    x.onclick=async e=>{e.stopPropagation();if(!await askConfirm("Foto «"+m.name+"» entfernen?","Entfernen",true))return;f.media=f.media.filter(y=>y!==m);if(!f.media.length)delete f.media;touch(f);mediaDel(m);drawP()};
+    x.onclick=async e=>{e.stopPropagation();if(!await askConfirm(cfT("Foto «"+m.name+"» entfernen?\n\nDas Foto wird aus diesem Flug entfernt und die Fotodatei gelöscht. Das lässt sich nicht rückgängig machen.","Remove photo «"+m.name+"»?\n\nThe photo is removed from this flight and the photo file is deleted. This cannot be undone."),cfT("Entfernen","Remove"),true))return;f.media=f.media.filter(y=>y!==m);if(!f.media.length)delete f.media;touch(f);mediaDel(m);drawP()};
     b.onclick=()=>{if(m.data)lightbox(m.data,m.name)};b.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&m.data){e.preventDefault();lightbox(m.data,m.name)}};
     b.append(im,x);ph.append(b)})};
   const drawL=()=>{lk.textContent="";lk.hidden=!(f.links&&f.links.length);(f.links||[]).forEach(l=>{
@@ -5198,7 +5199,7 @@ function fMedia(f){
     if(id){const im=el("img");im.src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";im.alt="YouTube-Video";im.onerror=()=>{const t=el("span","fmt","▶");im.replaceWith(t)};r.append(im)}else r.append(el("span","fmt","🔗"));
     const a=el("a","",id?"YouTube-Video ansehen":l.url.replace(/^https?:\/\//,""));a.href=l.url;a.target="_blank";a.rel="noopener noreferrer";a.title=l.url;r.append(a);
     const x=el("button","ghost ghead","✕");x.type="button";x.title="Link entfernen";x.setAttribute("aria-label","Link entfernen");
-    x.onclick=async()=>{if(!await askConfirm("Diesen Link entfernen?","Entfernen",true))return;f.links=f.links.filter(y=>y!==l);if(!f.links.length)delete f.links;touch(f);drawL()};
+    x.onclick=async()=>{if(!await askConfirm(cfT("Diesen Link entfernen?\n\nDer Link wird aus diesem Flug entfernt. Die Seite im Internet bleibt unverändert. Du kannst den Link später wieder einfügen.","Remove this link?\n\nThe link is removed from this flight. The page on the internet is not changed. You can add the link again later."),cfT("Entfernen","Remove"),true))return;f.links=f.links.filter(y=>y!==l);if(!f.links.length)delete f.links;touch(f);drawL()};
     r.append(x);lk.append(r)})};
   add.onclick=()=>inp.click();
   inp.onchange=async()=>{
@@ -5258,7 +5259,7 @@ function gRows(g,key,cols,mk,after){
       if(type==="sel")opts.forEach(x=>{const op=el("option","",x);op.value=x;i.append(op)});else if(k!=="note")i.type=type;else{i.rows=1;const fit=()=>{i.style.height="auto";i.style.height=i.scrollHeight+"px"};i.addEventListener("input",fit);requestAnimationFrame(fit);setTimeout(fit,60)}
       i.value=r[k]||"";i.setAttribute("aria-label",lab);i.onchange=()=>{r[k]=i.value.trim();gSave(g);after()};td.append(i);tr.append(td)});
     const td=el("td"),d=el("button","ghost","✕");d.type="button";d.title="Eintrag löschen";d.setAttribute("aria-label","Eintrag löschen");
-    d.onclick=()=>{g[key]=g[key].filter(x=>x!==r);gSave(g);build();after()};td.append(d);tr.append(td);bd.append(tr)})};
+    d.onclick=async()=>{const dt=r.date?fDate(isoMs(r.date)):cfT("ohne Datum","no date");if(!await askConfirm(key==="svc"?cfT("Diesen Wartungseintrag löschen?\n\n"+(r.type?r.type+", ":"")+dt+"\n\nDer Eintrag wird aus der Ausrüstung gelöscht. Check- und Karabiner-Fristen werden danach neu berechnet. Das lässt sich nicht rückgängig machen.","Delete this maintenance entry?\n\n"+(r.type?r.type+", ":"")+dt+"\n\nThe entry is deleted from the equipment. Check and carabiner deadlines are then recalculated. This cannot be undone."):cfT("Diesen Packeintrag löschen?\n\n"+dt+"\n\nDer Eintrag wird aus der Ausrüstung gelöscht. Die Packfrist wird danach neu berechnet. Das lässt sich nicht rückgängig machen.","Delete this repacking entry?\n\n"+dt+"\n\nThe entry is deleted from the equipment. The repacking deadline is then recalculated. This cannot be undone."),cfT("Löschen","Delete"),true))return;g[key]=g[key].filter(x=>x!==r);gSave(g);build();after()};td.append(d);tr.append(td);bd.append(tr)})};
   hr.lastChild.className="gc-x";build();t.append(bd);w.append(t);
   const add=el("button","","+ Eintrag hinzufügen");add.type="button";add.onclick=()=>{g[key].push(mk());gSave(g);build();after()};
   return[w,add];
@@ -5322,7 +5323,7 @@ function gCard(g,view){
   bc.onchange=()=>{g.borrowed=bc.checked;if(!g.borrowed)delete g.borrowed;gSave(g);applyB();refresh()};
   rc.onchange=()=>{g.out=rc.checked;gSave(g);applyB();refresh()};
   const del=el("button","danger",isG?"Gleitschirm löschen":isH?"Gurtzeug löschen":"Notschirm löschen");del.type="button";
-  del.onclick=async()=>{if(!await askConfirm((isG?"Gleitschirm «":isH?"Gurtzeug «":"Notschirm «")+(gN(g)||"ohne Namen")+"» mit allen Wartungseinträgen löschen?","Löschen",true))return;gear=gear.filter(x=>x!==g);gDel(g.id);renderGear()};
+  del.onclick=async()=>{if(!await askConfirm(cfT(isG?"Gleitschirm «":isH?"Gurtzeug «":"Notschirm «",isG?"Glider «":isH?"Harness «":"Reserve «")+(gN(g)||cfT("ohne Namen","no name"))+cfT("» löschen?\n\nDie Angaben, alle "+(isG||isH?"Wartungs":"Pack")+"einträge und alle Anhänge werden gelöscht. Deine Flüge bleiben erhalten. Das lässt sich nicht rückgängig machen.","» – delete?\n\nThe details, all "+(isG||isH?"maintenance":"repacking")+" entries and all attachments are deleted. Your flights are kept. This cannot be undone."),cfT("Löschen","Delete"),true))return;gear=gear.filter(x=>x!==g);gDel(g.id);renderGear()};
   const dup=el("button","","Duplizieren");dup.type="button";dup.title="Kopiert alle Angaben ausser Seriennummer, früheren Flugstunden, Wartung, Packungen und Anhänge";
   dup.onclick=()=>{const c={...g,id:gId(),serial:"",svc:[],packs:[],docs:[],out:false,pre:"",upd:Date.now()};gear.push(c);gPut(c);gOpen.add(c.id);renderGear()};
   const dw=el("div","gacts");dw.append(dup,del);body.append(dw);
@@ -5415,12 +5416,11 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.11",INFO_V="29.12.2026";
+const APP_VERSION="11.12",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Die 3D-Ansicht zoomt beim Abspielen immer auf denselben Ausschnitt von etwa 540 m Breite, unabhängig von der Länge des Flugs.",
-  "Die Option «Karte folgt» heisst jetzt «Pilot folgen». In der Pilotenansicht gibt es «Pilot folgen» und «Zukunft ausblenden» nicht mehr. Die Gruppe «Markierungen» ist dort fest offen.",
-  "Vollansicht der 3D-Ansicht: Neu stehen auch «Wertungslinie», «Pilot folgen» und «Zukunft ausblenden» zur Auswahl."
+  "Alle Löschknöpfe fragen nach und nennen, was gelöscht wird, was bleibt und ob sich das rückgängig machen lässt. Neu fragt das Flugbuch auch beim ✕ bei Wartungs- und Packeinträgen nach.",
+  "Die Option «Leistungsanzeige in der Pilotenansicht» und die Anzeige oben links in der 3D-Ansicht sind entfallen."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -5657,8 +5657,7 @@ function renderPrefs(){
   sect("Flugbuch",[tf("Titel im Kopf","title","Flugbuch")]);
   const lw=el("div"),ll=el("label","","Sprache / Language"),ls=el("select");ll.htmlFor=ls.id="p_lang";
   [["","Deutsch"],["en","English"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;ls.append(o)});ls.value=prefs.lang||"";ls.onchange=()=>{prefSet("lang",ls.value);window.__i18n&&window.__i18n();renderAll();setView(view)};lw.append(ll,ls);
-  const pw=el("div"),pl=el("label"),pc=el("input");pc.type="checkbox";pc.id="p_perf";try{pc.checked=localStorage.getItem("fb_perf")==="1"}catch(e){}pl.htmlFor=pc.id;pl.className="opt";pl.append(pc," Leistungsanzeige in der Pilotenansicht (Bilder pro Sekunde, Auflösung)");pc.onchange=()=>{try{localStorage.setItem("fb_perf",pc.checked?"1":"0")}catch(e){}};pw.append(pl);
-  sect("Darstellung",[tw,lw,pw]);
+  sect("Darstellung",[tw,lw]);
 }
 const LINK="https://volare-app.github.io/Paraglider-Logbook/";
 function installApp(){const e=window.__bip;if(!e)return;e.prompt();window.__bip=null;setTimeout(()=>{if(view==="data")renderHelp()},400)}
@@ -6109,7 +6108,7 @@ function renderSites(){
   if(!sites.length){b.append(el("p","sub","Noch keine Startplätze. Trage bei einem Flug einen Startplatz ein, dann erkennt die Seite ihn bei allen Flügen von derselben Stelle wieder. Du kannst auch eine Liste importieren (KML, GPX, GeoJSON, CSV mit Name, Breite, Länge, oder CUP), zum Beispiel von paragliding.earth."));return}
   sites.slice().sort((x,y)=>x.name.localeCompare(y.name,"de")).slice(0,200).forEach(x=>{
     const r=el("div","srow");r.append(el("span","",x.name),el("span","s",(x.country?x.country+", ":"")+x.la.toFixed(4)+", "+x.lo.toFixed(4)));
-    const d=el("button","","Entfernen");d.onclick=()=>{sDel(x.id);sites=sites.filter(y=>y.id!==x.id);renderSites()};r.append(d);b.append(r);
+    const d=el("button","","Entfernen");d.onclick=async()=>{if(!await askConfirm(cfT("Startplatz «"+x.name+"» aus deiner Liste entfernen?\n\nDeine Flüge behalten ihren Startplatz. Neue Flüge von dieser Stelle werden nicht mehr automatisch erkannt. Das lässt sich nicht rückgängig machen.","Remove launch site «"+x.name+"» from your list?\n\nYour flights keep their launch site. New flights from this place are no longer recognised automatically. This cannot be undone."),cfT("Entfernen","Remove"),true))return;sDel(x.id);sites=sites.filter(y=>y.id!==x.id);renderSites()};r.append(d);b.append(r);
   });
   if(sites.length>200)b.append(el("p","sub","Die ersten 200 werden angezeigt."));
 }
@@ -7536,6 +7535,8 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Alle Löschknöpfe fragen nach und nennen, was gelöscht wird, was bleibt und ob sich das rückgängig machen lässt. Neu fragt das Flugbuch auch beim ✕ bei Wartungs- und Packeinträgen nach."]="All delete buttons now ask for confirmation and say what is deleted, what stays and whether it can be undone. The ✕ on maintenance and repacking entries now ask as well.";
+EN["Die Option «Leistungsanzeige in der Pilotenansicht» und die Anzeige oben links in der 3D-Ansicht sind entfallen."]="The option “Performance display in pilot view” and the display at the top left of the 3D view have been removed.";
 EN["Die 3D-Ansicht zoomt beim Abspielen immer auf denselben Ausschnitt von etwa 540 m Breite, unabhängig von der Länge des Flugs."]="When playing, the 3D view always zooms to the same section of about 540 m width, regardless of the length of the flight.";
 EN["Die Option «Karte folgt» heisst jetzt «Pilot folgen». In der Pilotenansicht gibt es «Pilot folgen» und «Zukunft ausblenden» nicht mehr. Die Gruppe «Markierungen» ist dort fest offen."]="The option “Map follows” is now called “Follow pilot”. In the pilot view, “Follow pilot” and “Hide future” no longer exist. The “Markers” group is always open there.";
 EN["Vollansicht der 3D-Ansicht: Neu stehen auch «Wertungslinie», «Pilot folgen» und «Zukunft ausblenden» zur Auswahl."]="Full screen of the 3D view: “Scoring line”, “Follow pilot” and “Hide future” are now available as well.";
