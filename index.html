@@ -3251,17 +3251,14 @@ async function addGliders(){
 }
 function missBar(){
   const old=$("#missBar");if(old)old.remove();if(fgMode||view!=="book")return;
-  let hid="";try{hid=localStorage.getItem("fb_misshide")||""}catch(e){}
-  const today=new Date().toDateString();if(hid===today)return;
   const nG0=flights.filter(missG).length,nG=flights.filter(missGn).length,nL=nG0-nG,nS=flights.filter(missS).length;if(!nG0&&!nS)return;
   const h=$("#dupBar")||$("#book .sthead");if(!h)return;
   const parts=[];if(nL)parts.push(cfT("bei "+nL+(nL===1?" Flug":" Flügen")+" ist der Gleitschirm nicht mit der Ausrüstung verknüpft","for "+nL+(nL===1?" flight":" flights")+" the glider is not linked to the equipment"));if(nG)parts.push(cfT("bei "+nG+(nG===1?" Flug":" Flügen")+" fehlt der Gleitschirm","for "+nG+(nG===1?" flight":" flights")+" the glider is missing"));if(nS)parts.push(cfT("bei "+nS+(nS===1?" Flug":" Flügen")+" fehlt der Startplatz","for "+nS+(nS===1?" flight":" flights")+" the launch site is missing"));
   const bar=el("div","dupbar");bar.id="missBar";
   const t=parts.join(cfT(", "," and "));bar.append(el("span","",t.charAt(0).toUpperCase()+t.slice(1)+"."));
-  const b1=el("button","ghost sm",cfT("Anzeigen","Show")),b2=el("button","ghost sm",cfT("Heute ausblenden","Hide for today"));b1.type=b2.type="button";
+  const b1=el("button","ghost sm",cfT("Anzeigen","Show"));b1.type="button";
   b1.onclick=()=>{Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false,x:"gs"});renderBook()};
-  b2.onclick=()=>{try{localStorage.setItem("fb_misshide",today)}catch(e){}bar.remove()};
-  if(nL){const b3=el("button","ghost sm",cfT("Schirme aufnehmen","Add gliders"));b3.type="button";b3.onclick=addGliders;bar.append(b1,b3,b2)}else bar.append(b1,b2);h.after(bar);
+  if(nL){const b3=el("button","ghost sm",cfT("Schirme aufnehmen","Add gliders"));b3.type="button";b3.onclick=addGliders;bar.append(b1,b3)}else bar.append(b1);h.after(bar);
 }
 function dupFacts(f){
   const nm=id=>{const g=gear.find(x=>x.id===id);return g?gTitle(g):""},d="–";
