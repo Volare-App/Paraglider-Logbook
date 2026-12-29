@@ -3229,6 +3229,26 @@ function dupDialog(){
 const missG=f=>{if(f.foreign||f.noStat)return false;const n=gname(f).toLowerCase();return!gear.some(g=>g.kind==="glider"&&(f.gid?g.id===f.gid:(n&&gN(g).toLowerCase()===n)))};
 const missGn=f=>missG(f)&&!gname(f).trim();
 const missS=f=>!f.foreign&&!f.noStat&&!String(f.site||"").trim();
+function linkGliders(){
+  if(fgMode)return;
+  const G=gear.filter(g=>g.kind==="glider"&&gN(g)),by=new Map(G.map(g=>[g.id,g])),byN=new Map();
+  G.forEach(g=>{const n=gN(g).toLowerCase();if(!byN.has(n))byN.set(n,g)});
+  flights.forEach(f=>{if(f.foreign||f.preview)return;
+    let g=f.gid?by.get(f.gid):null;
+    if(!g&&!f.gid){const n=gname(f).trim().toLowerCase();if(n)g=byN.get(n)}
+    if(!g)return;
+    const b=g.brand||"",t=g.model||"";
+    if(f.gid!==g.id||(f.brand||"")!==b||(f.gtype||"")!==t){f.gid=g.id;f.brand=b;f.gtype=t;touch(f)}
+  });
+}
+async function addGliders(){
+  const m=new Map();flights.filter(f=>missG(f)&&gname(f).trim()).forEach(f=>{const k=gname(f).trim().toLowerCase(),e=m.get(k);if(e)e.n++;else m.set(k,{b:f.brand||"",t:f.gtype||"",n:1})});
+  if(!m.size)return;
+  const L=[...m.values()].map(e=>"• "+[e.b,e.t].filter(Boolean).join(" ")+" ("+e.n+(e.n===1?cfT(" Flug"," flight"):cfT(" Flüge"," flights"))+")").join("\n");
+  if(!await askConfirm(cfT("Diese Gleitschirme in die Ausrüstung aufnehmen und die Flüge zuordnen?\n\n","Add these gliders to the equipment and assign the flights?\n\n")+L,cfT("Aufnehmen","Add")))return;
+  m.forEach(e=>{const n={id:gId(),kind:"glider",brand:e.b,model:e.t,svc:[],packs:[],upd:Date.now()};gear.push(n);gPut(n)});
+  linkGliders();renderAll();
+}
 function missBar(){
   const old=$("#missBar");if(old)old.remove();if(fgMode||view!=="book")return;
   let hid="";try{hid=localStorage.getItem("fb_misshide")||""}catch(e){}
@@ -3241,7 +3261,7 @@ function missBar(){
   const b1=el("button","ghost sm",cfT("Anzeigen","Show")),b2=el("button","ghost sm",cfT("Heute ausblenden","Hide for today"));b1.type=b2.type="button";
   b1.onclick=()=>{Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false,x:"gs"});renderBook()};
   b2.onclick=()=>{try{localStorage.setItem("fb_misshide",today)}catch(e){}bar.remove()};
-  bar.append(b1,b2);h.after(bar);
+  if(nL){const b3=el("button","ghost sm",cfT("Schirme aufnehmen","Add gliders"));b3.type="button";b3.onclick=addGliders;bar.append(b1,b3,b2)}else bar.append(b1,b2);h.after(bar);
 }
 function dupFacts(f){
   const nm=id=>{const g=gear.find(x=>x.id===id);return g?gTitle(g):""},d="–";
@@ -3255,7 +3275,8 @@ function dupBar(){
   const bar=el("div","dupbar");bar.id="dupBar";const b=el("button","ghost sm",cfT("Anzeigen","Show"));b.type="button";b.onclick=dupDialog;
   bar.append(el("span","",cfT("Mögliche doppelte Flüge: "+P.length+(P.length===1?" Paar":" Paare"),"Possible duplicate flights: "+P.length+(P.length===1?" pair":" pairs"))),b);h.after(bar);
 }
-{const _rb=renderBook;renderBook=function(){const r=_rb.apply(this,arguments);try{dupBar()}catch(e){}try{missBar()}catch(e){}return r}}
+{const _ra=renderAll,_rs=renderStats,_rg=renderGear;renderAll=function(){linkGliders();return _ra.apply(this,arguments)};renderStats=function(){linkGliders();return _rs.apply(this,arguments)};renderGear=function(){linkGliders();return _rg.apply(this,arguments)}}
+{const _rb=renderBook;renderBook=function(){linkGliders();const r=_rb.apply(this,arguments);try{dupBar()}catch(e){}try{missBar()}catch(e){}return r}}
 /* IGC-Piktogramm in der Flugliste: zeigt die Datei und bietet Namen kopieren / Herunterladen an */
 const IGC_ICO='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h25l13 13v37a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#f6f3ea" stroke="#2c5f4a" stroke-width="3.4" stroke-linejoin="round"/><path d="M39 6v11a2 2 0 0 0 2 2h11" fill="none" stroke="#2c5f4a" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 38c5-1 6-9 11-9s5 8 9 8 5-10 10-12" fill="none" stroke="#2c5f4a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="41" width="34" height="15" rx="3.5" fill="#2c5f4a"/><text x="32" y="52.4" text-anchor="middle" style="fill:#fff;display:inline;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.3px">IGC</text></svg>';
 const hasIgc=f=>!f.manual&&!!(f.raw||(fm&&fileH.has(f.id)));
@@ -3659,7 +3680,7 @@ const gFl=g=>{
   if(g.kind==="harness")return flights.filter(f=>f.hid===g.id);
   if(g.kind==="reserve")return flights.filter(f=>f.rid===g.id);
   const n=gN(g).toLowerCase();
-  return flights.filter(f=>f.gid?f.gid===g.id:(n&&gname(f).toLowerCase()===n));
+  return flights.filter(f=>f.gid===g.id);
 };
 /* Richtwerte einzelner Hersteller (Monate, Flugstunden); das Handbuch des Modells ist massgebend */
 const BRCHK={niviuk:[24,100],nova:[24,100],gin:[24,150]};
@@ -5568,11 +5589,11 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.18",INFO_V="29.12.2026";
+const APP_VERSION="11.19",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm fehlt oder nicht mit der Ausrüstung verknüpft ist oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus.",
-  "Beim Vergleich doppelter Flüge steht bei jedem Flug, was schon eingetragen ist (Gleitschirm, Gurtzeug, Notschirm, Startplatz, Land, Flugbuddys, Tandem, Notizen, Fotos, Videos, Links). Unterschiede sind hervorgehoben."
+  "Die Zuordnung der Gleitschirme ist vereinheitlicht: Jeder Flug wird fest mit seinem Schirm aus der Ausrüstung verknüpft. Passt der Name eines Flugs zu einem Schirm, setzt das Programm die Verknüpfung selbst. Wird ein Schirm in der Ausrüstung umbenannt, übernehmen die Flüge den neuen Namen.",
+  "Im Warnstreifen im Flugbuch nimmt der Knopf «Schirme aufnehmen» Schirme, die nur als Text in Flügen stehen, in die Ausrüstung auf und ordnet die Flüge zu."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7735,6 +7756,8 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Die Zuordnung der Gleitschirme ist vereinheitlicht: Jeder Flug wird fest mit seinem Schirm aus der Ausrüstung verknüpft. Passt der Name eines Flugs zu einem Schirm, setzt das Programm die Verknüpfung selbst. Wird ein Schirm in der Ausrüstung umbenannt, übernehmen die Flüge den neuen Namen."]="Glider assignment is unified: every flight is linked to its glider in the equipment. If a flight's name matches a glider, the program sets the link itself. If a glider is renamed in the equipment, its flights take the new name.";
+EN["Im Warnstreifen im Flugbuch nimmt der Knopf «Schirme aufnehmen» Schirme, die nur als Text in Flügen stehen, in die Ausrüstung auf und ordnet die Flüge zu."]="In the notice in the logbook, the “Add gliders” button adds gliders that only exist as text in flights to the equipment and assigns the flights.";
 EN["Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm fehlt oder nicht mit der Ausrüstung verknüpft ist oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus."]="The logbook shows a notice when flights have no glider, a glider not linked to the equipment, or no launch site. “Show” filters the list to these flights, “Hide for today” hides the notice for the day.";
 EN["Beim Vergleich doppelter Flüge steht bei jedem Flug, was schon eingetragen ist (Gleitschirm, Gurtzeug, Notschirm, Startplatz, Land, Flugbuddys, Tandem, Notizen, Fotos, Videos, Links). Unterschiede sind hervorgehoben."]="When comparing duplicate flights, each flight shows what is already entered (glider, harness, reserve, launch site, country, buddies, tandem, notes, photos, videos, links). Differences are highlighted.";
 EN["Die Erkennung doppelter Flüge im Flugbuch ist grosszügiger: Startzeit bis 10 Minuten, Flugzeit bis 3 Minuten und Startort bis 1 km Unterschied."]="Detection of duplicate flights in the logbook is more generous: start time up to 10 minutes, flight time up to 3 minutes and launch point up to 1 km apart.";
