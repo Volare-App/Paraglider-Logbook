@@ -3193,10 +3193,10 @@ function dupPairs(){
   const L=flights.filter(f=>!f.foreign&&f.ts).slice().sort((a,b)=>a.ts-b.ts),ok=dupOkGet(),out=[];
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
     const a=L[i],b=L[j];if(b.ts-a.ts>172800000)break;
-    if(Math.abs((a.dur||0)-(b.dur||0))>120)continue;
-    const ta=!a.manual&&a.pt&&a.pt[0],tb=!b.manual&&b.pt&&b.pt[0];let hit;
-    if(ta&&tb)hit=Math.abs(a.ts-b.ts)<=300000&&hav({la:a.pt[0][0],lo:a.pt[0][1]},{la:b.pt[0][0],lo:b.pt[0][1]})<=300;
-    else hit=isoLocal(a.ts)===isoLocal(b.ts);
+    if(Math.abs((a.dur||0)-(b.dur||0))>180)continue;
+    const ta=!a.manual&&a.pt&&a.pt[0],tb=!b.manual&&b.pt&&b.pt[0],td=Math.abs(a.ts-b.ts);let hit;
+    if(a.manual||b.manual)hit=isoLocal(a.ts)===isoLocal(b.ts);
+    else{hit=td<=600000;if(hit&&ta&&tb){const d=hav({la:+a.pt[0][0],lo:+a.pt[0][1]},{la:+b.pt[0][0],lo:+b.pt[0][1]});if(d===d&&d>1000)hit=false}}
     if(hit&&!ok.has([a.id,b.id].sort().join("|")))out.push([a,b])}
   return out;
 }
@@ -3204,8 +3204,8 @@ function dupDialog(){
   const wrap=el("div");let closeD=()=>{};
   const draw=()=>{
     wrap.textContent="";const P=dupPairs();
-    if(!P.length){wrap.append(el("p","",cfT("Keine möglichen doppelten Flüge mehr.","No more possible duplicate flights.")));return}
-    wrap.append(el("p","sub",cfT("Zwei Flüge gelten als möglicherweise doppelt, wenn Startzeit, Flugzeit und Startort fast gleich sind. Bei von Hand erfassten Flügen zählen der Tag und die Flugzeit.","Two flights are possible duplicates if start time, flight time and launch point are almost the same. For manually entered flights the day and flight time count.")));
+    if(!P.length){wrap.append(el("p","",cfT("Keine möglichen doppelten Flüge gefunden. Geprüft wurden alle "+flights.filter(f=>!f.foreign).length+" Flüge im Flugbuch.","No possible duplicate flights found. All "+flights.filter(f=>!f.foreign).length+" flights in the logbook were checked.")));return}
+    wrap.append(el("p","sub",cfT("Zwei Flüge gelten als möglicherweise doppelt, wenn die Startzeiten höchstens 10 Minuten, die Flugzeiten höchstens 3 Minuten und die Startorte höchstens 1 km auseinander liegen. Bei von Hand erfassten Flügen zählen der Tag und die Flugzeit.","Two flights are possible duplicates if start time, flight time and launch point are almost the same. For manually entered flights the day and flight time count.")));
     P.forEach(([a,b])=>{
       const r=el("div","duprow");
       [a,b].forEach(f=>{
@@ -3226,6 +3226,7 @@ function dupDialog(){
 }
 function dupBar(){
   const old=$("#dupBar");if(old)old.remove();if(fgMode||view!=="book")return;
+  {const ib=$("#book .importbar");if(ib&&!mobQ.matches&&!ib.querySelector(".dupchk")){const cb=el("button","dupchk",cfT("Doppelte Flüge prüfen","Check for duplicate flights"));cb.type="button";cb.onclick=dupDialog;ib.append(cb)}}
   const P=dupPairs();if(!P.length)return;const h=$("#book .sthead");if(!h)return;
   const bar=el("div","dupbar");bar.id="dupBar";const b=el("button","ghost sm",cfT("Anzeigen","Show"));b.type="button";b.onclick=dupDialog;
   bar.append(el("span","",cfT("Mögliche doppelte Flüge: "+P.length+(P.length===1?" Paar":" Paare"),"Possible duplicate flights: "+P.length+(P.length===1?" pair":" pairs"))),b);h.after(bar);
@@ -5543,10 +5544,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.16",INFO_V="29.12.2026";
+const APP_VERSION="11.17",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Wenn du bei einem Flug das Land änderst, fragt das Flugbuch, ob es bei allen anderen Flügen vom selben Startplatz mitgeändert werden soll."
+  "Neuer Knopf «Doppelte Flüge prüfen» im Flugbuch: Er prüft alle Flüge und sagt, wie viele geprüft wurden. Die Erkennung ist grosszügiger (Startzeit bis 10 Minuten, Flugzeit bis 3 Minuten, Startort bis 1 km Unterschied)."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7709,6 +7710,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Neuer Knopf «Doppelte Flüge prüfen» im Flugbuch: Er prüft alle Flüge und sagt, wie viele geprüft wurden. Die Erkennung ist grosszügiger (Startzeit bis 10 Minuten, Flugzeit bis 3 Minuten, Startort bis 1 km Unterschied)."]="New button “Check for duplicate flights” in the logbook: it checks all flights and says how many were checked. Detection is more generous (start time up to 10 minutes, flight time up to 3 minutes, launch point up to 1 km apart).";
 EN["Wenn du bei einem Flug das Land änderst, fragt das Flugbuch, ob es bei allen anderen Flügen vom selben Startplatz mitgeändert werden soll."]="When you change the country of a flight, the logbook asks whether to change it for all other flights from the same launch site.";
 EN["«Flug löschen» löscht den Flug jetzt immer vollständig: auch die IGC-Datei, die Fotos und die Videos, im Flugbuch-Ordner und in OneDrive gleich. «Ausblenden» und «Flug definitiv löschen» entfallen."]="“Delete flight” now always deletes the flight completely: also the IGC file, photos and videos, the same in the logbook folder and in OneDrive. “Hide” and “Delete flight permanently” are gone.";
 EN["Das Flugbuch zeigt oben an, wenn es doppelte Flüge vermutet. Du siehst jedes Paar nebeneinander und kannst einen Flug ansehen, löschen oder das Paar als «Kein Duplikat» markieren."]="The logbook shows a notice at the top when it suspects duplicate flights. You see each pair side by side and can view a flight, delete it or mark the pair as “Not a duplicate”.";
