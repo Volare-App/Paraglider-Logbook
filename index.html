@@ -3226,7 +3226,7 @@ function dupDialog(){
   };
   draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
-const missG=f=>!f.foreign&&!f.noStat&&!gear.some(g=>g.kind==="glider"&&g.id===f.gid);
+const missG=f=>{if(f.foreign||f.noStat)return false;const n=gname(f).toLowerCase();return!gear.some(g=>g.kind==="glider"&&(f.gid?g.id===f.gid:(n&&gN(g).toLowerCase()===n)))};
 const missGn=f=>missG(f)&&!gname(f).trim();
 const missS=f=>!f.foreign&&!f.noStat&&!String(f.site||"").trim();
 function missBar(){
