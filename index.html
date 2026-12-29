@@ -171,7 +171,7 @@ svg[aria-label^="Höhenprofil"]{cursor:crosshair;touch-action:pan-y}
 .attb{fill:rgba(255,255,255,.78)}.att{fill:#333;font-size:calc(var(--ts,12px)*.85)}
 .ptabs{display:inline-flex;gap:0;margin:8px 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.ptabs button{font:inherit;font-size:.85rem;color:var(--muted);background:none;border:0;padding:5px 12px;cursor:pointer}.ptabs button.on{background:var(--accent);color:#fff}.ptabs button:not(.on):hover{color:var(--ink)}
 .fxrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.8rem;color:var(--muted)}.optrow{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:.85rem}.pgrp{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 8px;overflow:hidden}.pgrp[hidden]{display:none}.pgh{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:0;background:transparent;padding:7px 10px;font:inherit;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}.pgh:hover{background:var(--sel)}.pgh i{font-style:normal}
-.pgrp.pgfix .pgh{cursor:default;pointer-events:none}.player .pfol[hidden]{display:none!important}.pgb{padding:4px 10px 10px}.pgrp.closed .pgb{display:none}.pgb .optrow{margin:0}.pgb .v3side{border:0;padding:0;margin:0;background:none;gap:8px}.pgb .budp{margin:0}.pgb .budp h3{display:none}.odot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.gcard .gacts .danger{margin-top:0}.pgrp.pgfix .pgh{cursor:default;pointer-events:none}.player .pfol[hidden]{display:none!important}.pgb{padding:4px 10px 10px}.pgrp.closed .pgb{display:none}.pgb .optrow{margin:0}.pgb .v3side{border:0;padding:0;margin:0;background:none;gap:8px}.pgb .budp{margin:0}.pgb .budp h3{display:none}.odot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .mapfull.noR{grid-template-columns:minmax(0,1fr)}.mapR[hidden]{display:none}
 .mrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px}.mrow .v3modes{margin:0}
 .mapfull{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:0 16px;align-items:start}.mapR{padding-top:0}.mapR .maprow{flex-direction:column;align-items:flex-start;gap:6px}
@@ -5301,24 +5301,22 @@ function gCard(g,view){
   const bw=el("div","gchk gbor"),bc=el("input"),bl=el("label","","Ausgeliehen (gehört dir nicht)");bc.type="checkbox";bc.id="g_"+g.id+"_bor";bc.checked=!!g.borrowed;bl.htmlFor=bc.id;bw.append(bc,bl);
   const rw=el("div","gchk gbor"),rc=el("input"),rl=el("label","","Zurückgegeben (nicht mehr in Gebrauch)");rc.type="checkbox";rc.id="g_"+g.id+"_ret";rc.checked=!!g.out;rl.htmlFor=rc.id;rw.append(rc,rl);
   body.append(el("h4","gh","Stammdaten"),bw,rw,F1,hK,F2,hC,F3);
-  const nw=el("div","gnote"),nl=el("label","","Notizen"),ni=el("textarea");ni.rows=2;ni.value=g.notes||"";ni.id="g_"+g.id+"_n";nl.htmlFor=ni.id;ni.onchange=()=>{g.notes=ni.value.trim();gSave(g)};nw.append(nl,ni);body.append(nw,stp);
-  const cA=body.childNodes.length;
-  body.append(el("h3","",hs?"Wartung / Checks":"Packungen"));
+  const nw=el("div","gnote"),nl=el("label","","Notizen"),ni=el("textarea");ni.rows=2;ni.value=g.notes||"";ni.id="g_"+g.id+"_n";nl.htmlFor=ni.id;ni.onchange=()=>{g.notes=ni.value.trim();gSave(g)};nw.append(nl,ni);const sW=el("div");sW.append(stp);body.append(nw,sW);
+  const mW=el("div");mW.append(el("h3","",hs?"Wartung / Checks":"Packungen"));
   const [tb,add]=hs
     ?gRows(g,"svc",[["Datum","date","date"],["Art","type","sel",isH?["Check","Service","Karabiner","Reparatur","Sonstiges"]:["Check","Service","Reparatur","Sonstiges"]],["Durchgeführt von","by","text"],["Kosten (CHF)","cost","text"],["Notiz","note","text"]],()=>({id:gId(),date:tdIso(),type:"Check",by:"",cost:"",note:""}),refresh)
     :gRows(g,"packs",[["Datum","date","date"],["Gepackt von","by","text"],["Kosten (CHF)","cost","text"],["Notiz","note","text"]],()=>({id:gId(),date:tdIso(),by:"",cost:"",note:""}),refresh);
-  body.append(tb);
+  mW.append(tb);
   const acts=el("div","gacts");acts.append(add);
   if(hs)acts.append(el("span","sub","«Check» und «Service» setzen den Check-Zähler zurück"+(isH?", «Karabiner» den Karabiner-Zähler":"")+", «Reparatur» und «Sonstiges» nicht."));
-  body.append(acts);const cB=body.childNodes.length;
+  mW.append(acts);body.append(mW);
   /* Kennzahlen stehen in der Statistik */
   if(isG){const lw=el("div","gacts"),lk=el("button","","Kennzahlen in der Statistik ansehen");lk.type="button";lk.onclick=()=>{statTab="glider";setView("stat")};lw.append(lk);body.append(lw)}
-  const dA=body.childNodes.length;
-  body.append(el("h3","","Dokumente und Fotos"),gDocs(g),el("p","sub hint","Rechnung, Checkbericht oder Packprotokoll als Foto oder PDF. Die Anhänge werden zusammen mit deinen Eingaben gespeichert (bis 3 MB je Datei, Fotos werden verkleinert)."));
+  const dW=el("div");dW.append(el("h3","","Dokumente und Fotos"),gDocs(g),el("p","sub hint","Rechnung, Checkbericht oder Packprotokoll als Foto oder PDF. Die Anhänge werden zusammen mit deinen Eingaben gespeichert (bis 3 MB je Datei, Fotos werden verkleinert)."));
 
-  const dB=body.childNodes.length;
+  body.append(dW);
   const applyB=()=>{const on=!!g.borrowed,k=[...body.childNodes];
-    [fSer,fMfg,fProt,hK,F2,hC,F3,stp,...k.slice(cA,cB),...k.slice(dA,dB)].forEach(x=>{if(x)x.hidden=on});
+    [fSer,fMfg,fProt,hK,F2,hC,F3,sW,mW,dW].forEach(x=>{if(x)x.hidden=on});
     fLent.hidden=!on;rw.hidden=!on;
     if(outC){outC.checked=!!g.out;if(sdE)sdE.hidden=spE.hidden=!g.out}rc.checked=!!g.out};
   bc.onchange=()=>{g.borrowed=bc.checked;if(!g.borrowed)delete g.borrowed;gSave(g);applyB();refresh()};
