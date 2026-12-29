@@ -5786,6 +5786,8 @@ async function startDlg(){
 
 /* ---------- Startplätze (lokal: eigene Eingaben oder importierte Liste) ---------- */
 function nearSite(la,lo,max=100){let b=null,bd=max;for(const x of sites){const d=hav({la,lo},x);if(d<=bd){bd=d;b=x}}
+  /* Eigene Flüge: auch der von Hand gesetzte Startplatz anderer Flüge gilt als eigener Startplatz (zum Beispiel wenn er nur als Name beim Flug steht) */
+  if(!(typeof fgMode!=="undefined"&&fgMode)&&Array.isArray(flights))for(const g of flights){if(!g.site||g.siteAuto||!g.pt||!g.pt[0])continue;const d=hav({la,lo},{la:g.pt[0][0],lo:g.pt[0][1]});if(d<=bd){bd=d;b={name:g.site,country:g.country||"",la:g.pt[0][0],lo:g.pt[0][1]}}}
   /* Fremdflüge: auch Startplätze der eigenen Flüge nutzen */
   if(typeof fgMode!=="undefined"&&fgMode&&Array.isArray(mainFl))for(const g of mainFl){if(!g.site)continue;let q=g.pt;if(!q)try{ensureXc(g);q=g.pt}catch(e){}if(!q||!q[0])continue;const d=hav({la,lo},{la:q[0][0],lo:q[0][1]});if(d<=bd){bd=d;b={name:g.site,country:g.country||"",la:q[0][0],lo:q[0][1]}}}
   return b}
