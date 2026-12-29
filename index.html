@@ -761,6 +761,8 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
 .player.dupon:not(.psfs) .pfol:not(.pfk){display:none}.player.psfs .optb{display:none}.maptop .mrow label.opt,.maptop .mrow .v3side label.opt,.maptop .mrow .pdup{display:inline-flex;align-items:center;gap:7px;height:24px;line-height:1.2;margin:0;padding:0}.maptop .mrow input[type=checkbox]{margin:0}.pdup[hidden]{display:none!important}
 .player.dupon input[type=range]{flex:1 1 0;max-width:460px}.player.dupon .optb{margin-left:auto;padding:2px 12px 2px 9px;font-size:.85rem;line-height:1.2;gap:6px}.player .optb svg{width:17px;height:13px}.player.dupon>select{order:1}.player.dupon .ptime{order:2}.player.dupon .optb.ghost.sm{order:3;padding:0 12px 0 9px;min-height:0;height:26px;box-sizing:border-box}
 @media(min-width:801px){.fields.fgrid>.fcol{display:contents}.fgrid .fa{grid-column:1}.fgrid .fb{grid-column:2}.fgrid .r1{grid-row:1}.fgrid .r2{grid-row:2}.fgrid .r3{grid-row:3}.fgrid .r4{grid-row:4}.fgrid .tblock .tandemrow{min-height:38px;display:flex;align-items:center;margin:0}.fgrid .tblock>label{font-size:.85rem;font-weight:400;color:var(--muted)}}
+.dupbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:8px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar{margin:0 0 12px;padding:10px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar p{margin:0 0 8px}.prevbar .gacts{margin:0}
+.duprow{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.dupc{display:flex;flex-direction:column;gap:3px;min-width:0}.dupa{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dupk{grid-column:1/-1;justify-self:start}@media(max-width:600px){.duprow{grid-template-columns:1fr}}
 .selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 </head>
@@ -910,7 +912,7 @@ let profMode="alt",showTh=false,showTb=false,showEx={v:false,c:false,s:false,h:f
 /* ---------- Speicher (IndexedDB im Browser, oder im Ordner-Modus der Flugbuch-Ordner) ---------- */
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open("flugbuch",3);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("f"))d.createObjectStore("f",{keyPath:"id"});if(!d.objectStoreNames.contains("s"))d.createObjectStore("s",{keyPath:"id"});if(!d.objectStoreNames.contains("g"))d.createObjectStore("g",{keyPath:"id"})};r.onsuccess=()=>{r.result.onversionchange=()=>{try{r.result.close()}catch(e){}};res(r.result)};r.onerror=()=>res(null);r.onblocked=()=>{const m=document.getElementById("msg");if(m)m.textContent="Das Flugbuch ist in einem anderen Tab oder Fenster noch geöffnet (ältere Version). Bitte alle anderen Flugbuch-Tabs schliessen, dann lädt diese Seite weiter."}}catch(e){res(null)}})}
 const dbAll=()=>new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("f").objectStore("f").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
-const dbPut=f=>{if(f.foreign){try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}fgDirty();return}if(fm){dirty();return}try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}};
+const dbPut=f=>{if(f.preview)return;if(f.foreign){try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}fgDirty();return}if(fm){dirty();return}try{db&&db.transaction("f","readwrite").objectStore("f").put(f)}catch(e){}};
 const dbDel=id=>{const xf=flights.find(y=>y.id===id);if(xf&&xf.foreign){fgGoneAdd(id);tombSet("x:"+id);odDirty();fgFileDel(id);try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}return}tombSet("f:"+id);odDirty();if(fm){const x=flights.find(y=>y.id===id);if(!(x&&x.manual))hiddenIds.add(id);dirty();updDir();return}try{db&&db.transaction("f","readwrite").objectStore("f").delete(id)}catch(e){}};
 const sAll=()=>new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("s").objectStore("s").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
 const sPut=x=>{odDirty();if(fm){dirty();return}try{db&&db.transaction("s","readwrite").objectStore("s").put(x)}catch(e){}};
@@ -1598,7 +1600,7 @@ function renderTotals(){
   const sum=flights.reduce((a,f)=>a+f.dur,0),mx=flights.reduce((a,f)=>Math.max(a,f.max),0);
   const yr=new Date().getFullYear(),pts=flights.filter(f=>f.xc&&new Date(f.ts).getFullYear()===yr).map(f=>f.xc.pts).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
   [[flights.length,"Flüge","Flüge"],[fDur(sum),"Flugzeit","Flugzeit"],[km(flights.reduce((a,f)=>a+dsc(f),0)),"XC-Strecke gesamt","XC-Strecke"],...(pts>0?[[dec(pts,1),"XContest-Punkte "+yr+", beste 6","XContest "+yr]]:[])].forEach(([v,l,sh])=>{const d=el("div");d.append(el("b","",v),el("span","lg",l),el("span","sm",sh));t.append(d)});
-  if(fgMode){t.textContent="";const d=el("div");d.append(el("b","",flights.length),el("span","","Fremde Flüge (nicht in der Statistik)"));t.append(d)}
+  if(fgMode){t.textContent="";const d=el("div");d.append(el("b","",flights.length),el("span","",prevMode?cfT("Vorschau (nicht in der Statistik)","Preview (not in statistics)"):"Fremde Flüge (nicht in der Statistik)"));t.append(d)}
   $("#bCsv").hidden=$("#bZip").hidden=!(downloads&&flights.length);$("#bBackup").hidden=!(downloads&&(flights.length||sites.length||gear.length));
   $("#mBook").hidden=$("#mStat").hidden=false;updBookMenu();{const x=$("#bCtry");if(x)x.hidden=!flights.some(f=>!f.country)}
   $("#bZip").hidden=!(downloads&&flights.some(f=>f.raw||(fm&&fileH.has(f.id))));
@@ -2633,15 +2635,14 @@ function renderDetail(){
   if(!f.manual&&!f.foreign){const srow=el("div","tandemrow nostat"),sc=el("input"),sl=el("label","","Bei den Rekorden nicht berücksichtigen");
   sc.type="checkbox";sc.id="f_nostat";sc.checked=excl(f);sl.htmlFor="f_nostat";srow.append(sc,sl);D.append(srow);
   sc.onchange=()=>{f.noStat=sc.checked;touch(f)}}}
-  const fmx=fm&&!f.foreign,del=el("button","danger",fmx&&!f.manual?"Flug ausblenden":"Flug löschen");
-  del.onclick=async()=>{if(!await askConfirm(f.manual?cfT("Diesen von Hand erfassten Flug löschen?\n\nDer Flug wird mit seinen Eingaben gelöscht. Das lässt sich nicht rückgängig machen.","Delete this manually entered flight?\n\nThe flight is deleted together with its entries. This cannot be undone."):f.foreign?cfT("Diesen fremden Flug löschen?\n\nDer fremde Flug wird gelöscht. Deine eigenen Flüge und deine Statistik ändern sich nicht. Das lässt sich nicht rückgängig machen.","Delete this other pilot's flight?\n\nThe flight is deleted. Your own flights and statistics do not change. This cannot be undone."):fm?cfT("Diesen Flug im Flugbuch ausblenden?\n\nDer Flug erscheint dann nicht mehr im Flugbuch und in der Statistik. Die IGC-Datei, die Fotos und die Videos bleiben im Ordner. Unter «Einstellungen» ▸ «Daten und Info» kannst du den Flug wieder einblenden.","Hide this flight in the logbook?\n\nThe flight then no longer appears in the logbook and statistics. The IGC file, photos and videos stay in the folder. Under «Settings» ▸ «Data and info» you can show the flight again."):cfT("Diesen Flug aus dem Flugbuch löschen?\n\nDer Flug wird mit seinen Eingaben gelöscht. Das lässt sich nicht rückgängig machen.","Delete this flight from the logbook?\n\nThe flight is deleted together with its entries. This cannot be undone."),fmx&&!f.manual?cfT("Ausblenden","Hide"):cfT("Löschen","Delete"),true))return;dbDel(f.id);flights=flights.filter(x=>x.id!==f.id);sel=flights[0]?.id||null;renderAll()};
+  const fmx=fm&&!f.foreign,del=el("button","danger","Flug löschen");
+  del.onclick=async()=>{if(!f.foreign){const noIgc=f.manual||!hasIgc(f),what=(f.ts?fDT(f):"")+" · "+(f.site||cfT("Ohne Startplatz","No launch site"))+" · "+fDur(f.dur);
+    if(!await askConfirm(cfT("Diesen Flug löschen?\n\n"+what+"\n\nDer Flug wird mit seinen Eingaben gelöscht, "+(noIgc?"":"auch die IGC-Datei, ")+"die Fotos und die Videos. Das lässt sich nicht rückgängig machen.","Delete this flight?\n\n"+what+"\n\nThe flight is deleted together with its entries, "+(noIgc?"":"including the IGC file, ")+"photos and videos. This cannot be undone."),cfT("Löschen","Delete"),true))return;
+    if(!await purgeFlight(f)){$("#msg").textContent=cfT("Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).","The flight could not be deleted (is access to the folder allowed?).");return}
+    flights=flights.filter(x=>x.id!==f.id);sel=flights[0]?.id||null;renderAll();$("#msg").textContent=cfT("Flug gelöscht.","Flight deleted.");return}
+  if(!await askConfirm(f.manual?cfT("Diesen von Hand erfassten Flug löschen?\n\nDer Flug wird mit seinen Eingaben gelöscht. Das lässt sich nicht rückgängig machen.","Delete this manually entered flight?\n\nThe flight is deleted together with its entries. This cannot be undone."):f.foreign?cfT("Diesen fremden Flug löschen?\n\nDer fremde Flug wird gelöscht. Deine eigenen Flüge und deine Statistik ändern sich nicht. Das lässt sich nicht rückgängig machen.","Delete this other pilot's flight?\n\nThe flight is deleted. Your own flights and statistics do not change. This cannot be undone."):fm?cfT("Diesen Flug im Flugbuch ausblenden?\n\nDer Flug erscheint dann nicht mehr im Flugbuch und in der Statistik. Die IGC-Datei, die Fotos und die Videos bleiben im Ordner. Unter «Einstellungen» ▸ «Daten und Info» kannst du den Flug wieder einblenden.","Hide this flight in the logbook?\n\nThe flight then no longer appears in the logbook and statistics. The IGC file, photos and videos stay in the folder. Under «Settings» ▸ «Data and info» you can show the flight again."):cfT("Diesen Flug aus dem Flugbuch löschen?\n\nDer Flug wird mit seinen Eingaben gelöscht. Das lässt sich nicht rückgängig machen.","Delete this flight from the logbook?\n\nThe flight is deleted together with its entries. This cannot be undone."),fmx&&!f.manual?cfT("Ausblenden","Hide"):cfT("Löschen","Delete"),true))return;dbDel(f.id);flights=flights.filter(x=>x.id!==f.id);sel=flights[0]?.id||null;renderAll()};
   if(hasIgc(f)){const ib=el("button","igcb igcd");ib.type="button";ib.innerHTML=IGC_ICO;ib.title="IGC-Datei zeigen";ib.setAttribute("aria-label","IGC-Datei zeigen");ib.onclick=()=>igcOpen(f);D.append(ib)}
   D.append(del);
-  if(fmx&&!f.manual){const hard=el("button","danger","Flug definitiv löschen");hard.title=prefs.lang==="en"?"Deletes the flight including its IGC file, photos and videos from the logbook folder":"Löscht den Flug samt IGC-Datei, Fotos und Videos aus dem Flugbuch-Ordner";
-    hard.onclick=async()=>{if(!await askConfirm(prefs.lang==="en"?"Permanently delete this flight?\n\nThe IGC file, photos and videos are removed from the logbook folder. This cannot be undone.":"Diesen Flug definitiv löschen?\n\nDie IGC-Datei, die Fotos und die Videos werden aus dem Flugbuch-Ordner entfernt. Das lässt sich nicht rückgängig machen.",prefs.lang==="en"?"Delete permanently":"Definitiv löschen",true))return;
-      if(!await purgeFlight(f)){$("#msg").textContent="Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).";return}
-      flights=flights.filter(x=>x.id!==f.id);sel=flights[0]?.id||null;renderAll();$("#msg").textContent="Flug gelöscht."};
-    D.append(hard)}
   try{mobSec(D,f)}catch(e){}
   fixSvgText();
 }
@@ -2992,15 +2993,18 @@ function buildAllMap(L){
 }
 /* Flug definitiv löschen (Ordner): IGC-Datei und Fotos aus dem Flugbuch-Ordner entfernen */
 async function purgeFlight(f){
-  if(f.manual||!fm||!dirH){dbDel(f.id);return true}
+  const media=async()=>{for(const m of f.media||[])await mediaDel(m);for(const v of f.videos||[])await videoDel(v)};
+  if(f.manual||!fm||!dirH){
+    dbDel(f.id);
+    if(!fm&&!f.manual&&!f.foreign)await odDelFile("igc",f.id+".igc");
+    await media();return true}
   if(!await dirOk(true))return false;
   try{
     const parts=String(f.name||"").split("/").filter(Boolean),nm=parts.pop();let d=dirH;
     for(const x of parts)d=await d.getDirectoryHandle(x);
     if(nm)await d.removeEntry(nm);
   }catch(e){if(!(e&&e.name==="NotFoundError"))return false}
-  for(const m of f.media||[])await mediaDel(m);
-  for(const v of f.videos||[])await videoDel(v);
+  await media();
   fileH.delete(f.id);hiddenIds.delete(f.id);if(dataPrev.flights)delete dataPrev.flights[f.id];dirty();return true;
 }
 const bookSel=new Set();let bookLast=null;
@@ -3031,7 +3035,7 @@ function bookSelBar(L,sb){
     bookSel.clear();renderAll();
   };
   cb.onclick=()=>{bookSel.clear();renderBook()};
-  const dl=el("button","danger",prefs.lang==="en"?(fmB?"Hide":"Delete"):(fmB?"Ausblenden":"Löschen"));dl.type="button";dl.title=prefs.lang==="en"?"Remove the selected flights from the logbook":"Die ausgewählten Flüge aus dem Flugbuch entfernen";
+  const dl=el("button","danger",prefs.lang==="en"?"Delete":"Löschen");dl.type="button";dl.title=prefs.lang==="en"?"Delete the selected flights including their IGC files, photos and videos":"Die ausgewählten Flüge samt IGC-Dateien, Fotos und Videos löschen";
   const hd=el("button","danger",prefs.lang==="en"?"Delete permanently":"Definitiv löschen");hd.type="button";hd.hidden=!fmB;
   hd.title=prefs.lang==="en"?"Delete the selected flights including their IGC files, photos and videos from the logbook folder":"Die ausgewählten Flüge samt IGC-Dateien, Fotos und Videos aus dem Flugbuch-Ordner löschen";
   hd.onclick=async()=>{
@@ -3042,15 +3046,13 @@ function bookSelBar(L,sb){
     $("#msg").textContent=(en?ok+" "+pl+" deleted":ok+(ok===1?" Flug":" Flüge")+" gelöscht")+(bad?(en?", "+bad+" could not be deleted (access to the folder allowed?).":", "+bad+" konnten nicht gelöscht werden (Zugriff auf den Ordner erlaubt?)."):".");
   };
   dl.onclick=async()=>{
-    const en=prefs.lang==="en",n=S.length,nm=S.filter(f=>f.manual).length,hid=fmB?n-nm:0,pl=en?(n===1?"flight":"flights"):(n===1?"Flug":"Flüge");
-    let t=en?"Remove "+n+" selected "+pl+" from the logbook?":n+" ausgewählte "+pl+" aus dem Flugbuch entfernen?";
-    if(hid)t+=en?"\n\nThe IGC files stay in the folder; "+hid+(hid===1?" flight is":" flights are")+" only hidden (you can show them again under «Settings» ▸ «Data and info»).":"\n\nDie IGC-Dateien bleiben im Ordner, "+hid+(hid===1?" Flug wird":" Flüge werden")+" nur ausgeblendet (unter «Einstellungen» ▸ «Daten und Info» kannst du sie wieder einblenden).";
-    if(nm)t+=en?"\n\n"+nm+(nm===1?" manually entered flight is":" manually entered flights are")+" deleted for good.":"\n\n"+nm+(nm===1?" von Hand erfasster Flug wird":" von Hand erfasste Flüge werden")+" endgültig gelöscht.";
-    if(!fmB)t+=en?"\n\nThis cannot be undone.":"\n\nDas lässt sich nicht rückgängig machen.";
+    const en=prefs.lang==="en",n=S.length,pl=en?(n===1?"flight":"flights"):(n===1?"Flug":"Flüge"),fg=fgMode;
+    const t=fg?(en?"Delete "+n+" selected "+pl+"?\n\nThe flights of other pilots are deleted. Your own flights and statistics do not change. This cannot be undone.":n+" ausgewählte "+pl+" löschen?\n\nDie fremden Flüge werden gelöscht. Deine eigenen Flüge und deine Statistik ändern sich nicht. Das lässt sich nicht rückgängig machen."):(en?"Delete "+n+" selected "+pl+"?\n\nThe flights are deleted including their IGC files, photos and videos. This cannot be undone.":n+" ausgewählte "+pl+" löschen?\n\nDie Flüge werden gelöscht, auch die IGC-Dateien, die Fotos und die Videos. Das lässt sich nicht rückgängig machen.");
     if(!await askConfirm(t,en?"Delete":"Löschen",true))return;
-    const ids=new Set(S.map(f=>f.id));S.forEach(f=>dbDel(f.id));flights=flights.filter(f=>!ids.has(f.id));
+    const done=new Set();let bad=0;for(const f of S){if(fg||f.foreign){dbDel(f.id);done.add(f.id)}else if(await purgeFlight(f))done.add(f.id);else bad++}
+    flights=flights.filter(f=>!done.has(f.id));
     if(!flights.some(f=>f.id===sel))sel=flights[0]?.id||null;bookSel.clear();renderAll();
-    $("#msg").textContent=en?n+" "+pl+" removed.":n+(n===1?" Flug":" Flüge")+" entfernt.";
+    $("#msg").textContent=(en?done.size+" "+pl+" deleted":done.size+(done.size===1?" Flug":" Flüge")+" gelöscht")+(bad?(en?", "+bad+" could not be deleted (access to the folder allowed?).":", "+bad+" konnten nicht gelöscht werden (Zugriff auf den Ordner erlaubt?)."):".");
   };
   /* Startplatz für alle gewählten Flüge auf einmal setzen */
   const si=el("input");si.type="text";si.placeholder=prefs.lang==="en"?"Launch site …":"Startplatz …";si.setAttribute("aria-label",prefs.lang==="en"?"Launch site":"Startplatz");si.autocomplete="off";si.maxLength=80;
@@ -3087,7 +3089,7 @@ function bookSelBar(L,sb){
   const gSite=grp(en?"Launch site":"Startplatz",si,sb2);
   const gGear=fgMode?null:grp(en?"Equipment":"Ausrüstung",gs,hs,rs,ab);
   const gTan=fgMode?null:grp("Tandem",ti,tb,tr2);
-  const gDel=el("div","selg seld");gDel.append(el("span","sgl",en?"Remove":"Entfernen"),dl);if(!fgMode)gDel.append(hd);
+  const gDel=el("div","selg seld");gDel.append(el("span","sgl",en?"Remove":"Entfernen"),dl);
   sb.append(top,...[gSite,gGear,gTan,gDel].filter(Boolean));
 }
 const bookF={q:"",g:"",c:"",t:"",m:false,f:false};
@@ -3174,6 +3176,51 @@ function renderBook(){
   };
   paint();
 }
+/* Doppelte Flüge: Verdacht anzeigen, vergleichen, vollständig löschen */
+const dupOkGet=()=>{try{return new Set(JSON.parse(localStorage.getItem("fb_dupok")||"[]"))}catch(e){return new Set()}};
+const dupOkAdd=k=>{const q=dupOkGet();q.add(k);try{localStorage.setItem("fb_dupok",JSON.stringify([...q]))}catch(e){}};
+function dupPairs(){
+  const L=flights.filter(f=>!f.foreign&&f.ts).slice().sort((a,b)=>a.ts-b.ts),ok=dupOkGet(),out=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const a=L[i],b=L[j];if(b.ts-a.ts>172800000)break;
+    if(Math.abs((a.dur||0)-(b.dur||0))>120)continue;
+    const ta=!a.manual&&a.pt&&a.pt[0],tb=!b.manual&&b.pt&&b.pt[0];let hit;
+    if(ta&&tb)hit=Math.abs(a.ts-b.ts)<=300000&&hav({la:a.pt[0][0],lo:a.pt[0][1]},{la:b.pt[0][0],lo:b.pt[0][1]})<=300;
+    else hit=isoLocal(a.ts)===isoLocal(b.ts);
+    if(hit&&!ok.has([a.id,b.id].sort().join("|")))out.push([a,b])}
+  return out;
+}
+function dupDialog(){
+  const wrap=el("div");let closeD=()=>{};
+  const draw=()=>{
+    wrap.textContent="";const P=dupPairs();
+    if(!P.length){wrap.append(el("p","",cfT("Keine möglichen doppelten Flüge mehr.","No more possible duplicate flights.")));return}
+    wrap.append(el("p","sub",cfT("Zwei Flüge gelten als möglicherweise doppelt, wenn Startzeit, Flugzeit und Startort fast gleich sind. Bei von Hand erfassten Flügen zählen der Tag und die Flugzeit.","Two flights are possible duplicates if start time, flight time and launch point are almost the same. For manually entered flights the day and flight time count.")));
+    P.forEach(([a,b])=>{
+      const r=el("div","duprow");
+      [a,b].forEach(f=>{
+        const c=el("div","dupc"),nM=(f.media||[]).length,nV=(f.videos||[]).length;
+        c.append(el("b","",fDT(f)),el("span","",(f.site||cfT("Ohne Startplatz","No launch site"))+" · "+fDur(f.dur)+(f.max!=null?" · "+Math.round(f.max)+" m":"")),el("small","sub",(f.manual?cfT("von Hand erfasst","entered manually"):(f.name||""))+(nM?" · "+nM+" "+cfT("Foto(s)","photo(s)"):"")+(nV?" · "+nV+" "+cfT("Video(s)","video(s)"):"")+(f.notes?" · "+cfT("mit Notiz","with note"):"")));
+        const ac=el("div","dupa"),v=el("button","ghost sm",cfT("Ansehen","View")),d=el("button","danger sm",cfT("Diesen löschen","Delete this one"));v.type=d.type="button";
+        v.onclick=()=>{closeD();sel=f.id;goFlight()};
+        d.onclick=async()=>{
+          const own=f.notes||nM||nV||(f.buddies||[]).length||f.guest;
+          if(!await askConfirm(cfT("Diesen Flug löschen?\n\n"+fDT(f)+" · "+(f.site||"Ohne Startplatz")+" · "+fDur(f.dur)+(f.name?"\nDatei: "+f.name:"")+"\n\nDer Flug wird gelöscht, "+(f.manual?"":"auch die IGC-Datei, ")+"die Fotos und die Videos."+(own?"\nDieser Flug hat eigene Eingaben (Notizen, Fotos, Videos, Buddys oder Passagier). Sie gehen verloren.":"")+"\nDas lässt sich nicht rückgängig machen.","Delete this flight?\n\n"+fDT(f)+(f.name?"\nFile: "+f.name:"")+"\n\nThe flight is deleted, "+(f.manual?"":"including the IGC file, ")+"photos and videos."+(own?"\nThis flight has its own entries (notes, photos, videos, buddies or passenger). They are lost.":"")+"\nThis cannot be undone."),cfT("Löschen","Delete"),true))return;
+          if(!await purgeFlight(f)){$("#msg").textContent=cfT("Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).","The flight could not be deleted (is access to the folder allowed?).");return}
+          flights=flights.filter(x=>x.id!==f.id);if(!flights.some(x=>x.id===sel))sel=flights[0]?.id||null;renderAll();$("#msg").textContent=cfT("Flug gelöscht.","Flight deleted.");draw()};
+        ac.append(v,d);c.append(ac);r.append(c)});
+      const k=el("button","ghost sm dupk",cfT("Kein Duplikat","Not a duplicate"));k.type="button";k.onclick=()=>{dupOkAdd([a.id,b.id].sort().join("|"));renderBook();draw()};r.append(k);
+      wrap.append(r)});
+  };
+  draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
+}
+function dupBar(){
+  const old=$("#dupBar");if(old)old.remove();if(fgMode||view!=="book")return;
+  const P=dupPairs();if(!P.length)return;const h=$("#book .sthead");if(!h)return;
+  const bar=el("div","dupbar");bar.id="dupBar";const b=el("button","ghost sm",cfT("Anzeigen","Show"));b.type="button";b.onclick=dupDialog;
+  bar.append(el("span","",cfT("Mögliche doppelte Flüge: "+P.length+(P.length===1?" Paar":" Paare"),"Possible duplicate flights: "+P.length+(P.length===1?" pair":" pairs"))),b);h.after(bar);
+}
+{const _rb=renderBook;renderBook=function(){const r=_rb.apply(this,arguments);try{dupBar()}catch(e){}return r}}
 /* IGC-Piktogramm in der Flugliste: zeigt die Datei und bietet Namen kopieren / Herunterladen an */
 const IGC_ICO='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h25l13 13v37a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#f6f3ea" stroke="#2c5f4a" stroke-width="3.4" stroke-linejoin="round"/><path d="M39 6v11a2 2 0 0 0 2 2h11" fill="none" stroke="#2c5f4a" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 38c5-1 6-9 11-9s5 8 9 8 5-10 10-12" fill="none" stroke="#2c5f4a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="41" width="34" height="15" rx="3.5" fill="#2c5f4a"/><text x="32" y="52.4" text-anchor="middle" style="fill:#fff;display:inline;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.3px">IGC</text></svg>';
 const hasIgc=f=>!f.manual&&!!(f.raw||(fm&&fileH.has(f.id)));
@@ -3491,16 +3538,40 @@ async function loadForeign(){
 }
 function resetBookSel(){try{bookSel.clear();Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false})}catch(e){}}
 function enterForeign(){
+  if(prevMode)exitPreview();
   if(fgMode)return;resetBookSel();
   mainFl=flights;mainSel=sel;flights=foreignFl;sel=flights[0]?.id||null;fgMode=true;
   for(const f of flights){if(f.raw&&f.tv!==12)try{ensureXc(f)}catch(e){}try{vehCheck(f)}catch(e){}}
   renderTotals();
 }
 function exitForeign(){
-  if(!fgMode)return;resetBookSel();
+  if(!fgMode)return;if(prevMode){exitPreview();return}resetBookSel();
   foreignFl=flights;flights=mainFl;sel=mainSel;mainFl=null;mainSel=null;fgMode=false;
   fullC={id:null,t:null};renderTotals();
 }
+/* Vorschau: Flug aus einer IGC-Datei ohne Flug im Flugbuch ansehen (zählt nirgends, wird nicht gespeichert) */
+let prevMode=null;
+function enterPreview(g,Pv){
+  if(prevMode)exitPreview();else if(fgMode)exitForeign();
+  g.preview=true;g.foreign=true;g.fpilot=g.fpilot||"";
+  prevMode=Pv;resetBookSel();mainFl=flights;mainSel=sel;flights=[g];sel=g.id;fgMode=true;
+  try{ensureXc(g)}catch(e){}try{vehCheck(g)}catch(e){}
+  renderTotals();setView("dash");scrollTo(0,0);
+}
+function exitPreview(){
+  if(!prevMode)return;
+  flights=mainFl||flights;sel=mainSel;mainFl=null;mainSel=null;fgMode=false;prevMode=null;fullC={id:null,t:null};renderTotals();
+}
+function prevBanner(){
+  const D=$("#detail"),Pv=prevMode;if(!Pv)return;
+  D.querySelectorAll(".fgnote").forEach(x=>x.remove());D.querySelectorAll(":scope > button.danger").forEach(x=>x.remove());
+  const bn=el("div","prevbar"),tx=el("p","",Pv.text),ac=el("div","gacts");
+  const back=el("button","ghost","← "+cfT("Zurück","Back"));back.type="button";back.onclick=()=>{exitPreview();setView("data")};
+  ac.append(back);
+  for(const a of Pv.actions){const b=el("button",a.cls||"ghost",a.t);b.type="button";b.onclick=async()=>{b.disabled=true;try{await a.fn()}finally{b.disabled=false}};ac.append(b)}
+  bn.append(tx,ac);D.prepend(bn);
+}
+{const _rd=renderDetail;renderDetail=function(){const r=_rd.apply(this,arguments);if(prevMode){try{prevBanner()}catch(e){}}return r}}
 function renderFg(){const b=$("#fgBar");if(b){b.textContent="";b.hidden=true}}
 function setView(v){
   if(v==="info")v="data";
@@ -5462,12 +5533,12 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.14",INFO_V="29.12.2026";
+const APP_VERSION="11.15",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Design vereinheitlicht: gleiche Seitentitel und Zwischentitel auf allen Seiten, alle Auswahlfelder und Eingabefelder rund, aufklappbare Bereiche unter «Daten und Info» und «Werkzeuge und Standardwerte» als schlichte Zeilen, gleiche Breite auf allen Seiten, grüner Rand bei allen Kacheln.",
-  "Auswahlhaken und -punkte sind überall grün und stehen auf einer Linie mit ihrem Text.",
-  "Karte und 3D-Ansicht: «Pilot folgen» und «Zukunft ausblenden» stehen jetzt oben in der Zeile bei «Gipfel», «Orte», «Wertungslinie» und «Vario». «Optionen» steht dafür rechts in der Abspielzeile."
+  "«Flug löschen» löscht den Flug jetzt immer vollständig: auch die IGC-Datei, die Fotos und die Videos, im Flugbuch-Ordner und in OneDrive gleich. «Ausblenden» und «Flug definitiv löschen» entfallen.",
+  "Das Flugbuch zeigt oben an, wenn es doppelte Flüge vermutet. Du siehst jedes Paar nebeneinander und kannst einen Flug ansehen, löschen oder das Paar als «Kein Duplikat» markieren.",
+  "Unter «Daten und Info»: IGC-Dateien ohne Flug (im Ordner die bisher ausgeblendeten Flüge, in OneDrive die Dateien gelöschter Flüge) lassen sich ansehen, wieder einblenden oder endgültig löschen."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -6606,7 +6677,7 @@ function updDir(){
   $("#bDir").hidden=false;$("#bDirSync").hidden=!(canDir&&dirH);
   $("#bDir").textContent=dirH?"Flugbuch-Ordner: "+dirH.name+" (ändern)":"Flugbuch-Ordner wählen";
   $("#bDirSync").textContent=fm?"Ordner neu einlesen":"Mit Flugbuch-Ordner abgleichen";
-  $("#bUnhide").hidden=!(fm&&hiddenIds.size);$("#bUnhide").textContent="Ausgeblendete Flüge verwalten ("+hiddenIds.size+")";hidRender();
+  $("#bUnhide").hidden=!((fm&&hiddenIds.size)||(!fm&&odLS("fb_od_on")));$("#bUnhide").textContent=cfT("IGC-Dateien ohne Flug ansehen","View IGC files without a flight")+(fm?" ("+hiddenIds.size+")":"");hidRender();
 }
 /* Ordner-Modus: Der Flugbuch-Ordner ist die einzige Quelle. Flüge werden nie im Browser gespeichert.
    Im Ordner liegen: die IGC-Dateien, flugbuch-daten.json (deine Eingaben und Startplätze) und flugbuch-cache.json (nur Beschleuniger, darf gelöscht werden). */
@@ -6769,26 +6840,72 @@ $("#bDir").onclick=async()=>{
 let hidOpen=false;
 function hidRender(){
   let b=$("#hidBox");const btn=$("#bUnhide");
+  if(!fm){orphRender();return}
   if(!hidOpen||!fm||!hiddenIds.size){if(b)b.remove();if(!hiddenIds.size)hidOpen=false;return}
   if(!b){b=el("div","hidbox");b.id="hidBox";btn.closest(".gacts").after(b)}
   b.textContent="";
-  b.append(el("p","cl","Diese Flüge sind im Flugbuch ausgeblendet. Die IGC-Datei liegt weiter im Ordner. Du kannst einen Flug wieder einblenden oder samt IGC-Datei, Fotos und Videos endgültig löschen."));
+  b.append(el("p","cl","Zu diesen IGC-Dateien im Ordner gibt es keinen Flug im Flugbuch (ausgeblendet). Du kannst einen Flug ansehen, wieder einblenden oder samt IGC-Datei, Fotos und Videos endgültig löschen."));
   const known=new Set(hidInfo.map(x=>x.id));
   const rows=hidInfo.slice().sort((x,y)=>(y.ts||0)-(x.ts||0));
   rows.forEach(h=>{
     const r=el("div","hidrow"),t=el("div","hidtx");
     t.append(el("b","",h.ts?fDT(h):"Ohne Datum"),el("span","",(h.site||"Ohne Startplatz")+(h.dur?" · "+fDur(h.dur):"")+(h.max!=null?" · "+Math.round(h.max)+" m":"")),el("small","sub",h.name));
-    const a=el("div","hidact"),e1=el("button","ghost sm","Einblenden"),e2=el("button","danger sm","Endgültig löschen");e1.type=e2.type="button";
+    const a=el("div","hidact"),e0=el("button","ghost sm","Ansehen"),e1=el("button","ghost sm","Einblenden"),e2=el("button","danger sm","Endgültig löschen");e0.type=e1.type=e2.type="button";e0.onclick=()=>previewHidden(h);
     e1.onclick=async()=>{hiddenIds.delete(h.id);tombSet("f:"+h.id,-Date.now());await writeData();await loadFolder()};
     e2.onclick=async()=>{
       if(!await askConfirm("Diesen Flug endgültig löschen?\n\n"+(h.ts?fDT(h):"Ohne Datum")+" · "+(h.site||"Ohne Startplatz")+(h.dur?" · "+fDur(h.dur):"")+"\nDatei: "+h.name+"\n\nDie IGC-Datei, die Fotos und die Videos werden aus dem Flugbuch-Ordner entfernt. Das lässt sich nicht rückgängig machen.","Endgültig löschen",true))return;
       if(!await purgeFlight({id:h.id,name:h.name,media:h.media,videos:h.videos})){$("#msg").textContent="Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).";return}
       hidInfo=hidInfo.filter(x=>x.id!==h.id);hiddenIds.delete(h.id);$("#msg").textContent="Flug gelöscht.";updDir()};
-    a.append(e1,e2);r.append(t,a);b.append(r)});
+    a.append(e0,e1,e2);r.append(t,a);b.append(r)});
   hiddenIds.forEach(id=>{if(!known.has(id)){const r=el("div","hidrow"),t=el("div","hidtx");t.append(el("b","","Datei nicht gefunden"),el("small","sub",id));const a=el("div","hidact"),e1=el("button","ghost sm","Einblenden");e1.type="button";e1.onclick=async()=>{hiddenIds.delete(id);tombSet("f:"+id,-Date.now());await writeData();await loadFolder()};a.append(e1);r.append(t,a);b.append(r)}});
   const all=el("button","ghost sm","Alle einblenden");all.type="button";all.onclick=async()=>{hiddenIds.forEach(id=>tombSet("f:"+id,-Date.now()));hiddenIds.clear();await writeData();await loadFolder()};b.append(all);
 }
-$("#bUnhide").onclick=()=>{hidOpen=!hidOpen;hidRender()};
+$("#bUnhide").onclick=()=>{if(fm){hidOpen=!hidOpen;hidRender()}else{orphOpen=!orphOpen;orphRender()}};
+async function fmReadIgcByName(name){
+  if(!await dirOk(true))throw new Error("dir");
+  const parts=String(name).split("/").filter(Boolean),nm=parts.pop();let d=dirH;for(const x of parts)d=await d.getDirectoryHandle(x);
+  return readText(await(await d.getFileHandle(nm)).getFile());
+}
+async function previewHidden(h){
+  let raw,g;try{raw=await fmReadIgcByName(h.name);g=parseIGC(raw)}catch(e){g=null}
+  if(!g){$("#msg").textContent=cfT("Die IGC-Datei konnte nicht gelesen werden.","The IGC file could not be read.");return}
+  g.id="prev:"+h.id;g.raw=raw;g.name=h.name;g.site=h.site||"";g.notes="";applyIgc(g);
+  enterPreview(g,{text:cfT("Ausgeblendeter Flug, nur zur Ansicht. Er zählt in keiner Statistik und steht nicht im Flugbuch.","Hidden flight, view only. It counts in no statistics and is not in the logbook."),actions:[
+    {t:cfT("Einblenden","Show again"),fn:async()=>{hiddenIds.delete(h.id);tombSet("f:"+h.id,-Date.now());await writeData();exitPreview();await loadFolder();setView("data")}},
+    {t:cfT("Endgültig löschen","Delete permanently"),cls:"danger",fn:async()=>{
+      if(!await askConfirm(cfT("Diesen Flug endgültig löschen?\n\n"+(h.ts?fDT(h):"Ohne Datum")+"\nDatei: "+h.name+"\n\nDie IGC-Datei, die Fotos und die Videos werden aus dem Flugbuch-Ordner entfernt. Das lässt sich nicht rückgängig machen.","Permanently delete this flight?\n\nFile: "+h.name+"\n\nThe IGC file, photos and videos are removed from the logbook folder. This cannot be undone."),cfT("Endgültig löschen","Delete permanently"),true))return;
+      if(!await purgeFlight({id:h.id,name:h.name,media:h.media,videos:h.videos})){$("#msg").textContent=cfT("Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).","The flight could not be deleted (is access to the folder allowed?).");return}
+      hidInfo=hidInfo.filter(x=>x.id!==h.id);hiddenIds.delete(h.id);exitPreview();setView("data");$("#msg").textContent=cfT("Flug gelöscht.","Flight deleted.");updDir()}}]});
+}
+/* OneDrive: IGC-Dateien, zu denen es keinen Flug mehr gibt (Flug gelöscht, Datei noch da) */
+let orphOpen=false;
+async function odOrphScan(){
+  const ids=await odListIgc(),tomb=odLS("fb_tomb")||{},have=new Set(odMain().map(x=>x.id));
+  const list=[...ids].filter(id=>!have.has(id)&&(tomb["f:"+id]||0)>0),out=[];
+  await odPool(list,3,async id=>{let raw=null,g=null;try{raw=await odGetIgc(id);g=parseIGC(raw)}catch(e){}out.push({id,raw,g})});
+  return out.sort((x,y)=>((y.g&&y.g.ts)||0)-((x.g&&x.g.ts)||0));
+}
+async function orphRender(){
+  let b=$("#hidBox");const btn=$("#bUnhide");
+  if(!orphOpen||fm){if(b)b.remove();return}
+  if(!b){b=el("div","hidbox");b.id="hidBox";btn.closest(".gacts").after(b)}
+  b.textContent="";b.append(el("p","cl",cfT("Suche IGC-Dateien in OneDrive …","Looking for IGC files in OneDrive …")));
+  let rows;try{rows=await odOrphScan()}catch(e){if(!orphOpen)return;b.textContent="";b.append(el("p","cl",cfT("Die Dateien in OneDrive konnten nicht gelesen werden (angemeldet und online?).","The files in OneDrive could not be read (signed in and online?).")));return}
+  if(!orphOpen)return;b.textContent="";
+  if(!rows.length){b.append(el("p","cl",cfT("In OneDrive gibt es keine IGC-Dateien ohne Flug.","There are no IGC files without a flight in OneDrive.")));return}
+  b.append(el("p","cl",cfT("Zu diesen IGC-Dateien in OneDrive gibt es keinen Flug mehr im Flugbuch. Du kannst eine Datei ansehen, den Flug wieder einblenden oder die Datei endgültig löschen.","These IGC files in OneDrive no longer have a flight in the logbook. You can view a file, show the flight again or delete the file permanently.")));
+  rows.forEach(h=>{
+    const r=el("div","hidrow"),t=el("div","hidtx"),g=h.g;
+    t.append(el("b","",g&&g.ts?fDT(g):cfT("Datei nicht lesbar","File not readable")),el("span","",g?fDur(g.dur)+(g.max!=null?" · "+Math.round(g.max)+" m":""):""),el("small","sub",h.id+".igc"));
+    const a=el("div","hidact"),e0=el("button","ghost sm",cfT("Ansehen","View")),e1=el("button","ghost sm",cfT("Einblenden","Show again")),e2=el("button","danger sm",cfT("Endgültig löschen","Delete permanently"));e0.type=e1.type=e2.type="button";e0.disabled=!g;
+    const show=async()=>{tombSet("f:"+h.id,-Date.now());exitPreview();setView("data");try{await odSync(true)}catch(e){}orphRender()};
+    const del=async()=>{
+      if(!await askConfirm(cfT("Diese IGC-Datei endgültig löschen?\n\n"+(g&&g.ts?fDT(g)+"\n":"")+"Datei: "+h.id+".igc\n\nDie Datei wird aus OneDrive gelöscht. Das lässt sich nicht rückgängig machen.","Permanently delete this IGC file?\n\nFile: "+h.id+".igc\n\nThe file is deleted from OneDrive. This cannot be undone."),cfT("Endgültig löschen","Delete permanently"),true))return;
+      await odDelFile("igc",h.id+".igc");exitPreview();setView("data");$("#msg").textContent=cfT("Datei gelöscht.","File deleted.");orphRender()};
+    e0.onclick=()=>{const p=parseIGC(h.raw);if(!p)return;p.id="prev:"+h.id;p.raw=h.raw;p.name=h.id+".igc";p.site="";p.notes="";applyIgc(p);
+      enterPreview(p,{text:cfT("IGC-Datei ohne Flug, nur zur Ansicht. Sie zählt in keiner Statistik und steht nicht im Flugbuch.","IGC file without a flight, view only. It counts in no statistics and is not in the logbook."),actions:[{t:cfT("Einblenden","Show again"),fn:show},{t:cfT("Endgültig löschen","Delete permanently"),cls:"danger",fn:del}]})};
+    e1.onclick=show;e2.onclick=del;a.append(e0,e1,e2);r.append(t,a);b.append(r)});
+}
 $("#bDirSync").onclick=()=>fm?loadFolder():dirSync();
 
 /* ---------- Start ---------- */
@@ -7584,6 +7701,9 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["«Flug löschen» löscht den Flug jetzt immer vollständig: auch die IGC-Datei, die Fotos und die Videos, im Flugbuch-Ordner und in OneDrive gleich. «Ausblenden» und «Flug definitiv löschen» entfallen."]="“Delete flight” now always deletes the flight completely: also the IGC file, photos and videos, the same in the logbook folder and in OneDrive. “Hide” and “Delete flight permanently” are gone.";
+EN["Das Flugbuch zeigt oben an, wenn es doppelte Flüge vermutet. Du siehst jedes Paar nebeneinander und kannst einen Flug ansehen, löschen oder das Paar als «Kein Duplikat» markieren."]="The logbook shows a notice at the top when it suspects duplicate flights. You see each pair side by side and can view a flight, delete it or mark the pair as “Not a duplicate”.";
+EN["Unter «Daten und Info»: IGC-Dateien ohne Flug (im Ordner die bisher ausgeblendeten Flüge, in OneDrive die Dateien gelöschter Flüge) lassen sich ansehen, wieder einblenden oder endgültig löschen."]="Under “Data and info”: IGC files without a flight (in the folder the formerly hidden flights, in OneDrive the files of deleted flights) can be viewed, shown again or deleted permanently.";
 EN["Karte und 3D-Ansicht: «Pilot folgen» und «Zukunft ausblenden» stehen jetzt oben in der Zeile bei «Gipfel», «Orte», «Wertungslinie» und «Vario». «Optionen» steht dafür rechts in der Abspielzeile."]="Map and 3D view: “Follow pilot” and “Hide future” are now in the top row next to “Peaks”, “Places”, “Scoring line” and “Vario”. “Options” is now at the right of the playback row.";
 EN["Design vereinheitlicht: gleiche Seitentitel und Zwischentitel auf allen Seiten, alle Auswahlfelder und Eingabefelder rund, aufklappbare Bereiche unter «Daten und Info» und «Werkzeuge und Standardwerte» als schlichte Zeilen, gleiche Breite auf allen Seiten, grüner Rand bei allen Kacheln."]="Design made consistent: same page titles and section titles on all pages, all selection and input fields rounded, expandable areas under “Data and info” and “Tools and defaults” as plain rows, same width on all pages, green edge on all tiles.";
 EN["Auswahlhaken und -punkte sind überall grün und stehen auf einer Linie mit ihrem Text."]="Checkmarks and radio buttons are green everywhere and line up with their text.";
