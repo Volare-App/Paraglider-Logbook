@@ -210,7 +210,7 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .st tr.lnk{cursor:pointer}.st tr.lnk:hover td,.st tr.lnk:focus-visible td{background:var(--hover,rgba(43,93,82,.08))}
 button.fl{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-align:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}button.fl:hover{color:var(--ink)}
 .st th.so{cursor:pointer;user-select:none}.st th.so:hover,.st th.so:focus-visible{color:var(--ink)}.st th.so .ar{display:inline-block;width:.9em;font-size:.75em}
-.sb{display:inline-block;height:8px;border-radius:4px;background:var(--accent);margin-right:8px;vertical-align:middle}
+.sb{--sbmax:160px;display:inline-block;height:8px;border-radius:4px;background:var(--accent);margin-right:8px;vertical-align:middle}@media(max-width:800px){.sb{--sbmax:110px}}@media(max-width:560px){.sb{--sbmax:70px}}
 .bn{display:inline-block;min-width:1.5em}
 .bb{fill:var(--accent)}
 .bv{fill:var(--ink);font-weight:600}
@@ -2809,7 +2809,7 @@ function groupTable(key,groups,all){
     w.textContent="";const t=el("table","st"),hd=el("thead"),{hr,st}=sortHead(key,["","Flüge","Flugzeit"],draw,1,-1);hd.append(hr);t.append(hd);
     const val=g=>[g.name,g.n,g.dur][st.c],gs=groups.slice().sort((a,b)=>cmpV(val(a),val(b))*st.d||b.n-a.n||b.dur-a.dur),bd=el("tbody");
     (all?gs:gs.slice(0,10)).forEach(g=>{
-      const ok=key+"|"+g.name,isO=openG.has(ok),tr=el("tr","lnk"),b=el("td","num"),bar=el("span","sb");bar.style.width=Math.max(3,g.n/mx*70)+"px";bar.title=g.n+" Flüge";
+      const ok=key+"|"+g.name,isO=openG.has(ok),tr=el("tr","lnk"),b=el("td","num"),bar=el("span","sb");bar.style.width="max(3px,calc("+(g.n/mx)+" * var(--sbmax)))";bar.title=g.n+" Flüge";
       b.append(bar,el("span","bn",String(g.n)));const nm=el("td","",(isO?"▾ ":"▸ "));{const cc=key==="gLänder"?g.name:null,fg=cc?flag(cc):null;if(fg)nm.append(fg)}nm.append(key==="gLänder"?cName(g.name):g.name);tr.append(nm,b,el("td","num",hrs(g.dur)));
       tr.tabIndex=0;tr.setAttribute("aria-expanded",isO);tr.title=isO?"Flüge ausblenden":"Alle Flüge zeigen";
       const tgl=()=>{if(openG.has(ok))openG.delete(ok);else openG.add(ok);draw()};tr.onclick=tgl;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tgl()}};
@@ -3795,7 +3795,7 @@ function gKennTable(items){
     const val=x=>[gTitle(x.g),x.fl.length,x.fl.reduce((a,f)=>a+f.dur,0)+x.pre,(gGlide(x.fl)||{ratio:0}).ratio,(gGlide(x.fl)||{trim:0}).trim][st.c],bd=el("tbody");
     items.slice().sort((a,b)=>cmpV(val(a),val(b))*st.d||b.fl.length-a.fl.length).forEach(x=>{
       const g=x.g,ok="gKenn|"+g.id,isO=openG.has(ok),tr=el("tr","lnk"),b=el("td","num"),bar=el("span","sb");
-      bar.style.width=Math.max(3,x.fl.length/mx*70)+"px";bar.title=x.fl.length+" Flüge";
+      bar.style.width="max(3px,calc("+(x.fl.length/mx)+" * var(--sbmax)))";bar.title=x.fl.length+" Flüge";
       b.append(bar,el("span","bn",String(x.fl.length)));
       const nt=el("td","",(isO?"▾ ":"▸ ")+gTitle(g));if(g.out)nt.append(el("span","gout"," (ausser Betrieb)"));
       tr.append(nt,b,el("td","num",hrs(x.fl.reduce((a,f)=>a+f.dur,0)+x.pre)),el("td","num",(gGlide(x.fl)?"ca. "+dec(gGlide(x.fl).ratio,1):"–")),el("td","num",(gGlide(x.fl)?"ca. "+gGlide(x.fl).trim+" km/h":"–")));
