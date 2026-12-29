@@ -5484,7 +5484,7 @@ function infoBlocks(){
     ["ol",[
       T("Öffne die gespeicherte Programm-Datei mit Doppelklick, in Chrome oder Edge am Computer.","Open the saved program file with a double click, in Chrome or Edge on a computer."),
       T("Mit Flugbuch-Ordner: Klicke «Flugbuch-Ordner wählen» und wähle deinen Ordner. Deine Flüge erscheinen.","With a logbook folder: click “Choose logbook folder” and pick your folder. Your flights appear."),
-      T("Mit OneDrive: Die Programm-Datei kann sich nicht mit OneDrive verbinden. Richte zuerst einen neuen Flugbuch-Ordner ein. Klicke dann hier auf «Aus OneDrive-Ordner einlesen» und wähle den Ordner aus der OneDrive-App auf deinem Computer: OneDrive ▸ Apps ▸ Paragliding-Logbook-Volare. Flüge, Einträge, Fotos und Videos werden in deinen Flugbuch-Ordner kopiert.","With OneDrive: the program file cannot connect to OneDrive. First set up a new logbook folder. Then click “Read from OneDrive folder” here and pick the folder from the OneDrive app on your computer: OneDrive ▸ Apps ▸ Paragliding-Logbook-Volare. Flights, entries, photos and videos are copied into your logbook folder.")]],
+      T("Mit OneDrive: Die Programm-Datei kann sich nicht mit OneDrive verbinden. Richte zuerst einen neuen Flugbuch-Ordner ein. Klicke dann hier auf «Aus OneDrive-Ordner einlesen» und wähle den Ordner aus der OneDrive-App auf deinem Computer: OneDrive ▸ Apps ▸ Paraglider Logbook Volare. Flüge, Einträge, Fotos und Videos werden in deinen Flugbuch-Ordner kopiert.","With OneDrive: the program file cannot connect to OneDrive. First set up a new logbook folder. Then click “Read from OneDrive folder” here and pick the folder from the OneDrive app on your computer: OneDrive ▸ Apps ▸ Paraglider Logbook Volare. Flights, entries, photos and videos are copied into your logbook folder.")]],
     ["bb",[[T("Aus OneDrive-Ordner einlesen","Read from OneDrive folder"),()=>odFolderImport()]]],
     ["p",T("Liegen die Dateien nur online? Klicke im Datei-Explorer oder Finder mit der rechten Maustaste auf den Ordner und wähle «Immer auf diesem Gerät behalten». Oder nimm die ZIP-Sicherung und lade sie unter [[hBk|Sichern und exportieren]] mit «Aus Sicherung laden».","Are the files only online? In File Explorer or Finder right-click the folder and choose “Always keep on this device”. Or use the ZIP backup and load it under [[hBk|Back up and export]] with “Load from backup”.")]]],
   upd:[T("Updates","Updates"),[
@@ -5627,7 +5627,7 @@ function whereStatus(c){
     box.append(el("div","sub",L("Der Browser verrät nur den Ordnernamen, nicht den ganzen Pfad auf deinem Computer. So findest du ihn:","The browser only tells the folder name, not the full path on your computer. How to find it:")));
     const ul=el("ul");[L("Windows: Suche im Datei-Explorer nach «"+n+"». Rechtsklick auf den Ordner ▸ «Als Pfad kopieren» (bei Windows 11 mit gedrückter Umschalttaste). Der Pfad steht dann in der Zwischenablage.","Windows: search File Explorer for “"+n+"”. Right-click the folder ▸ “Copy as path” (on Windows 11 hold the Shift key). The path is then on the clipboard."),L("Mac: Suche im Finder (Befehl+F) nach «"+n+"». Rechtsklick auf den Ordner ▸ «Informationen». Unter «Ort» steht der Pfad.","Mac: search Finder (Cmd+F) for “"+n+"”. Right-click the folder ▸ “Get Info”. The path is shown under “Where”.")].forEach(t=>ul.append(el("li","",t)));box.append(ul)}
   if(od){
-    const d=el("div","",L("OneDrive: OneDrive ▸ Apps ▸ Paragliding-Logbook-Volare","OneDrive: OneDrive ▸ Apps ▸ Paragliding-Logbook-Volare"));box.append(d);
+    const d=el("div","",L("OneDrive: OneDrive ▸ Apps ▸ Paraglider Logbook Volare","OneDrive: OneDrive ▸ Apps ▸ Paraglider Logbook Volare"));box.append(d);
     try{odFetch(OD_ROOT+"?$select=name,webUrl,parentReference").then(r=>r.ok?r.json():null).then(j=>{
       if(!j||!j.name)return;const par=((j.parentReference&&j.parentReference.path)||"").split("root:")[1]||"";
       const parts=(par+"/"+j.name).split("/").filter(Boolean);d.textContent="OneDrive: "+["OneDrive",...parts].join(" ▸ ");
@@ -7145,7 +7145,7 @@ function odBind(){
 
 /* ---------- Einrichtungs-Assistent (Schritt für Schritt) ---------- */
 /* Wechsel von einem vorhandenen Flugbuch (Ordner) auf OneDrive: alles einmalig hochladen */
-/* OneDrive-Ordner (lokal synchronisiert: Apps/Paragliding-Logbook-Volare) in den Flugbuch-Ordner einlesen. Nützlich, wenn der Link nicht mehr geht. */
+/* OneDrive-Ordner (lokal synchronisiert: Apps/Paraglider Logbook Volare) in den Flugbuch-Ordner einlesen. Nützlich, wenn der Link nicht mehr geht. */
 async function odFolderImport(){
   const L=odL,{ov,box}=startOverlay();ov.style.zIndex=115;box.classList.add("wz");
   const close=()=>ov.remove(),title=L("Aus OneDrive-Ordner einlesen","Read from OneDrive folder");
@@ -7156,7 +7156,7 @@ async function odFolderImport(){
   const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+" GB":Math.max(1,Math.round(n/1e6))+" MB";
   const intro=()=>{
     if(!(fm&&dirH)){screen(title,[L("Zuerst brauchst du einen Flugbuch-Ordner. Dorthin werden deine Flüge kopiert.","First you need a logbook folder. Your flights are copied there.")],[[L("Flugbuch-Ordner einrichten","Set up logbook folder"),()=>{close();wizard({route:"dir"})},1],[L("Abbrechen","Cancel"),close]]);return}
-    screen(title,[L("Wähle den OneDrive-Ordner auf deinem Computer: OneDrive ▸ Apps ▸ Paragliding-Logbook-Volare. Flüge, Einträge, Ausrüstung, Startplätze, Fotos und Videos werden in deinen Flugbuch-Ordner «"+(dirH.name||"")+"» kopiert.","Choose the OneDrive folder on your computer: OneDrive ▸ Apps ▸ Paragliding-Logbook-Volare. Flights, entries, equipment, sites, photos and videos are copied into your logbook folder “"+(dirH.name||"")+"”."),L("Der OneDrive-Ordner wird nicht verändert. Vorhandene Flüge bleiben.","The OneDrive folder is not changed. Existing flights stay.")],[[L("Ordner wählen","Choose folder"),pick,1],[L("Abbrechen","Cancel"),close]]);
+    screen(title,[L("Wähle den OneDrive-Ordner auf deinem Computer: OneDrive ▸ Apps ▸ Paraglider Logbook Volare. Flüge, Einträge, Ausrüstung, Startplätze, Fotos und Videos werden in deinen Flugbuch-Ordner «"+(dirH.name||"")+"» kopiert.","Choose the OneDrive folder on your computer: OneDrive ▸ Apps ▸ Paraglider Logbook Volare. Flights, entries, equipment, sites, photos and videos are copied into your logbook folder “"+(dirH.name||"")+"”."),L("Der OneDrive-Ordner wird nicht verändert. Vorhandene Flüge bleiben.","The OneDrive folder is not changed. Existing flights stay.")],[[L("Ordner wählen","Choose folder"),pick,1],[L("Abbrechen","Cancel"),close]]);
   };
   const pick=async()=>{
     if(!window.showDirectoryPicker){screen(title,[L("Dieser Browser kann keinen Ordner auswählen. Öffne das Flugbuch in Chrome oder Edge am Computer.","This browser cannot choose a folder. Open the logbook in Chrome or Edge on a computer.")],[[L("Zurück","Back"),intro]]);return}
@@ -7167,7 +7167,7 @@ async function odFolderImport(){
     screen(title,[L("Ordner wird gelesen …","Reading folder …")],[]);
     let D=null,igc=[],ph=[],vd=[],fg=[];
     try{D=await readJ(src,"flugbuch-daten.json");await listIgc(src,"",igc,0);ph=await subList(src,"fotos");vd=await subList(src,"videos");fg=(await subList(src,"fremde")).filter(x=>/\.igc$/i.test(x[0]))}catch(e){}
-    if(!D&&!igc.length){screen(title,[L("In diesem Ordner wurden keine Flugbuch-Daten gefunden. Wähle den Ordner «Paragliding-Logbook-Volare» in OneDrive (Apps ▸ Paragliding-Logbook-Volare).","No logbook data was found in this folder. Choose the folder “Paragliding-Logbook-Volare” in OneDrive (Apps ▸ Paragliding-Logbook-Volare).")],[[L("Anderen Ordner wählen","Choose another folder"),pick,1],[L("Abbrechen","Cancel"),close]]);return}
+    if(!D&&!igc.length){screen(title,[L("In diesem Ordner wurden keine Flugbuch-Daten gefunden. Wähle den Ordner «Paraglider Logbook Volare» in OneDrive (Apps ▸ Paraglider Logbook Volare).","No logbook data was found in this folder. Choose the folder “Paraglider Logbook Volare” in OneDrive (Apps ▸ Paraglider Logbook Volare).")],[[L("Anderen Ordner wählen","Choose another folder"),pick,1],[L("Abbrechen","Cancel"),close]]);return}
     const u=el("ul");[igc.length+((D&&D.manual)||[]).length+L(" Flüge"," flights"),fg.length+L(" fremde Flüge"," foreign flights"),ph.length+L(" Fotos"," photos"),vd.length+L(" Videos"," videos")].forEach(t=>u.append(el("li","",t)));
     screen(title,[L("Gefunden:","Found:"),u,L("Das Fenster muss offen bleiben, bis alles kopiert ist.","Keep this window open until everything is copied.")],[[L("Einlesen","Read in"),()=>run(src,{D,igc,ph,vd,fg}),1],[L("Zurück","Back"),intro],[L("Abbrechen","Cancel"),close]]);
   };
