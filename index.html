@@ -139,6 +139,23 @@ svg text{fill:var(--muted);font-size:var(--ts,11px);font-family:inherit}
 .mrow3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.manpanel{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.manpanel h3{margin:0 0 4px}.manpanel label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:2px}
 .mprev .mlist{margin:6px 0 10px;padding-left:1.2em}.mprev .mlist li.ok{color:var(--up)}.mprev .mlist li.warn,.mform .warn{color:var(--down)}.mprev .tw{max-height:240px;overflow:auto}
 .bfilter{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.05)}.bsearch input[type=search]{width:100%;box-sizing:border-box;min-width:0;-webkit-appearance:none;appearance:none;border:1px solid var(--line);box-shadow:none;border-radius:999px;padding:11px 16px 11px 42px;font-size:1rem;background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") 14px center/20px no-repeat}.bchips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--card,#fff);font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer}.chip .cl{color:var(--muted);font-size:.8rem}.chip select{border:0;background:transparent;padding:2px 2px;font:inherit;font-weight:600;color:var(--ink);width:auto;max-width:200px;cursor:pointer}.chip.act{background:var(--sel);border-color:var(--accent);color:var(--accent)}.chip.act select{color:var(--accent)}.chip.tog input{position:absolute;opacity:0;width:0;height:0}.chip select:focus,.chip input:focus{outline:none}.chip:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}.chip:focus,.chip:active{outline:none}@media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.bchips .chip{font-size:.85rem;height:38.4px;box-sizing:border-box;padding-top:0;padding-bottom:0}.bsearch input[type=search]{height:38.4px;box-sizing:border-box;padding-top:0;padding-bottom:0}.gacts>button,.gacts>label.btn,.wzbar2>button{font-size:.85rem;height:38.4px;box-sizing:border-box;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center}}
+
+.gkenn small.dt::before{content:" · "}
+@media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){
+.gkenn{margin:10px 0 8px;padding:0 0 0 8px}
+.gkenn .kv,.gkenn .kv.rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin:0 0 6px}
+.gkenn .kv div{display:flex;flex-direction:column;gap:2px;padding:0;border:0}
+.gkenn .kv b{font-size:1.05rem;text-align:left;font-weight:700}
+.gkenn .kv span{font-size:.8rem;color:var(--muted)}
+.gkenn .kv div.chk{grid-column:span 2}
+.gkenn .kv .chk b{font-size:.9rem;font-weight:500;grid-row:auto}
+.gkenn .kv.rec small.dt{display:block;font-size:.75rem}
+.gkenn .kv.rec small.dt::before{content:none}
+.gkenn h4.gkh.gkh{border-left:3px solid var(--accent);padding:0 0 0 10px;margin:22px 0 10px;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.2;text-transform:none;letter-spacing:0}
+.gkenn .gglide{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.gkenn .gglide>p.sub{margin:12px 0 0}
+.gkenn .gglide>.kv{flex:0 0 100%;margin-top:10px}.gkenn .tw{max-width:520px;margin-top:18px}
+}
 .chip.rst{color:var(--muted)}.chip.rst:hover{color:var(--ink);border-color:var(--ink)}.bfilter input[type=search]{flex:1;min-width:220px}.bfilter select{width:auto;max-width:100%}.bfilter .opt{display:flex;align-items:center;gap:4px;font-size:.9rem}
 .player{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:8px 0}.player .pbtn{min-width:40px;height:36px;padding:0 10px}.player input[type=range]{flex:1;min-width:140px}.player .ptime{font-size:.85rem;color:var(--muted);min-width:110px}.player select{width:auto}.player .pfol{display:flex;align-items:center;gap:4px;font-size:.85rem}
 .map .hvm{fill:var(--surface);stroke:var(--accent);stroke-width:3}
@@ -3774,7 +3791,7 @@ function gGlideKv(fl){
   w.append(el("p","sub",GLIDE_INFO));
   const kv=el("div","kv");
   const add=(v,l)=>{const d=el("div");d.append(el("b","",v),el("span","",l));kv.append(d)};
-  if(G){add("ca. "+dec(G.ratio,1),"Gleitzahl");add("ca. "+G.trim+" km/h","Trimmgeschwindigkeit");add(Math.round(G.t/60)+" min","in "+G.k+" Gleitphasen ausgewertet")}
+  if(G){add(Math.round(G.t/60)+" min","in "+G.k+" Gleitphasen ausgewertet")}
   else add("–","Zu wenig Gleitphasen oder Flüge noch nicht ausgewertet");
   w.append(kv);return w;
 }
@@ -3782,7 +3799,7 @@ function gKennBody(g,fl,pre){
   const box=el("div","gkenn"),tot=fl.reduce((a,f)=>a+f.dur,0),gain=fl.reduce((a,f)=>a+(f.gain||0),0);
   const cl=fl.filter(f=>f.cl&&f.dur>0),clS=cl.reduce((a,f)=>a+f.cl[0]+f.cl[1],0),clD=cl.reduce((a,f)=>a+f.dur,0),mx=fl.reduce((m,f)=>Math.max(m,dsc(f)),0);
   const kv=el("div","kv");
-  [["Flüge",String(fl.length)],["Flugzeit",fDur(tot)],...(pre?[["Gesamt inkl. früherer Stunden",fDur(tot+pre)]]:[]),["Ø Flugdauer",fl.length?fDur(tot/fl.length):"–"],["XC-Distanz gesamt",km(fl.reduce((a,f)=>a+(f.xc?f.xc.km*1000:0),0))],["Längste Strecke",mx?km(mx):"–"],["Thermikkreisen",clD?Math.round(clS/clD*100)+" % der Flugzeit":"–"],["Check-Status",g.out?"ausser Betrieb":gStat(g).t]].forEach(([l,v])=>{const d=el("div");if(l==="Check-Status"){const sx=g.out?{ok:null}:gStat(g);d.className="chk "+(sx.ok===true?"ok":sx.ok===false?"bad":"")}d.append(el("b","",v),el("span","",l));kv.append(d)});
+  [...(pre?[["Gesamt inkl. früherer Stunden",fDur(tot+pre)]]:[]),["Ø Flugdauer",fl.length?fDur(tot/fl.length):"–"],["XC-Distanz gesamt",km(fl.reduce((a,f)=>a+(f.xc?f.xc.km*1000:0),0))],["Längste Strecke",mx?km(mx):"–"],["Thermikkreisen",clD?Math.round(clS/clD*100)+" % der Flugzeit":"–"],["Check-Status",g.out?"ausser Betrieb":gStat(g).t]].forEach(([l,v])=>{const d=el("div");if(l==="Check-Status"){const sx=g.out?{ok:null}:gStat(g);d.className="chk "+(sx.ok===true?"ok":sx.ok===false?"bad":"")}d.append(el("b","",v),el("span","",l));kv.append(d)});
   box.append(kv);
   box.append(gGlideKv(fl));
   {const R=fl.filter(f=>!excl(f)&&!f.manual);
@@ -3797,7 +3814,7 @@ function gKennBody(g,fl,pre){
      if(cf)rc.push(["Stärkstes Steigen","+"+dec(cf.mc)+" m/s",cf]);
      if(sf)rc.push(["Stärkstes Sinken",dec(sf.ms)+" m/s",sf]);
      if(bt)rc.push(["Grösster Höhengewinn in einer Thermik",Math.round(bt.thermal)+" m",bt]);
-     if(rc.length){box.append(el("h4","gkh","Rekorde mit diesem Schirm"));const rk=el("div","kv rec");rc.forEach(([l,v,f])=>{const d=el("div"),b=el("b","",v),sp=el("span","",l+" · "+fDate(f.ts));d.append(b,sp);rk.append(d)});box.append(rk)}
+     if(rc.length){box.append(el("h4","gkh","Rekorde mit diesem Schirm"));const rk=el("div","kv rec");rc.forEach(([l,v,f])=>{const d=el("div"),b=el("b","",v),sp=el("span","",l);sp.append(el("small","dt",fDate(f.ts)));d.append(b,sp);rk.append(d)});box.append(rk)}
    }}
   const by={};fl.forEach(f=>{const y=new Date(f.ts).getFullYear();(by[y]=by[y]||{n:0,t:0});by[y].n++;by[y].t+=f.dur});
   const ys=Object.keys(by).sort((a,b)=>b-a);
@@ -5605,10 +5622,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.20",INFO_V="29.12.2026";
+const APP_VERSION="11.21",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Bei einem Flug zeigt die Gleitschirm-Auswahl nur Schirme, die am Flugdatum in deinem Besitz waren (Kaufdatum bis «Verkauft am»). Ein bereits zugeordneter Schirm bleibt mit dem Zusatz «(nicht im Besitz)» sichtbar. In der Auswahlleiste im Flugbuch erscheinen nur Schirme, die an allen markierten Flugdaten in deinem Besitz waren."
+  "Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7771,6 +7788,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
 EN["Bei einem Flug zeigt die Gleitschirm-Auswahl nur Schirme, die am Flugdatum in deinem Besitz waren (Kaufdatum bis «Verkauft am»). Ein bereits zugeordneter Schirm bleibt mit dem Zusatz «(nicht im Besitz)» sichtbar. In der Auswahlleiste im Flugbuch erscheinen nur Schirme, die an allen markierten Flugdaten in deinem Besitz waren."]="For a flight, the glider selection only shows gliders you owned on the flight date (purchase date up to “Sold on”). A glider already assigned stays visible with the note “(not owned)”. In the selection bar in the logbook, only gliders you owned on all selected flight dates appear.";
 EN["Die Zuordnung der Gleitschirme ist vereinheitlicht: Jeder Flug wird fest mit seinem Schirm aus der Ausrüstung verknüpft. Passt der Name eines Flugs zu einem Schirm, setzt das Programm die Verknüpfung selbst. Wird ein Schirm in der Ausrüstung umbenannt, übernehmen die Flüge den neuen Namen."]="Glider assignment is unified: every flight is linked to its glider in the equipment. If a flight's name matches a glider, the program sets the link itself. If a glider is renamed in the equipment, its flights take the new name.";
 EN["Im Warnstreifen im Flugbuch nimmt der Knopf «Schirme aufnehmen» Schirme, die nur als Text in Flügen stehen, in die Ausrüstung auf und ordnet die Flüge zu."]="In the notice in the logbook, the “Add gliders” button adds gliders that only exist as text in flights to the equipment and assigns the flights.";
