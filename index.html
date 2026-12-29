@@ -812,9 +812,6 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
     <h3 class="hlph">Exportieren</h3>
     <p class="sub" id="dataExp"></p>
     <div class="gacts"><button id="bCsv" hidden>Als CSV speichern</button><button id="bZip" hidden>Alle IGC als ZIP speichern</button><button type="button" id="bHistCsv">Wartungshistorie (CSV)</button><button type="button" id="bHistPrint">Wartungshistorie drucken / PDF</button></div></div></details>
-  <details class="insec"><summary>Löschen</summary><div class="inbody">
-    <p class="sub">Entfernt Flüge, Startplätze und Ausrüstung aus diesem Flugbuch. Mach vorher eine Sicherung.</p>
-    <div class="gacts"><button id="bWipe" class="danger" hidden>Alle Einträge löschen</button></div></div></details>
   <div id="hlpBottom"></div>
 </div>
 </div>
@@ -1576,8 +1573,7 @@ function renderTotals(){
   [[flights.length,"Flüge","Flüge"],[fDur(sum),"Flugzeit","Flugzeit"],[km(flights.reduce((a,f)=>a+dsc(f),0)),"XC-Strecke gesamt","XC-Strecke"],...(pts>0?[[dec(pts,1),"XContest-Punkte "+yr+", beste 6","XContest "+yr]]:[])].forEach(([v,l,sh])=>{const d=el("div");d.append(el("b","",v),el("span","lg",l),el("span","sm",sh));t.append(d)});
   if(fgMode){t.textContent="";const d=el("div");d.append(el("b","",flights.length),el("span","","Fremde Flüge (nicht in der Statistik)"));t.append(d)}
   $("#bCsv").hidden=$("#bZip").hidden=!(downloads&&flights.length);$("#bBackup").hidden=!(downloads&&(flights.length||sites.length||gear.length));
-  $("#mBook").hidden=$("#mStat").hidden=false;updBookMenu();$("#bWipe").hidden=!(flights.length||sites.length||(fm&&hiddenIds.size));
-  {const x=$("#bCtry");if(x)x.hidden=!flights.some(f=>!f.country)}
+  $("#mBook").hidden=$("#mStat").hidden=false;updBookMenu();{const x=$("#bCtry");if(x)x.hidden=!flights.some(f=>!f.country)}
   $("#bZip").hidden=!(downloads&&flights.some(f=>f.raw||(fm&&fileH.has(f.id))));
 }
 /* Ablagefläche: IGC-Dateien (oder Tabellen) hineinziehen oder anklicken */
@@ -5401,10 +5397,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.7",INFO_V="29.12.2026";
+const APP_VERSION="11.8",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Das Fenster «Daten pflegen» mit den Knöpfen «Wetter und Gelände für alle Flüge abrufen» und «Alle Flüge neu auswerten» ist entfallen. Das Flugbuch wertet Flüge mit veralteten Werten beim Start und beim Öffnen eines Flugs selbst neu aus."
+  "Das Fenster «Löschen» mit dem Knopf «Alle Einträge löschen» ist entfallen. Für ein leeres Flugbuch wählst du einen neuen Flugbuch-Ordner. Flüge und Ausrüstung löschst du einzeln."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -5492,7 +5488,9 @@ function infoBlocks(){
     ["bb",[[T("Aus OneDrive-Ordner einlesen","Read from OneDrive folder"),()=>odFolderImport()]]],
     ["p",T("Liegen die Dateien nur online? Klicke im Datei-Explorer oder Finder mit der rechten Maustaste auf den Ordner und wähle «Immer auf diesem Gerät behalten». Oder nimm die ZIP-Sicherung und lade sie unter [[hBk|Sichern und exportieren]] mit «Aus Sicherung laden».","Are the files only online? In File Explorer or Finder right-click the folder and choose “Always keep on this device”. Or use the ZIP backup and load it under [[hBk|Back up and export]] with “Load from backup”.")]]],
   upd:[T("Updates","Updates"),[
-    ["p",T("Über den Link bekommst du neue Versionen automatisch. Du musst nichts tun, und deine Flüge bleiben erhalten. Was neu ist, steht unten unter [[hNew|Neu in Version]].","Via the link you get new versions automatically. You do not have to do anything and your flights are kept. What is new is listed below under [[hNew|What's new in version]].")]]],
+    ["p",T("Wir arbeiten laufend am Flugbuch, immer wieder kommen kleine Updates. Öffne das Flugbuch einfach wieder, über den Link oder als App. Deine Flüge bleiben erhalten. Was neu ist, steht unten unter [[hNew|Neu in Version]].","We keep working on the logbook and small updates come now and then. Just open the logbook again, via the link or as an app. Your flights are kept. What is new is listed below under [[hNew|What's new in version]].")],
+    ["p",T("Die gespeicherte Programm-Datei aktualisiert sich nicht. Lade sie deshalb regelmässig neu herunter, dann hast du immer die neueste Version.","The saved program file does not update itself. So download it again regularly to always have the newest version.")],
+    ["bb",[[T("Programm-Datei speichern (Version "+APP_VERSION+")","Save program file (version "+APP_VERSION+")"),()=>saveSelfFile()]]]]],
   buddies:[T("Flugbuch weitergeben","Share the logbook"),[
     ["p",T("Am einfachsten schickst du den Link zum Flugbuch. Er öffnet sich im Browser, ohne Installation. Wer ihn öffnet, richtet beim ersten Mal seinen eigenen Speicherort ein (Flugbuch-Ordner oder OneDrive). Deine Flüge werden nicht mitgeschickt.","The easiest way is to send the link to the logbook. It opens in the browser, without installation. Whoever opens it sets up their own storage the first time (logbook folder or OneDrive). Your flights are not sent along.")],
     ["bb",[[T("Link kopieren","Copy link"),()=>copyLink()],[T("E-Mail mit Link","Email with link"),()=>mailLink()]]]]],
@@ -6107,7 +6105,6 @@ async function importSites(files){
 }
 function renderSites(){
   const b=$("#sitesBox");
-  $("#bWipe").hidden=!(flights.length||sites.length||(fm&&hiddenIds.size));
   if(!b)return;
   b.textContent="";
   b.append(el("summary","","Startplätze ("+sites.length+")"));
@@ -6722,17 +6719,6 @@ $("#bDir").onclick=async()=>{
     if(!wasFm&&odLS("fb_od_on")){const cr=await odCopyMediaToFolder(t=>{$("#msg").textContent=t});if(cr.n||cr.bad)$("#msg").textContent=odL(cr.n+" Fotos und Videos aus OneDrive in den Ordner kopiert"+(cr.bad?", "+cr.bad+" konnten nicht kopiert werden":"")+".",cr.n+" photos and videos copied from OneDrive into the folder"+(cr.bad?", "+cr.bad+" could not be copied":"")+".")}
     if(!wasFm&&old.length&&old.every(f=>f.raw)&&flights.length>=old.length&&await askConfirm("Alle "+old.length+" Flüge liegen jetzt im Ordner «"+h.name+"».\n\nDie Kopie im Browser jetzt löschen? (Empfohlen: Flüge werden dann nur noch im Ordner gespeichert.)","Browser-Kopie löschen",true)){await clearBrowserCopy();$("#msg").textContent+=" – Browser-Kopie gelöscht."}
   }catch(e){if(!e||e.name!=="AbortError")dirMsg("Ordner konnte nicht gewählt werden ("+(e&&e.name||"Fehler")+(e&&e.message?": "+e.message:"")+"). Wähle einen eigenen neuen Unterordner, zum Beispiel «Flugbuch». Chrome lässt «Dokumente», «Desktop» und «Downloads» selbst nicht zu.")}
-};
-$("#bWipe").onclick=async()=>{
-  const n=flights.length,m=sites.length;
-  const t=fm
-    ?"Alle Einträge löschen?\n\n"+n+" Flüge werden ausgeblendet, "+m+" Startplätze und alle deine Eingaben (Startplatz, Schirm, Gast, Notizen) werden gelöscht.\nDie IGC-Dateien im Ordner bleiben erhalten."
-    :"Alle Einträge löschen?\n\n"+n+" Flüge und "+m+" Startplätze werden aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.\nFremde Flüge bleiben erhalten.\nTipp: Speichere vorher über «Als CSV speichern» eine Sicherung.";
-  if(!await askConfirm(t,"Alle löschen",true))return;
-  if(fm){flights.forEach(f=>hiddenIds.add(f.id));dataPrev={...dataPrev,flights:{}};flights=[];sites=[];sel=null;await writeData()}
-  else{await clearBrowserCopy();flights=[];sites=[];sel=null;foreignFl.forEach(dbPut)}
-  fullC={id:null,t:null};renderAll();renderSites();updDir();
-  $("#msg").textContent="Alle Einträge gelöscht.";
 };
 let hidOpen=false;
 function hidRender(){
@@ -7552,6 +7538,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Das Fenster «Löschen» mit dem Knopf «Alle Einträge löschen» ist entfallen. Für ein leeres Flugbuch wählst du einen neuen Flugbuch-Ordner. Flüge und Ausrüstung löschst du einzeln."]="The “Delete” window with the button “Delete all entries” is gone. For an empty logbook choose a new logbook folder. You delete flights and equipment one by one.";
 EN["Das Fenster «Daten pflegen» mit den Knöpfen «Wetter und Gelände für alle Flüge abrufen» und «Alle Flüge neu auswerten» ist entfallen. Das Flugbuch wertet Flüge mit veralteten Werten beim Start und beim Öffnen eines Flugs selbst neu aus."]="The “Maintain data” window with the buttons “Fetch weather and terrain for all flights” and “Re-evaluate all flights” is gone. The logbook re-evaluates flights with outdated values by itself at start and when you open a flight.";
 EN["Startplatz: Das Flugbuch setzt bekannte Startplätze nur noch bis 100 m Abstand selbst. Bis 1 km und bei Vorschlägen aus den Listen von FFVL und ParaglidingEarth fragt es nach. Ein bestätigter Vorschlag gilt danach wie ein eigener Startplatz."]="Launch site: the logbook now only sets known launch sites by itself up to 100 m away. Up to 1 km and for suggestions from the FFVL and ParaglidingEarth lists it asks you. A confirmed suggestion then counts as your own launch site.";
 EN["In «Erste Schritte» führen die Reiternamen «Flugbuch» und «Ausrüstung» per Klick zum Reiter"]="In “Getting started” the tab names “Logbook” and “Equipment” take you to the tab with a click";
