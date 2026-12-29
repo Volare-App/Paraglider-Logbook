@@ -338,6 +338,7 @@ details.gcard{border:0;border-radius:0;background:none;box-shadow:none;margin:0}
 details.gcard>summary{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}details.gcard>summary:hover{background:var(--hover,rgba(43,93,82,.08))}
 details.gcard>summary::before{grid-column:1;grid-row:1/3;align-self:center}details.gcard>summary .gico{display:none}details.gcard>summary .gt{grid-column:2;grid-row:1;font-size:1rem;font-weight:500}details.gcard>summary .gb{grid-column:3;grid-row:1}details.gcard>summary .gm{grid-column:2/4;grid-row:2}
 details.gcard>.gbody{padding:10px 0 16px 1.4em;border-bottom:1px solid var(--line)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}.gacts>.danger,.gcard .gacts .danger{margin-top:0!important;align-self:center}
 .selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:560px){details.gcard>summary{grid-template-columns:1.2em minmax(0,1fr)}details.gcard>summary .gb{grid-column:2;grid-row:3;justify-self:start}details.gcard>summary .gm{grid-column:2;grid-row:2}}
 .gtile{flex-direction:row;align-items:center;gap:10px 12px;border-radius:14px}.gtile .gico{width:40px;height:40px}.gtile .tx{display:flex;flex-direction:column;line-height:1.15}
@@ -5309,7 +5310,7 @@ function gCard(g,view){
     q.onchange=()=>{g.cls=q.value;gSave(g);refresh()};w.append(l,q);F.append(w)}
   fld("Seriennummer","serial","text");const fSer=F.lastElementChild;
   fld("Herstellungsdatum","mfg","date");const fMfg=F.lastElementChild;
-  fld("Ausgeliehen von (freiwillig)","lentFrom","text");const fLent=F.lastElementChild;
+  fld("Ausgeliehen von","lentFrom","text");const fLent=F.lastElementChild;
   F=F2;fld("Kaufdatum","buy","date");
   fld("Kaufpreis (CHF)","price","text");fld("Gekauft bei","shop","text");
   {const w=el("div","gchk"),c=el("input"),l=el("label","","Ausser Betrieb / verkauft");outC=c;c.type="checkbox";c.id="g_"+g.id+"_out";c.checked=!!g.out;l.htmlFor=c.id;
@@ -5320,8 +5321,8 @@ function gCard(g,view){
   else if(isH){fld("Check-Intervall (Monate)","chkM","number",{ph:"optional"});fld("Karabiner-Austausch (Monate)","karM","number",{ph:String(KAR_STD)})}
   else fld("Packintervall (Monate)","rep","number",{ph:"12"});
   const hK=el("h4","gh","Kauf und Verkauf"),hC=el("h4","gh",isG||isH?"Check-Intervalle":"Packintervall");
-  const bw=el("div","gchk gbor"),bc=el("input"),bl=el("label","","Ausgeliehen (gehört dir nicht)");bc.type="checkbox";bc.id="g_"+g.id+"_bor";bc.checked=!!g.borrowed;bl.htmlFor=bc.id;bw.append(bc,bl);
-  const rw=el("div","gchk gbor"),rc=el("input"),rl=el("label","","Zurückgegeben (nicht mehr in Gebrauch)");rc.type="checkbox";rc.id="g_"+g.id+"_ret";rc.checked=!!g.out;rl.htmlFor=rc.id;rw.append(rc,rl);
+  const bw=el("div","gchk gbor"),bc=el("input"),bl=el("label","","Ausgeliehen");bc.type="checkbox";bc.id="g_"+g.id+"_bor";bc.checked=!!g.borrowed;bl.htmlFor=bc.id;bw.append(bc,bl);
+  const rw=el("div","gchk gbor"),rc=el("input"),rl=el("label","","Zurückgegeben");rc.type="checkbox";rc.id="g_"+g.id+"_ret";rc.checked=!!g.out;rl.htmlFor=rc.id;rw.append(rc,rl);
   body.append(el("h4","gh","Stammdaten"),bw,rw,F1,hK,F2,hC,F3);
   const nw=el("div","gnote"),nl=el("label","","Notizen"),ni=el("textarea");ni.rows=2;ni.value=g.notes||"";ni.id="g_"+g.id+"_n";nl.htmlFor=ni.id;ni.onchange=()=>{g.notes=ni.value.trim();gSave(g)};nw.append(nl,ni);const sW=el("div");sW.append(stp);body.append(nw,sW);
   const mW=el("div");mW.append(el("h3","",hs?"Wartung / Checks":"Packungen"));
@@ -7576,9 +7577,9 @@ EN["Statistik, Seite «Gleitschirm»: Die Tabellen «Tandemflüge nach Schirm» 
 EN["Die Werte stammen aus Modelldaten (Open-Meteo, Raster ca. 10 km) am Startort und sind keine amtliche Prognose. Im Gebirge können sie am Startplatz deutlich abweichen."]="The values come from model data (Open-Meteo, grid of about 10 km) at the launch site and are not an official forecast. In the mountains they can differ considerably at the launch site.";
 EN["Die Werte stammen aus Modelldaten (Open-Meteo, Raster ca. 10 km) am Startort und sind keine amtliche Prognose. Im Gebirge können sie am Startplatz deutlich abweichen. AGL = über Grund, ASL = über Meer. Der Regler springt im Halbstundentakt durch den Flug, die Werte zwischen den Modell-Stunden sind interpoliert."]="The values come from model data (Open-Meteo, grid of about 10 km) at the launch site and are not an official forecast. In the mountains they can differ considerably at the launch site. AGL = above ground, ASL = above sea level. The slider steps through the flight in half-hour intervals; values between the model hours are interpolated.";
 EN["Lege zuerst in der Ausrüstung einen Gleitschirm an."]="First add a glider under Equipment.";
-EN["Ausgeliehen (gehört dir nicht)"]="Borrowed (not yours)";
-EN["Zurückgegeben (nicht mehr in Gebrauch)"]="Returned (no longer in use)";
-EN["Ausgeliehen von (freiwillig)"]="Borrowed from (optional)";
+EN["Ausgeliehen"]="Borrowed";
+EN["Zurückgegeben"]="Returned";
+EN["Ausgeliehen von"]="Borrowed from";
 EN[" (ausgeliehen)"]=" (borrowed)";
 EN["ausgeliehen"]="borrowed";
 PH.unshift([" Datei(en) nicht hinzugefügt (kein Foto, zu gross oder nicht lesbar, Grenze 25 MB). "," file(s) not added (not a photo, too large or unreadable, limit 25 MB). "]);
