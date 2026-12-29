@@ -171,7 +171,7 @@ svg[aria-label^="Höhenprofil"]{cursor:crosshair;touch-action:pan-y}
 .attb{fill:rgba(255,255,255,.78)}.att{fill:#333;font-size:calc(var(--ts,12px)*.85)}
 .ptabs{display:inline-flex;gap:0;margin:8px 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.ptabs button{font:inherit;font-size:.85rem;color:var(--muted);background:none;border:0;padding:5px 12px;cursor:pointer}.ptabs button.on{background:var(--accent);color:#fff}.ptabs button:not(.on):hover{color:var(--ink)}
 .fxrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.8rem;color:var(--muted)}.optrow{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:.85rem}.pgrp{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 8px;overflow:hidden}.pgrp[hidden]{display:none}.pgh{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-radius:0;background:transparent;padding:7px 10px;font:inherit;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}.pgh:hover{background:var(--sel)}.pgh i{font-style:normal}
-.pgb{padding:4px 10px 10px}.pgrp.closed .pgb{display:none}.pgb .optrow{margin:0}.pgb .v3side{border:0;padding:0;margin:0;background:none;gap:8px}.pgb .budp{margin:0}.pgb .budp h3{display:none}.odot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.pgrp.pgfix .pgh{cursor:default;pointer-events:none}.player .pfol[hidden]{display:none!important}.pgb{padding:4px 10px 10px}.pgrp.closed .pgb{display:none}.pgb .optrow{margin:0}.pgb .v3side{border:0;padding:0;margin:0;background:none;gap:8px}.pgb .budp{margin:0}.pgb .budp h3{display:none}.odot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .mapfull.noR{grid-template-columns:minmax(0,1fr)}.mapR[hidden]{display:none}
 .mrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px}.mrow .v3modes{margin:0}
 .mapfull{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:0 16px;align-items:start}.mapR{padding-top:0}.mapR .maprow{flex-direction:column;align-items:flex-start;gap:6px}
@@ -401,7 +401,7 @@ header{margin:0 0 10px;border-radius:0;border-width:0 0 1px}
 .cockpit.drag{cursor:grabbing}.cockpit .cktop{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.cockpit .cklogo{height:16px;width:auto;margin-top:5px;opacity:.92;pointer-events:none}.cockpit .ckv{font-size:1.4rem;font-weight:700;line-height:1.05;letter-spacing:.01em}.cockpit .ckv small{font-size:.8rem;font-weight:500;margin-left:5px;opacity:.8}
 .cockpit .ckg{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin-top:6px}.cockpit .ckg div{display:flex;flex-direction:column;line-height:1.15}.cockpit .ckg span{font-size:.58rem;opacity:.7;text-transform:uppercase;letter-spacing:.05em}.cockpit .ckw{display:inline-block;margin-right:4px;font-weight:700;color:#8fd1a3}.cockpit .ckg b{font-size:.82rem;font-weight:600}
 .pclg{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}.pclg[hidden]{display:none}
-.v3stage{position:relative}.v3fs{position:absolute;top:8px;right:8px;z-index:3;min-width:36px;background:color-mix(in srgb,var(--surface) 82%,transparent)}.v3stage.fs{background:#000}.v3stage.fs canvas{aspect-ratio:auto!important;width:100%;height:100%;border:0;border-radius:0}.v3stage.fs .psfs{position:absolute;left:50%;transform:translateX(-50%);bottom:50px;z-index:4;margin:0;padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent);max-width:calc(100% - 24px);box-sizing:border-box}.v3stage.fs .psfs input[type=range]{min-width:120px}.v3stage.fs .psfs .pfol:not(.pfk){display:none}.v3perf{position:absolute;left:8px;top:48px;z-index:3;font:11px/1.3 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}.v3stage.fs .v3perf{top:52px;left:12px}.v3vs{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:14px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line);z-index:3;font-size:.75rem;color:var(--muted)}.v3vs.vp{left:8px}.v3vs.vz{right:8px}.v3vs .vr{writing-mode:vertical-lr;direction:rtl;width:22px;height:150px;margin:0;accent-color:var(--accent)}.v3vs .vo{min-height:1em;font-weight:700;color:var(--ink)}.exsel{display:inline-flex;align-items:center;gap:8px}.exlab{font-size:.85rem;color:var(--muted)}
+.v3stage{position:relative}.v3fs{position:absolute;top:8px;right:8px;z-index:3;min-width:36px;background:color-mix(in srgb,var(--surface) 82%,transparent)}.v3stage.fs{background:#000}.v3stage.fs canvas{aspect-ratio:auto!important;width:100%;height:100%;border:0;border-radius:0}.v3stage.fs .psfs{position:absolute;left:50%;transform:translateX(-50%);bottom:50px;z-index:4;margin:0;padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent);max-width:calc(100% - 24px);box-sizing:border-box}.v3stage.fs .psfs input[type=range]{min-width:120px}.v3perf{position:absolute;left:8px;top:48px;z-index:3;font:11px/1.3 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}.v3stage.fs .v3perf{top:52px;left:12px}.v3vs{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:14px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line);z-index:3;font-size:.75rem;color:var(--muted)}.v3vs.vp{left:8px}.v3vs.vz{right:8px}.v3vs .vr{writing-mode:vertical-lr;direction:rtl;width:22px;height:150px;margin:0;accent-color:var(--accent)}.v3vs .vo{min-height:1em;font-weight:700;color:var(--ink)}.exsel{display:inline-flex;align-items:center;gap:8px}.exlab{font-size:.85rem;color:var(--muted)}
 .mapprof svg{--ts:9px}.mapprof svg .sg{stroke-width:1.8;stroke-linecap:round}.mapprof svg .spl{stroke-width:1.1}.mapprof svg .axis{stroke-width:.7}.mapprof svg .hgrid{stroke-width:.4;opacity:.45}
 .mrow .v3side{flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.78rem;border:0;padding:0;margin:0;background:none;overflow:visible}.mrow .v3side .v3grp{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 12px;white-space:nowrap}.mrow .v3side .opt{font-size:.78rem!important}.mrow .v3side .gl{display:none}
 .v3cm{position:absolute;left:8px;bottom:8px;z-index:4;width:82px;display:flex;flex-direction:column;gap:0;padding:2px;border-radius:12px;background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.18)}
@@ -1762,11 +1762,12 @@ const BASES={
   topo:{n:"OpenTopoMap",u:"https://tile.opentopomap.org/{z}/{x}/{y}.png",a:"© OpenTopoMap, OSM, SRTM",mz:17}
 };
 try{const c=localStorage.getItem("fb_acol");if(["flug","jahr","eins"].includes(c))allCol=c;localStorage.removeItem("fb_mop")}catch(e){}
-function grpBox(title,key,def){
+function grpBox(title,key,def,fixed){
   let open=def;try{const v=localStorage.getItem("fb_pg_"+key);if(v!==null)open=v==="1"}catch(e){}
   const box=el("div","pgrp"),h=el("button","pgh"),b=el("div","pgb"),a=el("i","");h.type="button";h.append(el("span","",title),a);
   const set=o=>{open=o;box.classList.toggle("closed",!o);h.setAttribute("aria-expanded",o);a.textContent=o?"▴":"▾"};
-  set(open);h.onclick=()=>{set(!open);try{localStorage.setItem("fb_pg_"+key,open?"1":"0")}catch(e){}};
+  if(fixed){box.classList.add("pgfix");set(true);h.tabIndex=-1;h.setAttribute("aria-disabled","true");a.textContent="";h.removeAttribute("aria-expanded")}
+  else{set(open);h.onclick=()=>{set(!open);try{localStorage.setItem("fb_pg_"+key,open?"1":"0")}catch(e){}}}
   box.append(h,b);return{box,body:b};
 }
 function baseSel(pill){
@@ -2363,7 +2364,7 @@ function renderDetail(){
     let m3=null,m3k="";
     const marks3=()=>{const k=[showXc,showTh&&hasTh,showTb,showEx.v,showEx.c,showEx.s,showEx.h,full&&full.length].join();if(k!==m3k){m3k=k;m3={xc:showXc?f.xc:null,th:showTh&&hasTh?{seg:tsg,gain:f.thermal}:null,ex:exList(),tb:tbList()}}return m3};
     let hideFut=false;try{hideFut=localStorage.getItem("fb_pfut")==="1"}catch(e){}
-    const v3=make3D(f,{bar:()=>MAP._bar,playing:()=>!!ps._playing,land:()=>f.landG||"",fut:()=>hideFut&&!!ps._playing,buds:()=>budVis(f).map(b=>({id:b.id,col:b.col,name:b.name,win:{pt:b.pt,pa:b.pa},k0:budWin(f,b).k0,k1:budWin(f,b).k1,pt:b.pt,pa:b.pa,ts:b.ts,dur:b.dur})),vario:{get:()=>{try{return ckS.on}catch(e){return true}},set:v=>{const c=document.getElementById("f_ck");if(c){c.checked=v;c.dispatchEvent(new Event("change"))}}},t0:f.ts,tdur:f.dur,clr:()=>ps._hold!=null,marks:marks3,tr:()=>full||f.pd||f.pt,hf:()=>hf,uf:()=>ps._u!=null?ps._u:hf,lab:fr=>ps._lab(fr),show:fr=>ps._show(fr),clear:()=>ps._clear(),seek:fr=>{if(ps._seek)ps._seek(fr)},playing:()=>!!ps._playing,spd:()=>ps._spd?ps._spd():60,held:()=>ps._hold!=null,pilChanged:()=>{if(ps._spdRef)ps._spdRef()},ar:"16 / 9"});
+    const v3=make3D(f,{bar:()=>MAP._bar,playing:()=>!!ps._playing,land:()=>f.landG||"",fut:()=>hideFut&&!!ps._playing&&!(v3.pilotOn&&v3.pilotOn()),buds:()=>budVis(f).map(b=>({id:b.id,col:b.col,name:b.name,win:{pt:b.pt,pa:b.pa},k0:budWin(f,b).k0,k1:budWin(f,b).k1,pt:b.pt,pa:b.pa,ts:b.ts,dur:b.dur})),xcl:{has:()=>!!f.xc,get:()=>showXc,set:v=>{const c=document.getElementById("f_xl");if(c){c.checked=v;c.dispatchEvent(new Event("change"))}}},vario:{get:()=>{try{return ckS.on}catch(e){return true}},set:v=>{const c=document.getElementById("f_ck");if(c){c.checked=v;c.dispatchEvent(new Event("change"))}}},t0:f.ts,tdur:f.dur,clr:()=>ps._hold!=null,marks:marks3,tr:()=>full||f.pd||f.pt,hf:()=>hf,uf:()=>ps._u!=null?ps._u:hf,lab:fr=>ps._lab(fr),show:fr=>ps._show(fr),clear:()=>ps._clear(),seek:fr=>{if(ps._seek)ps._seek(fr)},playing:()=>!!ps._playing,spd:()=>ps._spd?ps._spd():60,held:()=>ps._hold!=null,pilChanged:()=>{if(ps._spdRef)ps._spdRef()},ar:"16 / 9"});
     mmark=()=>{
       if(show3)v3.draw();
       svg.querySelectorAll(".hvm,.hvmt,.hvtr,.hvb,.hvbt").forEach(e=>e.remove());
@@ -2482,9 +2483,11 @@ function renderDetail(){
       sl.type="range";sl.min=0;sl.max=1000;sl.value=0;sl.setAttribute("aria-label","Position im Flug");sp.setAttribute("aria-label","Abspielgeschwindigkeit");
       let spd=60,spdN=60,spdP=1;try{spdN=+localStorage.getItem("fb_pspd")||60;spdP=+localStorage.getItem("fb_pspdp")||1}catch(e){}if(![10,30,60,120,300].includes(spdN))spdN=60;if(![1,3,5,10,20,30].includes(spdP))spdP=1;
       /* Pilotenansicht: Abspielgeschwindigkeit 1 bis 30 (ab 5× Verfolgerkamera); sonst mindestens 10 */
-      const spdRef=()=>{const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());sp.textContent="";spd=pm?spdP:spdN;(pm?[1,3,5,10,20,30]:[10,30,60,120,300]).forEach(v=>{const o=el("option","",v===1?"1× (Echtzeit)":v+"× "+(pm?"":"schneller"));o.value=v;if(v===spd)o.selected=true;sp.append(o)});if(v3.msg)v3.msg();if(show3&&v3.draw)v3.draw()};
+      const spdRef=()=>{const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());if(ps._folVis)ps._folVis();sp.textContent="";spd=pm?spdP:spdN;(pm?[1,3,5,10,20,30]:[10,30,60,120,300]).forEach(v=>{const o=el("option","",v===1?"1× (Echtzeit)":v+"× "+(pm?"":"schneller"));o.value=v;if(v===spd)o.selected=true;sp.append(o)});if(v3.msg)v3.msg();if(show3&&v3.draw)v3.draw()};
       ps._spdRef=spdRef;spdRef();
-      fc.type="checkbox";fc.id="f_pfol";fc.checked=true;fl2.htmlFor=fc.id;fl2.append(fc," Karte folgt");/* Minikarte (Handy, nicht Vollbild): immer ganzer Track, kein Zoom/Mitführen */const nofol=()=>mobQ.matches&&!MAP.classList.contains("mfs");fc.onchange=()=>{if(ps._playing&&!show3){const want=fc.checked&&!nofol()&&view.z>=1?W*.4:0;if(want!==MAPPAD){MAPPAD=want;svg.style.transform="";update();return}}if(svg.style.transform)update()};fl2.title="Karte (ab Zoom) und 3D-Ansicht folgen der Marke";
+      /* Pilotenansicht: «Pilot folgen» und «Zukunft ausblenden» gibt es dort nicht */
+      const folVis=()=>{try{const pm=!!(show3&&v3.pilotOn&&v3.pilotOn());fl2.hidden=pm;if(typeof fu!=="undefined")fu.hidden=pm}catch(e){}};ps._folVis=folVis;
+      fc.type="checkbox";fc.id="f_pfol";fc.checked=true;fl2.htmlFor=fc.id;fl2.append(fc," Pilot folgen");/* Minikarte (Handy, nicht Vollbild): immer ganzer Track, kein Zoom/Mitführen */const nofol=()=>mobQ.matches&&!MAP.classList.contains("mfs");fc.onchange=()=>{if(ps._playing&&!show3){const want=fc.checked&&!nofol()&&view.z>=1?W*.4:0;if(want!==MAPPAD){MAPPAD=want;svg.style.transform="";update();return}}if(svg.style.transform)update()};fl2.title="Karte (ab Zoom) und 3D-Ansicht folgen dem Piloten";
       let cur=playWin(f)[0],last=0,raf2=0;
       /* qAt siehe oben */
       const qAt2=fr=>{const N=mapLast.N,PP=mapLast.PP;if(!N)return null;const fi=Math.max(0,Math.min(N-1,fr*(N-1))),i0=Math.floor(fi),i1=Math.min(N-1,i0+1),u=fi-i0,a=PP[i0],b=PP[i1];return a&&b?[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]:a||null};
@@ -2516,7 +2519,7 @@ function renderDetail(){
         if(cur>=pw[1]-1e-9){apply();stop();return}}raf2=requestAnimationFrame(step);
       };
       const play=()=>{{const pw=playWin(f);if(cur>=pw[1]-1e-9||cur<pw[0])cur=pw[0]}cam.x=cam.y=0;cam.rec=false;cam.t=performance.now();wrap.classList.add("playing");
-        /* Beim Abspielen auf die laufende Position heranzoomen (nur wenn «Karte folgt» an ist und noch nicht herangezoomt wurde) */
+        /* Beim Abspielen auf die laufende Position heranzoomen (nur wenn «Pilot folgen» an ist und noch nicht herangezoomt wurde) */
         if(fc.checked&&(show3||!nofol())){try{if(show3){if(v3.zoomIn)v3.zoomIn()}else{/* Zoom über Massstab: Bildschirmbreite = 2 km (111195 m pro Breitengrad) */const zt=Math.max(1.05,Math.min(12,W*111195/(2000*(mapLast.sc||1))));if(view.z<zt-.05){const q=qAt(Math.max(0,Math.min(1,cur)));if(q){view.z=zt;view.vx=q[0];view.vy=q[1];clamp();cam.x=cam.y=0}}}}catch(e){}}
         if(fc.checked&&!show3&&!nofol()&&view.z>=1){MAPPAD=W*.4;update()}ps._playing=true;pb.textContent="❚❚";pb.title="Pause";pb.setAttribute("aria-label","Pause");last=performance.now();raf2=requestAnimationFrame(step)};
       pb.onclick=()=>{if(ps._playing)stop();else play()};
@@ -2528,10 +2531,10 @@ function renderDetail(){
       PLAYS=()=>({id:f.id,cur,playing:!!ps._playing,spd,fol:fc.checked});
       const fu=el("label","pfol"),fuc=el("input");fuc.type="checkbox";fuc.id="f_pfut";fuc.checked=hideFut;fu.htmlFor=fuc.id;fu.append(fuc," Zukunft ausblenden");fu.title="Der Teil des Tracks, der noch vor der Marke liegt, wird in Karte und 3D-Ansicht ausgeblendet";
       fuc.onchange=()=>{hideFut=fuc.checked;try{localStorage.setItem("fb_pfut",hideFut?"1":"0")}catch(e){}if(typeof mmark==="function")mmark();else if(v3.draw)v3.draw()};
-      bar.append(pb,rs,jb,sl,tl,sp,fl2,fu);MAP._top.append(bar);MAP._bar=bar;
+      bar.append(pb,rs,jb,sl,tl,sp,fl2,fu);MAP._top.append(bar);MAP._bar=bar;folVis();
       {const kp=KEEPP;KEEPP=null;if(kp&&kp.id===f.id){fc.checked=kp.fol!==false;if(kp.spd){spd=kp.spd;sp.value=String(spd)}if(kp.cur!=null&&(kp.playing||kp.cur!==playWin(f)[0])){cur=kp.cur;requestAnimationFrame(()=>{apply();if(kp.playing)play()})}}}
     }
-    {const gM=grpBox("Markierungen","m",false),gB=grpBox("Buddys","b",true);
+    {const gM=grpBox("Markierungen","m",false,true),gB=grpBox("Buddys","b",true);
       MAP._mrow.insertBefore(opts,MAP._ob);
       if(mk.children.length){if(!hasTh&&f.thermal>0||noExt||!f.tb)mk.title="Für einzelne Markierungen fehlt der Streckenverlauf: Flug einmal mit der Original-IGC öffnen.";gM.body.append(mk);mR.append(gM.box)}
       if(mR._g3)mR.append(mR._g3);
@@ -4981,7 +4984,7 @@ function make3D(f,o){
   const bboxOf=(d,w,h,Q)=>{const K=cam(d,w,h);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of Q){const p=K.pr(q[0],q[1],q[2]);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return[x0,x1,y0,y1]};
   const focus=pts=>{
     const d=prep(),w=cv.clientWidth,h=cv.clientHeight;if(!d||!w||!h||!pts||!pts.length)return;
-    const r=Math.max(80,Math.max(d.hx,d.hy)*.015),Q=[];
+    const r=160,Q=[];
     for(const q of pts){const i=nearest(d,q),x=d.X[i],y=d.Y[i],z=d.Z[i];Q.push([x,y,z],[x-r,y-r,z],[x+r,y+r,z],[x-r,y+r,z],[x+r,y-r,z])}
     st.px=0;st.py=0;let z=2;
     for(let it=0;it<5;it++){st.zoom=z;const b=bboxOf(d,w,h,Q),sz=Math.max((b[1]-b[0])/(w*.6),(b[3]-b[2])/(h*.6),.001);z=Math.max(1,Math.min(ZMAX,z/sz))}
@@ -5132,7 +5135,8 @@ function make3D(f,o){
     const mkO=(txt,get,set)=>{const l=el("label","pfol pfk"),c=el("input");c.type="checkbox";l.append(c," "+txt);c.onchange=()=>{set(c.checked);try{localStorage.setItem("fb_v3p",pkOn?"1":"0");localStorage.setItem("fb_v3o",orOn?"1":"0")}catch(e){}pkc.checked=pkOn;orc.checked=orOn;ensurePeaks();later()};l._sync=()=>{c.checked=get()};return l};
     const fsP=mkO(prefs.lang==="en"?"Peaks":"Gipfel",()=>pkOn,v=>{pkOn=v}),fsO=mkO(prefs.lang==="en"?"Places":"Orte",()=>orOn,v=>{orOn=v});
     const fsV=el("label","pfol pfk"),fsVc=el("input");fsVc.type="checkbox";fsV.append(fsVc," Vario");fsVc.onchange=()=>{if(o.vario)o.vario.set(fsVc.checked);later()};fsV._sync=()=>{fsVc.checked=o.vario?o.vario.get():true};
-    stage._fsOpt=on=>{const bar=o.bar&&o.bar();if(!bar)return;if(on){fsP._sync();fsO._sync();fsV._sync();bar.append(fsP,fsO);if(o.vario)bar.append(fsV)}else{fsP.remove();fsO.remove();fsV.remove()}};
+    const fsX=el("label","pfol pfk"),fsXc=el("input");fsXc.type="checkbox";fsX.append(fsXc," "+(prefs.lang==="en"?"Scoring line":"Wertungslinie"));fsXc.onchange=()=>{if(o.xcl)o.xcl.set(fsXc.checked);later()};fsX._sync=()=>{fsXc.checked=o.xcl?o.xcl.get():true};
+    stage._fsOpt=on=>{const bar=o.bar&&o.bar();if(!bar)return;if(on){fsP._sync();fsO._sync();fsV._sync();fsX._sync();bar.append(fsP,fsO);if(o.xcl&&o.xcl.has())bar.append(fsX);if(o.vario)bar.append(fsV)}else{fsP.remove();fsO.remove();fsV.remove();fsX.remove()}};
     document.addEventListener("fullscreenchange",onFs);document.addEventListener("webkitfullscreenchange",onFs);
     stage._fsUpd=()=>{fsb.hidden=false;cmUpd()}}
   const sync=()=>{pi.value=Math.round(st.pitch*180/Math.PI);pv.show();try{const d=prep(),span=d?Math.max(300,d.z1-d.base):1000;zi.value=Math.max(-100,Math.min(100,Math.round(st.tz/span*100)))}catch(e){}later()};
@@ -5413,13 +5417,12 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.10",INFO_V="29.12.2026";
+const APP_VERSION="11.11",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Fotos zu Flügen und Reisen werden unverändert gespeichert (bis 25 MB je Foto).",
-  "Ausrüstung: Gleitschirm, Gurtzeug und Notschirm lassen sich als «Ausgeliehen» eintragen. Dann fragt das Flugbuch nur Hersteller, Modell, Grösse und von wem. Ausgeliehene Ausrüstung löst keine Check- oder Packerinnerung aus.",
-  "Die Auswahlliste «Gleitschirm» beim Flug zeigt nur Gleitschirme aus der Ausrüstung, ohne Grösse. Die Tabelle der Gleitschirme in der Ausrüstung zeigt die Grösse nicht mehr im Namen.",
-  "Statistik, Seite «Gleitschirm»: Die Tabellen «Tandemflüge nach Schirm» und «Tandemflüge nach Passagier» sind entfallen."
+  "Die 3D-Ansicht zoomt beim Abspielen immer auf denselben Ausschnitt von etwa 540 m Breite, unabhängig von der Länge des Flugs.",
+  "Die Option «Karte folgt» heisst jetzt «Pilot folgen». In der Pilotenansicht gibt es «Pilot folgen» und «Zukunft ausblenden» nicht mehr. Die Gruppe «Markierungen» ist dort fest offen.",
+  "Vollansicht der 3D-Ansicht: Neu stehen auch «Wertungslinie», «Pilot folgen» und «Zukunft ausblenden» zur Auswahl."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7535,6 +7538,11 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Die 3D-Ansicht zoomt beim Abspielen immer auf denselben Ausschnitt von etwa 540 m Breite, unabhängig von der Länge des Flugs."]="When playing, the 3D view always zooms to the same section of about 540 m width, regardless of the length of the flight.";
+EN["Die Option «Karte folgt» heisst jetzt «Pilot folgen». In der Pilotenansicht gibt es «Pilot folgen» und «Zukunft ausblenden» nicht mehr. Die Gruppe «Markierungen» ist dort fest offen."]="The option “Map follows” is now called “Follow pilot”. In the pilot view, “Follow pilot” and “Hide future” no longer exist. The “Markers” group is always open there.";
+EN["Vollansicht der 3D-Ansicht: Neu stehen auch «Wertungslinie», «Pilot folgen» und «Zukunft ausblenden» zur Auswahl."]="Full screen of the 3D view: “Scoring line”, “Follow pilot” and “Hide future” are now available as well.";
+EN["Pilot folgen"]="Follow pilot";EN["Karte (ab Zoom) und 3D-Ansicht folgen dem Piloten"]="Map (when zoomed) and 3D view follow the pilot";
+PH.unshift([" Pilot folgen"," Follow pilot"]);
 EN["Fotos zu Flügen und Reisen werden unverändert gespeichert (bis 25 MB je Foto)."]="Photos of flights and trips are stored unchanged (up to 25 MB per photo).";
 EN["Ausrüstung: Gleitschirm, Gurtzeug und Notschirm lassen sich als «Ausgeliehen» eintragen. Dann fragt das Flugbuch nur Hersteller, Modell, Grösse und von wem. Ausgeliehene Ausrüstung löst keine Check- oder Packerinnerung aus."]="Equipment: glider, harness and reserve can be entered as “Borrowed”. The logbook then only asks for manufacturer, model, size and who lent it. Borrowed equipment triggers no check or repacking reminder.";
 EN["Die Auswahlliste «Gleitschirm» beim Flug zeigt nur Gleitschirme aus der Ausrüstung, ohne Grösse. Die Tabelle der Gleitschirme in der Ausrüstung zeigt die Grösse nicht mehr im Namen."]="The “Glider” list in a flight shows only gliders from Equipment, without size. The glider table in Equipment no longer shows the size in the name.";
