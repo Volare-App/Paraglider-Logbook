@@ -2580,7 +2580,7 @@ function renderDetail(){
   wxBlock(f,WX,fr=>{if(ps&&ps._show)ps._show(fr)});
   }
   const fl=el("div","fields");
-  const mk=(lab,key,tag)=>{const w=el("div");const l=el("label","",lab);const i=el(tag==="ta"?"textarea":"input");if(tag!=="ta")i.type="text";else i.rows=3;i.value=key==="gl"?gname(f):(f[key]||"");i.id="f_"+key;if(tag!=="ta")setList(i,key);if(key==="gl"&&f.glider)i.placeholder=f.glider;l.htmlFor=i.id;i.onchange=()=>{if(key==="gl"){const sp=splitGlider(i.value);f.brand=sp[0];f.gtype=sp[1];if(f.gid){delete f.gid;const gs=document.getElementById("f_gid");if(gs)gs.value=""}}else if(key==="country"){const cv=cName(String(i.value).trim());f.country=cv;i.value=cv;f.countryAuto=false;if(!cv)delete f.country;const rw=document.querySelector(".siterow");if(rw){const o=rw.querySelector(".flr");if(o)o.remove();const fg=cv?flag(cv):null;if(fg){fg.classList.add("flr");rw.append(fg)}}}else f[key]=i.value;if(key==="site"){f.siteAuto=false;const x=sites.find(y=>y.name===f.site.trim());if(x&&x.country&&!f.country){f.country=x.country;const ci=document.getElementById("f_country");if(ci)ci.value=f.country}}touch(f);if((key==="site"||key==="country")&&f.site&&f.site.trim()&&f.pt){addSite(f.site,f.pt[0][0],f.pt[0][1],f.country);const sx=sites.find(y=>y.name===f.site.trim()&&hav(y,{la:f.pt[0][0],lo:f.pt[0][1]})<300),n=applySites()+(sx?renameNear(sx,f.id):0);renderSites();fillCountries(true);if(n)$("#msg").textContent=n+" weitere Flüge vom selben Startplatz zugeordnet."}renderList();if(key==="site"||key==="country")updNavTitle(f)};w.append(l,i);return w};
+  const mk=(lab,key,tag)=>{const w=el("div");const l=el("label","",lab);const i=el(tag==="ta"?"textarea":"input");if(tag!=="ta")i.type="text";else i.rows=3;i.value=key==="gl"?gname(f):(f[key]||"");i.id="f_"+key;if(tag!=="ta")setList(i,key);if(key==="gl"&&f.glider)i.placeholder=f.glider;l.htmlFor=i.id;i.onchange=()=>{if(key==="gl"){const sp=splitGlider(i.value);f.brand=sp[0];f.gtype=sp[1];if(f.gid){delete f.gid;const gs=document.getElementById("f_gid");if(gs)gs.value=""}}else if(key==="country"){const cv=cName(String(i.value).trim());f.country=cv;i.value=cv;f.countryAuto=false;if(!cv)delete f.country;const rw=document.querySelector(".siterow");if(rw){const o=rw.querySelector(".flr");if(o)o.remove();const fg=cv?flag(cv):null;if(fg){fg.classList.add("flr");rw.append(fg)}}}else f[key]=i.value;if(key==="site"){f.siteAuto=false;const x=sites.find(y=>y.name===f.site.trim());if(x&&x.country&&!f.country){f.country=x.country;const ci=document.getElementById("f_country");if(ci)ci.value=f.country}}touch(f);if((key==="site"||key==="country")&&f.site&&f.site.trim()&&f.pt){addSite(f.site,f.pt[0][0],f.pt[0][1],f.country);const sx=sites.find(y=>y.name===f.site.trim()&&hav(y,{la:f.pt[0][0],lo:f.pt[0][1]})<300),n=applySites()+(sx?renameNear(sx,f.id):0);renderSites();fillCountries(true);if(n)$("#msg").textContent=n+" weitere Flüge vom selben Startplatz zugeordnet."}renderList();if(key==="site"||key==="country")updNavTitle(f);if(key==="country"&&!f.foreign)ctryAll(f)};w.append(l,i);return w};
   const sw=mk("Startplatz","site");
   {const si0=sw.querySelector("input"),rw=el("div","siterow");si0.parentNode.insertBefore(rw,si0);rw.append(si0);const fg=f.country?flag(f.country):null;if(fg){fg.classList.add("flr");rw.append(fg)}}
   if(f.site&&f.siteAuto){const h=el("span","hint"," (automatisch erkannt)"),si=sw.querySelector("input");sw.querySelector("label").append(h);si.addEventListener("change",()=>h.remove())}
@@ -2756,6 +2756,16 @@ let statSub="ue";let view="dash",bookYear="all",statTab="overall",statYear="auto
 const fYear=f=>new Date(f.ts).getFullYear();
 const best6=l=>l.filter(f=>f.xc).map(f=>f.xc.pts).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
 const hrs=x=>dec(x/3600,1)+" h";
+/* Land eines Fluges geändert: bei allen Flügen mit demselben Startplatz mitkorrigieren (mit Rückfrage) */
+async function ctryAll(f){
+  const site=(f.site||"").trim(),cv=f.country||"";if(!site||!cv)return;
+  const O=flights.filter(x=>x.id!==f.id&&!x.foreign&&(x.site||"").trim()===site&&(x.country||"")!==cv);if(!O.length)return;
+  const nm=cName(cv);
+  if(!await askConfirm(cfT("Land bei "+O.length+(O.length===1?" weiterem Flug":" weiteren Flügen")+" vom Startplatz «"+site+"» auf "+nm+" ändern?\n\nBei diesen Flügen steht heute ein anderes Land oder keines. Bei «Abbrechen» ändert sich nur der Flug, den du gerade bearbeitest.","Change the country to "+nm+" for "+O.length+" other "+(O.length===1?"flight":"flights")+" from the launch site «"+site+"»?\n\nThese flights currently have another country or none. If you cancel, only the flight you are editing changes."),cfT("Ändern","Change")))return;
+  O.forEach(x=>{x.country=cv;x.countryAuto=false;touch(x)});
+  sites.forEach(y=>{if(y.name===site&&(y.country||"")!==cv){y.country=cv;touchSite(y)}});
+  renderAll();$("#msg").textContent=cfT("Land bei "+O.length+(O.length===1?" weiterem Flug":" weiteren Flügen")+" geändert.","Country changed for "+O.length+" other "+(O.length===1?"flight":"flights")+".");
+}
 function setList(i,key){
   const vals=key==="gl"?flights.map(gname):key==="site"?sites.map(x=>x.name).concat(flights.map(f=>f.site)):key==="country"?sites.map(x=>x.country).concat(flights.map(f=>f.country)):flights.map(f=>f[key]);
   const u=[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de")).slice(0,300);
@@ -5533,12 +5543,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.15",INFO_V="29.12.2026";
+const APP_VERSION="11.16",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "«Flug löschen» löscht den Flug jetzt immer vollständig: auch die IGC-Datei, die Fotos und die Videos, im Flugbuch-Ordner und in OneDrive gleich. «Ausblenden» und «Flug definitiv löschen» entfallen.",
-  "Das Flugbuch zeigt oben an, wenn es doppelte Flüge vermutet. Du siehst jedes Paar nebeneinander und kannst einen Flug ansehen, löschen oder das Paar als «Kein Duplikat» markieren.",
-  "Unter «Daten und Info»: IGC-Dateien ohne Flug (im Ordner die bisher ausgeblendeten Flüge, in OneDrive die Dateien gelöschter Flüge) lassen sich ansehen, wieder einblenden oder endgültig löschen."
+  "Wenn du bei einem Flug das Land änderst, fragt das Flugbuch, ob es bei allen anderen Flügen vom selben Startplatz mitgeändert werden soll."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7701,6 +7709,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Wenn du bei einem Flug das Land änderst, fragt das Flugbuch, ob es bei allen anderen Flügen vom selben Startplatz mitgeändert werden soll."]="When you change the country of a flight, the logbook asks whether to change it for all other flights from the same launch site.";
 EN["«Flug löschen» löscht den Flug jetzt immer vollständig: auch die IGC-Datei, die Fotos und die Videos, im Flugbuch-Ordner und in OneDrive gleich. «Ausblenden» und «Flug definitiv löschen» entfallen."]="“Delete flight” now always deletes the flight completely: also the IGC file, photos and videos, the same in the logbook folder and in OneDrive. “Hide” and “Delete flight permanently” are gone.";
 EN["Das Flugbuch zeigt oben an, wenn es doppelte Flüge vermutet. Du siehst jedes Paar nebeneinander und kannst einen Flug ansehen, löschen oder das Paar als «Kein Duplikat» markieren."]="The logbook shows a notice at the top when it suspects duplicate flights. You see each pair side by side and can view a flight, delete it or mark the pair as “Not a duplicate”.";
 EN["Unter «Daten und Info»: IGC-Dateien ohne Flug (im Ordner die bisher ausgeblendeten Flüge, in OneDrive die Dateien gelöschter Flüge) lassen sich ansehen, wieder einblenden oder endgültig löschen."]="Under “Data and info”: IGC files without a flight (in the folder the formerly hidden flights, in OneDrive the files of deleted flights) can be viewed, shown again or deleted permanently.";
