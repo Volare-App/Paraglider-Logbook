@@ -155,7 +155,7 @@ svg text{fill:var(--muted);font-size:var(--ts,11px);font-family:inherit}
 .gkenn h4.gkh.gkh{border-left:3px solid var(--accent);padding:0 0 0 10px;margin:22px 0 10px;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.2;text-transform:none;letter-spacing:0}
 .gkenn .gglide{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
 .gkenn .gglide>p.sub{margin:12px 0 0}
-.gkenn .gglide>.kv{flex:0 0 100%;margin-top:10px}.gkenn .tw{max-width:520px;margin-top:18px}
+.gkenn .gglide>.kv{flex:0 0 100%;margin-top:10px}.gkenn .kv .gdup{display:none}.gkenn .tw{max-width:520px;margin-top:18px}
 }
 .chip.rst{color:var(--muted)}.chip.rst:hover{color:var(--ink);border-color:var(--ink)}.bfilter input[type=search]{flex:1;min-width:220px}.bfilter select{width:auto;max-width:100%}.bfilter .opt{display:flex;align-items:center;gap:4px;font-size:.9rem}
 .player{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:8px 0}.player .pbtn{min-width:40px;height:36px;padding:0 10px}.player input[type=range]{flex:1;min-width:140px}.player .ptime{font-size:.85rem;color:var(--muted);min-width:110px}.player select{width:auto}.player .pfol{display:flex;align-items:center;gap:4px;font-size:.85rem}
@@ -3791,8 +3791,8 @@ function gGlideKv(fl){
   w.append(el("h4","gkh","Gleiten (Schätzung)"));
   w.append(el("p","sub",GLIDE_INFO));
   const kv=el("div","kv");
-  const add=(v,l)=>{const d=el("div");d.append(el("span","",l),el("b","",v));kv.append(d)};
-  if(G){add(Math.round(G.t/60)+" min","in "+G.k+" Gleitphasen ausgewertet")}
+  const add=(v,l,c)=>{const d=el("div",c||"");d.append(el("span","",l),el("b","",v));kv.append(d)};
+  if(G){add("ca. "+dec(G.ratio,1),"Gleitzahl","gdup");add("ca. "+G.trim+" km/h","Trimmgeschwindigkeit","gdup");add(Math.round(G.t/60)+" min","in "+G.k+" Gleitphasen ausgewertet")}
   else add("–","Zu wenig Gleitphasen oder Flüge noch nicht ausgewertet");
   w.append(kv);return w;
 }
