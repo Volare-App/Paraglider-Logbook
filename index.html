@@ -732,7 +732,7 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 .wzc b{display:block;font-size:1.02rem;margin-bottom:4px}.wzc ul{margin:4px 0 6px;padding-left:18px}.wzc li{margin:2px 0;font-size:.9rem}.wzc .wzn{font-size:.82rem;color:var(--muted)}
 .wzbox{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--sel);font-size:.9rem}.wzwarn{background:rgba(196,81,58,.12)}
 .dlg.wz ol,.dlg.wz ul{padding-left:20px}.dlg.wz li{margin:5px 0}.wzbig{display:block;width:100%;margin:12px 0 4px;padding:12px;font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--accent);color:#fff;cursor:pointer}
-.wzbox .gacts{margin-top:10px}.wzbox>.sub{margin-top:10px}.wzbar2{margin:0 0 14px}.hlph{margin:18px 0 6px;font-size:1rem}#hlpBk .hlph,.inbody .hlph{margin:16px 0 6px}#hlpOd ol,#hlpOd ul,#hlpBk ul,.inbody ol{padding-left:1.2em}#hlpOd>p,#hlpBk>p{margin:8px 0}.inbody ul{padding-left:1.2em}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
+.wzbox .gacts{margin-top:10px}.wzbox .wztxt{margin:12px 0 0;line-height:1.45}.wzbox>.sub{margin-top:10px}.wzbar2{margin:0 0 14px}.hlph{margin:18px 0 6px;font-size:1rem}#hlpBk .hlph,.inbody .hlph{margin:16px 0 6px}#hlpOd ol,#hlpOd ul,#hlpBk ul,.inbody ol{padding-left:1.2em}#hlpOd>p,#hlpBk>p{margin:8px 0}.inbody ul{padding-left:1.2em}.hidbox{margin:10px 0 0}.hidrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.hidtx{display:flex;flex-direction:column;gap:1px;min-width:0}.hidtx span{font-size:.9rem}.hidtx small{overflow-wrap:anywhere}.hidact{display:flex;gap:6px;flex-wrap:wrap}.hidbox>button{margin-top:10px}.cl{font-size:.9rem;line-height:1.5;margin:8px 0}.cl.hint{color:var(--muted);font-size:.85rem}.gsv{table-layout:fixed;width:100%;min-width:640px}.gsv th,.gsv td{overflow:visible}.gsv input,.gsv select,.gsv textarea{width:100%;min-width:0;box-sizing:border-box}
 .gsv .gc-date{width:10.2rem}.gsv .gc-cost{width:5.6rem}.gsv .gc-cost input{text-align:right}.gsv .gc-type{width:7.8rem}.gsv .gc-by{width:9rem}.gsv .gc-x{width:2.6rem}
 .gsv textarea{resize:none;overflow:hidden;line-height:1.35;min-height:2.3em;font-family:inherit;padding:6px 8px}
 @media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.importbar button{font-size:.85rem}.bfilter input[type=search]{font-size:.85rem}.mrow .mfsx{display:none!important}}
@@ -5412,15 +5412,11 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.3",INFO_V="28.12.2026";
+const APP_VERSION="11.4",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Beim ersten Öffnen richtest du den Speicherort ein: einen Flugbuch-Ordner auf dem Computer oder OneDrive. Die Einrichtung führt dich Schritt für Schritt.",
-  "Ein vorhandenes Flugbuch mit Flugbuch-Ordner lässt sich auf OneDrive übernehmen, mit Fotos, Videos und fremden Flügen",
-  "Fotos und Videos werden mit OneDrive abgeglichen",
-  "Programm-Datei als Reserve speichern, falls der Link nicht mehr geht, und Flüge aus dem OneDrive-Ordner in einen Flugbuch-Ordner einlesen",
-  "«Daten und Info» ist übersichtlicher: Alle Reiter sind immer sichtbar, und die Box «Dein Speicherort jetzt» zeigt deinen Speicherort mit den Knöpfen zum Verbinden und Abgleichen",
-  "Hilfetexte überarbeitet und präzisiert, Verweise auf andere Abschnitte sind anklickbar"
+  "Wechsel von OneDrive zu einem Flugbuch-Ordner: Das Programm kopiert jetzt auch Fotos und Videos aus OneDrive in den Ordner. Die Box «Dein Speicherort jetzt» erklärt die Schritte.",
+  "Verweise in der Hilfe auf andere Abschnitte sind anklickbar"
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -5651,7 +5647,13 @@ function whereStatus(c){
     }).catch(()=>{})}catch(e){}
   }
   if(!(fm&&dirH)&&!od)box.append(el("div","",L("Noch kein Speicherort eingerichtet. Richte einen Flugbuch-Ordner oder OneDrive ein.","No storage set up yet. Set up a logbook folder or OneDrive.")));
-  ["odSt","odActs","dirActs"].forEach(id=>{const x=document.getElementById(id);if(x)box.append(x)});
+  ["odSt","odActs"].forEach(id=>{const x=document.getElementById(id);if(x)box.append(x)});
+  if(od&&canDir&&!isPhone){
+    const n=dirH?(dirH.name||""):"";
+    box.append(el("p","wztxt",fm&&dirH
+      ?L("Du willst das Flugbuch nicht mehr mit OneDrive betreiben? Dein Flugbuch-Ordner «"+n+"» ist schon eingerichtet. Klicke auf «Trennen». Das Programm kopiert vorher Fotos und Videos aus OneDrive in den Ordner, die dort noch fehlen. Danach kann das Handy nicht mehr auf dein Flugbuch zugreifen, denn das Handy funktioniert nur mit OneDrive.","You do not want to run the logbook with OneDrive any more? Your logbook folder “"+n+"” is already set up. Click “Disconnect”. Before that, the program copies photos and videos that are still missing from OneDrive into the folder. After that the phone can no longer access your logbook, because the phone only works with OneDrive.")
+      :L("Du willst das Flugbuch nicht mehr mit OneDrive betreiben? Dann lege hier einen Flugbuch-Ordner an. Klicke auf «Flugbuch-Ordner wählen» und wähle einen eigenen neuen Ordner auf deinem Computer. Das Programm kopiert deine Flüge, Fotos und Videos aus OneDrive in diesen Ordner. Klicke danach auf «Trennen». Danach kann das Handy nicht mehr auf dein Flugbuch zugreifen, denn das Handy funktioniert nur mit OneDrive.","You do not want to run the logbook with OneDrive any more? Then set up a logbook folder here. Click “Choose logbook folder” and pick your own new folder on your computer. The program copies your flights, photos and videos from OneDrive into this folder. Afterwards click “Disconnect”. After that the phone can no longer access your logbook, because the phone only works with OneDrive.")))}
+  {const x=document.getElementById("dirActs");if(x)box.append(x)}
   c.append(box);
 }
 function renderHelp(){
@@ -6718,6 +6720,7 @@ $("#bDir").onclick=async()=>{
       if(!await readJSON("flugbuch-daten.json")){fm=true;flights=old;sites=oldSites;dataPrev={};await writeData()}
     }
     fm=true;await loadFolder();
+    if(!wasFm&&odLS("fb_od_on")){const cr=await odCopyMediaToFolder(t=>{$("#msg").textContent=t});if(cr.n||cr.bad)$("#msg").textContent=odL(cr.n+" Fotos und Videos aus OneDrive in den Ordner kopiert"+(cr.bad?", "+cr.bad+" konnten nicht kopiert werden":"")+".",cr.n+" photos and videos copied from OneDrive into the folder"+(cr.bad?", "+cr.bad+" could not be copied":"")+".")}
     if(!wasFm&&old.length&&old.every(f=>f.raw)&&flights.length>=old.length&&await askConfirm("Alle "+old.length+" Flüge liegen jetzt im Ordner «"+h.name+"».\n\nDie Kopie im Browser jetzt löschen? (Empfohlen: Flüge werden dann nur noch im Ordner gespeichert.)","Browser-Kopie löschen",true)){await clearBrowserCopy();$("#msg").textContent+=" – Browser-Kopie gelöscht."}
   }catch(e){if(!e||e.name!=="AbortError")dirMsg("Ordner konnte nicht gewählt werden ("+(e&&e.name||"Fehler")+(e&&e.message?": "+e.message:"")+"). Wähle einen eigenen neuen Unterordner, zum Beispiel «Flugbuch». Chrome lässt «Dokumente», «Desktop» und «Downloads» selbst nicht zu.")}
 };
@@ -6883,6 +6886,28 @@ async function odUploadFile(dir,name,blob,prog){
     if(!ok)throw last||new Error("upload");
     pos=end;if(prog)prog(pos);
   }
+}
+/* Fotos und Videos aus OneDrive in den Flugbuch-Ordner kopieren (beim Wechsel von OneDrive zum Ordner). Gibt die Zahl der kopierten und der fehlgeschlagenen Dateien zurück. */
+async function odCopyMediaToFolder(say){
+  const r={n:0,bad:0};
+  if(!(fm&&dirH&&odLS("fb_od_on")))return r;
+  const todo=[],seen=new Set();
+  const add=(kind,m)=>{if(m&&typeof m.file==="string"&&m.file&&!seen.has(kind+"/"+m.file)){seen.add(kind+"/"+m.file);todo.push([kind,m.file])}};
+  for(const f of [...flights,...(typeof foreignFl!=="undefined"?foreignFl:[]),...(typeof hidInfo!=="undefined"?hidInfo:[]),...(typeof trips!=="undefined"?trips:[])]){
+    (Array.isArray(f.media)?f.media:[]).forEach(m=>add("fotos",m));(Array.isArray(f.videos)?f.videos:[]).forEach(v=>add("videos",v))}
+  let i=0;
+  for(const[kind,nm]of todo){
+    i++;if(say)say(odL("Kopiere aus OneDrive: ","Copying from OneDrive: ")+nm+" ("+i+" / "+todo.length+")");
+    try{
+      const dd=await dirH.getDirectoryHandle(kind,{create:true});
+      let ex=null;try{ex=await dd.getFileHandle(nm)}catch(e){}
+      if(ex)continue;
+      const b=await odGetFile(kind,nm),h=await dd.getFileHandle(nm,{create:true}),w=await h.createWritable();
+      try{await w.write(b);await w.close()}catch(e){try{await w.abort()}catch(_){}try{await dd.removeEntry(nm)}catch(_){}throw e}
+      r.n++;
+    }catch(e){r.bad++}
+  }
+  return r;
 }
 async function odGetFile(dir,name){const r=await odFetch(odP(dir+"/"+name)+":/content");if(!r.ok)throw odErr(r);return r.blob()}
 async function odDelFile(dir,name){if(!name||!odLS("fb_od_on"))return;try{const r=await odFetch(odP(dir+"/"+name)+":",{method:"DELETE"});if(r.ok||r.status===404){const k=dir==="fotos"?"fotos":"videos";if(odRM[k])odRM[k].delete(name)}}catch(e){}}
@@ -7130,7 +7155,10 @@ function odBind(){
   const c=$("#odConn"),s=$("#odSync"),o=$("#odOff");if(!c)return;
   c.onclick=()=>{if(!odAvail())return;odLogin(false)};
   s.onclick=()=>odSync(true);
-  o.onclick=async()=>{if(!await askConfirm(odL("Die Verbindung zu OneDrive trennen?\n\nDeine Flüge bleiben auf diesem Gerät. Die Dateien in OneDrive werden nicht gelöscht.","Disconnect from OneDrive?\n\nYour flights stay on this device. The files in OneDrive are not deleted."),odL("Trennen","Disconnect")))return;
+  o.onclick=async()=>{
+    let warn="";try{if(!fm){const has=flights.some(f=>(f.media||[]).some(m=>m&&m.file)||(f.videos||[]).some(v=>v&&v.file));if(has)warn=odL("\n\nAchtung: Du hast noch keinen Flugbuch-Ordner. Die Fotos und Videos aus OneDrive wären danach auf diesem Gerät nicht mehr sichtbar. Wähle zuerst einen Flugbuch-Ordner.","\n\nNote: you have no logbook folder yet. Afterwards the photos and videos from OneDrive would no longer be visible on this device. Choose a logbook folder first.")}}catch(e){}
+    if(!await askConfirm(odL("Die Verbindung zu OneDrive trennen?\n\nDeine Flüge bleiben auf diesem Gerät. Die Dateien in OneDrive werden nicht gelöscht.","Disconnect from OneDrive?\n\nYour flights stay on this device. The files in OneDrive are not deleted.")+warn,odL("Trennen","Disconnect")))return;
+    if(fm&&dirH){const cr=await odCopyMediaToFolder(t=>odMsg(t));if(cr.bad)odMsg(odL(cr.bad+" Fotos oder Videos konnten nicht in den Ordner kopiert werden.",cr.bad+" photos or videos could not be copied into the folder."))}
     ["fb_od","fb_od_on","fb_od_need","fb_od_hash","fb_od_last"].forEach(k=>odLS(k,null));odUi();odMsg(odL("Von OneDrive getrennt.","Disconnected from OneDrive."));if(!fm)setTimeout(startDlg,300)};
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&odReady&&odLS("fb_od_on")&&Date.now()-odLastRun>120000)odSync(false)});
   addEventListener("online",()=>{if(odReady&&odLS("fb_od_on"))odSync(false)});
@@ -7531,6 +7559,8 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Wechsel von OneDrive zu einem Flugbuch-Ordner: Das Programm kopiert jetzt auch Fotos und Videos aus OneDrive in den Ordner. Die Box «Dein Speicherort jetzt» erklärt die Schritte."]="Switching from OneDrive to a logbook folder: the program now also copies photos and videos from OneDrive into the folder. The box “Your storage now” explains the steps.";
+EN["Verweise in der Hilfe auf andere Abschnitte sind anklickbar"]="References in the help to other sections are clickable";
 EN["Beim ersten Öffnen richtest du den Speicherort ein: einen Flugbuch-Ordner auf dem Computer oder OneDrive. Die Einrichtung führt dich Schritt für Schritt."]="When you open the logbook for the first time, you set up the storage: a logbook folder on the computer or OneDrive. The setup guides you step by step.";
 EN["Ein vorhandenes Flugbuch mit Flugbuch-Ordner lässt sich auf OneDrive übernehmen, mit Fotos, Videos und fremden Flügen"]="An existing logbook with a logbook folder can be moved to OneDrive, with photos, videos and foreign flights";
 EN["Fotos und Videos werden mit OneDrive abgeglichen"]="Photos and videos are synced with OneDrive";
