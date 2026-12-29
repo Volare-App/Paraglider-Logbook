@@ -2591,7 +2591,7 @@ function renderDetail(){
     const eff=f.gid?G.find(g=>g.id===f.gid):(cur?G.find(g=>gN(g).toLowerCase()===cur.toLowerCase()):null);
     q.id="f_gid";l.htmlFor=q.id;tw.hidden=true;
     const add=(v,t)=>{const o=el("option","",t);o.value=v;q.append(o)};
-    add("","–");G.forEach(g=>add(g.id,gTitle(g)+(g.out?" (ausser Betrieb)":"")));
+    add("","–");G.forEach(g=>{const ow=ownedAt(g,f.ts);if(!ow&&g!==eff)return;add(g.id,gTitle(g)+(g.out?cfT(" (ausser Betrieb)"," (out of service)"):"")+(ow?"":cfT(" (nicht im Besitz)"," (not owned)")))});
     if(cur&&!eff)add("__cur",cur+" (nicht in der Ausrüstung)");
     q.value=eff?eff.id:(cur?"__cur":"");
     q.onchange=()=>{
@@ -3025,7 +3025,8 @@ function bookSelBar(L,sb){
   const hb=el("b","",S.length+(S.length===1?" Flug":" Flüge")+" ausgewählt");
   const mkSel=(kind,ph,none)=>{
     const q=el("select");q.setAttribute("aria-label",ph);const o0=el("option","",ph);o0.value="";q.append(o0);
-    gear.filter(g=>g.kind===kind).sort((a,b)=>(!!a.out-!!b.out)||(b.buy||"").localeCompare(a.buy||"")).forEach(g=>{const o=el("option","",(gN(g)||"Ohne Namen")+(g.out?" (ausser Betrieb)":""));o.value=g.id;q.append(o)});
+    {let gl=gear.filter(g=>g.kind===kind);if(kind==="glider"){const ow=gl.filter(g=>S.every(f=>ownedAt(g,f.ts)));if(ow.length)gl=ow}
+    gl.sort((a,b)=>(!!a.out-!!b.out)||(b.buy||"").localeCompare(a.buy||"")).forEach(g=>{const o=el("option","",(gN(g)||"Ohne Namen")+(g.out?" (ausser Betrieb)":""));o.value=g.id;q.append(o)})}
     const on=el("option","",none);on.value="__none";q.append(on);return q;
   };
   const gs=mkSel("glider","Gleitschirm wählen …","Gleitschirm entfernen"),hs=mkSel("harness","Gurtzeug wählen …","Gurtzeug entfernen"),rs=mkSel("reserve","Notschirm wählen …","Notschirm entfernen");
@@ -3226,6 +3227,7 @@ function dupDialog(){
   };
   draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
+const ownedAt=(g,ts)=>{const d=isoLocal(ts),b=String(g.buy||"").slice(0,10),x=String(g.soldDate||"").slice(0,10);return(!b||b<=d)&&(!x||x>=d)};
 const missG=f=>{if(f.foreign||f.noStat)return false;const n=gname(f).toLowerCase();return!gear.some(g=>g.kind==="glider"&&(f.gid?g.id===f.gid:(n&&gN(g).toLowerCase()===n)))};
 const missGn=f=>missG(f)&&!gname(f).trim();
 const missS=f=>!f.foreign&&!f.noStat&&!String(f.site||"").trim();
@@ -5586,11 +5588,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.19",INFO_V="29.12.2026";
+const APP_VERSION="11.20",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Die Zuordnung der Gleitschirme ist vereinheitlicht: Jeder Flug wird fest mit seinem Schirm aus der Ausrüstung verknüpft. Passt der Name eines Flugs zu einem Schirm, setzt das Programm die Verknüpfung selbst. Wird ein Schirm in der Ausrüstung umbenannt, übernehmen die Flüge den neuen Namen.",
-  "Im Warnstreifen im Flugbuch nimmt der Knopf «Schirme aufnehmen» Schirme, die nur als Text in Flügen stehen, in die Ausrüstung auf und ordnet die Flüge zu."
+  "Bei einem Flug zeigt die Gleitschirm-Auswahl nur Schirme, die am Flugdatum in deinem Besitz waren (Kaufdatum bis «Verkauft am»). Ein bereits zugeordneter Schirm bleibt mit dem Zusatz «(nicht im Besitz)» sichtbar. In der Auswahlleiste im Flugbuch erscheinen nur Schirme, die an allen markierten Flugdaten in deinem Besitz waren."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7753,6 +7754,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Bei einem Flug zeigt die Gleitschirm-Auswahl nur Schirme, die am Flugdatum in deinem Besitz waren (Kaufdatum bis «Verkauft am»). Ein bereits zugeordneter Schirm bleibt mit dem Zusatz «(nicht im Besitz)» sichtbar. In der Auswahlleiste im Flugbuch erscheinen nur Schirme, die an allen markierten Flugdaten in deinem Besitz waren."]="For a flight, the glider selection only shows gliders you owned on the flight date (purchase date up to “Sold on”). A glider already assigned stays visible with the note “(not owned)”. In the selection bar in the logbook, only gliders you owned on all selected flight dates appear.";
 EN["Die Zuordnung der Gleitschirme ist vereinheitlicht: Jeder Flug wird fest mit seinem Schirm aus der Ausrüstung verknüpft. Passt der Name eines Flugs zu einem Schirm, setzt das Programm die Verknüpfung selbst. Wird ein Schirm in der Ausrüstung umbenannt, übernehmen die Flüge den neuen Namen."]="Glider assignment is unified: every flight is linked to its glider in the equipment. If a flight's name matches a glider, the program sets the link itself. If a glider is renamed in the equipment, its flights take the new name.";
 EN["Im Warnstreifen im Flugbuch nimmt der Knopf «Schirme aufnehmen» Schirme, die nur als Text in Flügen stehen, in die Ausrüstung auf und ordnet die Flüge zu."]="In the notice in the logbook, the “Add gliders” button adds gliders that only exist as text in flights to the equipment and assigns the flights.";
 EN["Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm fehlt oder nicht mit der Ausrüstung verknüpft ist oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus."]="The logbook shows a notice when flights have no glider, a glider not linked to the equipment, or no launch site. “Show” filters the list to these flights, “Hide for today” hides the notice for the day.";
