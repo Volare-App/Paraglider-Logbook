@@ -3127,7 +3127,7 @@ function renderBook(){
   if(gls.length>1)chips.append(sel2(fgMode?"Pilot":"Gleitschirm",[["",fgMode?"Alle Piloten":"Alle Gleitschirme"],...gls.map(x=>[x,x])],"g"));
   if(cs.length>1)chips.append(sel2("Land",[["","Alle Länder"],...cs.map(x=>[x,cName(x)])],"c"));
   const fc=el("input"),fl3=el("label","chip tog"+(bookF.f?" act":""),"");fc.type="checkbox";fc.id="bf_f";fc.checked=bookF.f;fl3.append(fc,"★ nur Favoriten");fc.onchange=()=>{bookF.f=fc.checked;fl3.classList.toggle("act",fc.checked);paint()};
-  if(bookF.x&&!fgMode)chips.append(el("span","chip act",cfT("Gleitschirm oder Startplatz fehlt","Glider or launch site missing")));
+  if(bookF.x&&!fgMode)chips.append(el("span","chip act",cfT("Gleitschirm nicht verknüpft oder Startplatz fehlt","Glider not linked or launch site missing")));
   chips.append(...(fgMode?[]:[sel2("Tandem",[["","Alle Flüge"],["t","Nur Tandem"],["n","Ohne Tandem"]],"t"),ml]),fl3,rb);
   let fdd=null;if(typeof mobQ!=="undefined"&&mobQ.matches){fdd=el("details","bfdd");const sm=el("summary","");fdd.append(sm,chips);bar.append(fdd);fdd.upd=()=>{const n=(bookF.g?1:0)+(bookF.c?1:0)+(bookF.t?1:0)+(bookF.m?1:0)+(bookF.f?1:0);sm.textContent="Filter"+(n?" ("+n+" aktiv)":"")};fdd.upd()}
   B.append(bar,body);
@@ -3226,15 +3226,16 @@ function dupDialog(){
   };
   draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
-const missG=f=>!f.foreign&&!f.noStat&&!gname(f).trim()&&!gear.some(g=>g.kind==="glider"&&g.id===f.gid);
+const missG=f=>!f.foreign&&!f.noStat&&!gear.some(g=>g.kind==="glider"&&g.id===f.gid);
+const missGn=f=>missG(f)&&!gname(f).trim();
 const missS=f=>!f.foreign&&!f.noStat&&!String(f.site||"").trim();
 function missBar(){
   const old=$("#missBar");if(old)old.remove();if(fgMode||view!=="book")return;
   let hid="";try{hid=localStorage.getItem("fb_misshide")||""}catch(e){}
   const today=new Date().toDateString();if(hid===today)return;
-  const nG=flights.filter(missG).length,nS=flights.filter(missS).length;if(!nG&&!nS)return;
+  const nG0=flights.filter(missG).length,nG=flights.filter(missGn).length,nL=nG0-nG,nS=flights.filter(missS).length;if(!nG0&&!nS)return;
   const h=$("#dupBar")||$("#book .sthead");if(!h)return;
-  const parts=[];if(nG)parts.push(cfT("bei "+nG+(nG===1?" Flug":" Flügen")+" fehlt der Gleitschirm","for "+nG+(nG===1?" flight":" flights")+" the glider is missing"));if(nS)parts.push(cfT("bei "+nS+(nS===1?" Flug":" Flügen")+" fehlt der Startplatz","for "+nS+(nS===1?" flight":" flights")+" the launch site is missing"));
+  const parts=[];if(nL)parts.push(cfT("bei "+nL+(nL===1?" Flug":" Flügen")+" ist der Gleitschirm nicht mit der Ausrüstung verknüpft","for "+nL+(nL===1?" flight":" flights")+" the glider is not linked to the equipment"));if(nG)parts.push(cfT("bei "+nG+(nG===1?" Flug":" Flügen")+" fehlt der Gleitschirm","for "+nG+(nG===1?" flight":" flights")+" the glider is missing"));if(nS)parts.push(cfT("bei "+nS+(nS===1?" Flug":" Flügen")+" fehlt der Startplatz","for "+nS+(nS===1?" flight":" flights")+" the launch site is missing"));
   const bar=el("div","dupbar");bar.id="missBar";
   const t=parts.join(cfT(", "," and "));bar.append(el("span","",t.charAt(0).toUpperCase()+t.slice(1)+"."));
   const b1=el("button","ghost sm",cfT("Anzeigen","Show")),b2=el("button","ghost sm",cfT("Heute ausblenden","Hide for today"));b1.type=b2.type="button";
@@ -5570,7 +5571,7 @@ document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok
 const APP_VERSION="11.18",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus.",
+  "Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm fehlt oder nicht mit der Ausrüstung verknüpft ist oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus.",
   "Beim Vergleich doppelter Flüge steht bei jedem Flug, was schon eingetragen ist (Gleitschirm, Gurtzeug, Notschirm, Startplatz, Land, Flugbuddys, Tandem, Notizen, Fotos, Videos, Links). Unterschiede sind hervorgehoben."
 ];
 function infoBlocks(){
@@ -7734,7 +7735,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
-EN["Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus."]="The logbook shows a notice when flights have no glider or launch site. “Show” filters the list to these flights, “Hide for today” hides the notice for the day.";
+EN["Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm fehlt oder nicht mit der Ausrüstung verknüpft ist oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus."]="The logbook shows a notice when flights have no glider, a glider not linked to the equipment, or no launch site. “Show” filters the list to these flights, “Hide for today” hides the notice for the day.";
 EN["Beim Vergleich doppelter Flüge steht bei jedem Flug, was schon eingetragen ist (Gleitschirm, Gurtzeug, Notschirm, Startplatz, Land, Flugbuddys, Tandem, Notizen, Fotos, Videos, Links). Unterschiede sind hervorgehoben."]="When comparing duplicate flights, each flight shows what is already entered (glider, harness, reserve, launch site, country, buddies, tandem, notes, photos, videos, links). Differences are highlighted.";
 EN["Die Erkennung doppelter Flüge im Flugbuch ist grosszügiger: Startzeit bis 10 Minuten, Flugzeit bis 3 Minuten und Startort bis 1 km Unterschied."]="Detection of duplicate flights in the logbook is more generous: start time up to 10 minutes, flight time up to 3 minutes and launch point up to 1 km apart.";
 EN["Wenn du bei einem Flug das Land änderst, fragt das Flugbuch, ob es bei allen anderen Flügen vom selben Startplatz mitgeändert werden soll."]="When you change the country of a flight, the logbook asks whether to change it for all other flights from the same launch site.";
