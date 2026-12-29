@@ -5397,10 +5397,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.8",INFO_V="29.12.2026";
+const APP_VERSION="11.9",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Das Fenster «Löschen» mit dem Knopf «Alle Einträge löschen» ist entfallen. Für ein leeres Flugbuch wählst du einen neuen Flugbuch-Ordner. Flüge und Ausrüstung löschst du einzeln."
+  "Einrichtung und Hilfe: Die Anleitungen für Schreibtisch-Verknüpfung und Launchpad sowie das Kapitel «Tipps» sind entfallen. Neu erklärt «Flugbuch als App speichern», wie du den Link als App speicherst (Computer, Mac, iPhone, Android)."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -5518,11 +5518,14 @@ function infoBlocks(){
       T("Wartung und Notschirm: Anzeigen zu Check und Packen sind nur eine Erinnerung; die Voreinstellungen sind Beispielwerte. Verbindlich sind Hersteller und Behörde. Keine Warnung heisst nicht, dass alles in Ordnung ist.","Maintenance and reserve: check and packing indicators are only reminders; the defaults are examples. Manufacturer and authority rules apply. No warning does not mean everything is fine."),
       T("Keine Gewähr, Nutzung auf eigene Verantwortung. Volaré haftet nicht für Schäden oder Datenverlust, soweit gesetzlich zulässig. Sichern musst du selbst.","No warranty, use at your own risk. Volaré is not liable for damage or data loss as far as legally permitted. Backups are your responsibility."),
       T("Quellen: © OpenTopoMap (CC-BY-SA), © OpenStreetMap-Mitwirkende, SRTM; Open-Meteo.com (CC BY 4.0); Startplätze von ParaglidingEarth.com (CC BY-SA 3.0) und FFVL. XContest ist eine Marke der jeweiligen Inhaber, es besteht keine Verbindung.","Sources: © OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors, SRTM; Open-Meteo.com (CC BY 4.0); launch sites from ParaglidingEarth.com (CC BY-SA 3.0) and FFVL. XContest is a trademark of its owners; there is no affiliation.")]]]],
-  tips:[T("Tipps","Tips"),[
+  app:[T("Flugbuch als App speichern","Save the logbook as an app"),[
+    ["p",T("Du kannst den Link des Flugbuchs als App speichern. Dann öffnest du das Flugbuch mit einem Klick auf das App-Symbol, ohne den Link einzutippen. Die App aktualisiert sich über den Link von selbst, wie das Flugbuch im Browser.","You can save the link of the logbook as an app. Then you open the logbook with one click on the app icon, without typing the link. The app updates itself via the link, just like the logbook in the browser.")],
     ["ul",[
-      T("Karte: Mausrad oder Doppelklick zoomt, Ziehen verschiebt. In 3D drehst du mit der Maus und zoomst mit dem Mausrad.","Map: mouse wheel or double-click zooms, dragging pans. In 3D, rotate with the mouse and zoom with the wheel."),
-      T("Die Rekord-Kacheln kannst du am Griff ⋮⋮ selbst anordnen.","You can reorder the record cards by their ⋮⋮ handle."),
-      T("Basiskarte und Farben stellst du direkt bei der Karte ein.","Base map and colours are set right at the map.")]]]]
+      T("Computer (Chrome oder Edge): Öffne das Flugbuch über den Link. Klicke rechts in der Adresszeile auf das Symbol «Installieren» (oder: Menü ▸ Speichern und teilen ▸ Als App installieren). Das Flugbuch erscheint danach als App im Startmenü (Windows) beziehungsweise im Launchpad (Mac).","Computer (Chrome or Edge): open the logbook via the link. Click the “Install” icon on the right in the address bar (or: menu ▸ Save and share ▸ Install as app). The logbook then appears as an app in the Start menu (Windows) or in Launchpad (Mac)."),
+      T("Mac (Safari): Öffne das Flugbuch über den Link. Wähle Ablage ▸ Zum Dock hinzufügen.","Mac (Safari): open the logbook via the link. Choose File ▸ Add to Dock."),
+      T("iPhone (Safari): Öffne den Link, tippe unten auf das Teilen-Symbol und wähle «Zum Home-Bildschirm».","iPhone (Safari): open the link, tap the share icon at the bottom and choose “Add to Home Screen”."),
+      T("Android (Chrome): Öffne den Link, tippe oben rechts auf das Menü (drei Punkte) und wähle «App installieren» oder «Zum Startbildschirm hinzufügen».","Android (Chrome): open the link, tap the menu (three dots) at the top right and choose “Install app” or “Add to Home screen”.")]],
+    ["p",T("Die App öffnet das Flugbuch über den Link. Geht der Link eines Tages nicht mehr, geht auch die App nicht mehr. Speichere darum zusätzlich die Programm-Datei, siehe [[hLink|Wenn der Link nicht mehr geht]].","The app opens the logbook via the link. If the link stops working one day, the app stops working too. So also save the program file, see [[hLink|If the link stops working]].")]]]
   };
 }
 function infoRender(into,blocks){
@@ -5662,8 +5665,7 @@ function renderHelp(){
   if(dr)infoRender(dr,B.dir);
   if(bk)infoRender(bk,B.bk);
   bot.append(el("h3","hlph",en?"Help and notes":"Hilfe und Hinweise"));
-  [["pages","hPages"],["upd","hUpd"],["link","hLink"],["buddies","hBud"],["internet","hNet"],["accuracy","hAcc"],["notes","hNote"],["tips","hTips"]].forEach(([k,id])=>{bot.append(hlpSec(B[k][0],F(k),false,id))});
-  bot.append(openGuideSec());
+  [["pages","hPages"],["upd","hUpd"],["link","hLink"],["buddies","hBud"],["internet","hNet"],["accuracy","hAcc"],["notes","hNote"],["app","hApp"]].forEach(([k,id])=>{bot.append(hlpSec(B[k][0],F(k),false,id))});
   {const d=el("details","insec"),sm=el("summary","",(en?"What's new in version ":"Neu in Version ")+APP_VERSION),c=el("div","inbody"),u=el("ul");d.id="hNew";CHANGES.forEach(x=>u.append(el("li","",x)));c.append(u);d.append(sm,c);bot.append(d)}
   bot.append(el("p","insub",(en?"By Volaré · Version ":"Hersteller: Volaré · Version ")+APP_VERSION+" · "+(en?"as of ":"Stand: ")+INFO_V));
   bot.querySelectorAll("details").forEach(d=>{if(d.id&&was.has(d.id))d.open=true});
@@ -5680,42 +5682,6 @@ async function logoIco(){
   const d=new DataView(new ArrayBuffer(22));d.setUint16(2,1,true);d.setUint16(4,1,true);d.setUint16(10,1,true);d.setUint16(12,32,true);d.setUint32(14,png.length,true);d.setUint32(18,22,true);
   return new Blob([d.buffer,png],{type:"image/x-icon"});
 }
-async function saveLogo(msg){
-  const say=t=>{if(msg)msg.textContent=t};
-  try{
-    const ico=await logoIco();let inDir=false;
-    if(fm&&dirH){try{const fh=await dirH.getFileHandle("Flugbuch-Logo.ico",{create:true}),w=await fh.createWritable();await w.write(ico);await w.close();inDir=true}catch(e){}}
-    if(!inDir)await(downloads||LOCALDL).save({filename:"Flugbuch-Logo.ico",data:ico});
-    say(inDir?"Logo «Flugbuch-Logo.ico» im Flugbuch-Ordner «"+dirH.name+"» gespeichert.":"Logo «Flugbuch-Logo.ico» gespeichert (Download-Ordner).");return true;
-  }catch(e){say("Das Logo konnte nicht gespeichert werden.");return false}
-}
-/* Anleitung: Verknüpfung auf dem Desktop anlegen (ein Browser kann sie nicht selbst erstellen) */
-function deskGuide(kind){
-  if(kind==="launch")return launchGuide();
-  const ua=navigator.userAgent,win=/Windows/.test(ua),mac=/Macintosh/.test(ua),f=decodeURIComponent((location.pathname.split("/").pop()||"")||fileName()),w=el("div","deskg");
-  const ol=el("ol");
-  const steps=win?["Öffne den Ordner, in dem die Datei «"+f+"» liegt.","Rechtsklick auf die Datei ▸ «Senden an» ▸ «Desktop (Verknüpfung erstellen)».","Damit sie in Chrome startet: Rechtsklick auf die Datei ▸ «Öffnen mit» ▸ «Andere App auswählen» ▸ «Google Chrome» ▸ «Immer». Die Verknüpfung öffnet dann das Flugbuch direkt in Chrome.","Logo: in den «Eigenschaften» auf «Anderes Symbol …» ▸ «Durchsuchen» und die Datei «Flugbuch-Logo.ico» wählen (Button unten)."]
-  :mac?["Wähle die Datei «"+f+"» im Finder.","Damit der Alias in Chrome startet: Datei wählen, «Informationen» öffnen (Cmd+I), bei «Öffnen mit» ▸ «Google Chrome» wählen.","Menü «Ablage» ▸ «Alias erzeugen» und den Alias auf den Schreibtisch ziehen. Ein Klick darauf öffnet das Flugbuch direkt in Chrome.","Logo: «Flugbuch-Logo.ico» öffnen und kopieren (Cmd+C), dann beim Alias «Informationen» (Cmd+I) öffnen, das kleine Symbol oben links anklicken und einsetzen (Cmd+V)."]
-  :["Öffne den Ordner, in dem die Datei «"+f+"» liegt.","Damit sie in Chrome startet: Rechtsklick auf die Datei ▸ «Öffnen mit» ▸ «Google Chrome» (als Standard festlegen).","Rechtsklick auf die Datei ▸ «Verknüpfung erstellen» und diese auf den Desktop ziehen.","Logo: über die Eigenschaften der Verknüpfung die Datei «Flugbuch-Logo.ico» als Symbol wählen."];
-  steps.forEach(t=>ol.append(el("li","",t)));
-  const b=el("button","","Logo (ICO) im Flugbuch-Ordner speichern"),m=el("p","dmsg");b.type="button";b.onclick=()=>saveLogo(m);m.style.cssText="margin:8px 0 0;font-size:.9rem";
-  w.append(ol,b,m);return w;
-}
-/* Mac: Programm für das Launchpad mit Automator (Befehl mit echtem Pfad zum Kopieren) */
-function launchGuide(){
-  const d=el("div","deskg");
-  const fp=location.protocol==="file:"?decodeURIComponent(location.pathname):"/Pfad/zu/"+fileName();
-  const cmd='open -a "Google Chrome" "'+fp.replace(/(["\\$`])/g,"\\$1")+'"';
-  const ol=el("ol");
-  ["Öffne «Automator» (Cmd+Leertaste, «Automator» eintippen, Enter) und wähle «Neues Dokument» ▸ «Programm».","Suche links oben nach «Shell-Skript ausführen» und füge die Aktion mit Doppelklick ein.","Lösche den Text im Feld (cat) und füge diesen Befehl ein (Cmd+V):"].forEach(t=>ol.append(el("li","",t)));
-  const pre=el("pre","",cmd),cb=el("button","","Befehl kopieren"),cm=el("span","");cb.type="button";
-  pre.style.cssText="margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.15);white-space:pre-wrap;word-break:break-all;font-size:.85rem";
-  cb.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(cmd);ok=true}catch(e){try{const t=el("textarea");t.value=cmd;document.body.append(t);t.select();ok=document.execCommand("copy");t.remove()}catch(e2){}}cm.textContent=ok?" Kopiert.":" Kopieren nicht möglich, markiere den Befehl und kopiere ihn mit Cmd+C."};
-  ol.lastChild.append(pre,cb,cm);
-  ["Sichere mit Cmd+S unter dem Namen «Flugbuch» im Ordner «Programme». Danach erscheint das Programm im Launchpad (falls nicht, Launchpad schliessen und neu öffnen).","Beim ersten Start fragt der Mac evtl. nach einer Erlaubnis. Bestätige sie.","Logo: «Flugbuch-Logo.ico» öffnen und kopieren (Cmd+C), dann beim Programm «Flugbuch» im Ordner «Programme» «Informationen» (Cmd+I) öffnen, das kleine Symbol oben links anklicken und einsetzen (Cmd+V).","Wenn du die Flugbuch-Datei verschiebst oder umbenennst (zum Beispiel nach einem Update), passe den Befehl an: Rechtsklick auf das Programm ▸ «Mit Automator öffnen»."].forEach(t=>ol.append(el("li","",t)));
-  const b=el("button","","Logo (ICO) im Flugbuch-Ordner speichern"),m=el("p","dmsg");b.type="button";b.onclick=()=>saveLogo(m);m.style.cssText="margin:8px 0 0;font-size:.9rem";
-  d.append(ol,b,m);return d;
-}
 const isChrome=()=>/Chrome\//.test(navigator.userAgent)&&!/OPR\/|Firefox\//.test(navigator.userAgent);
 const accessNote=()=>{const p=el("p","accessnote"),b=el("strong","","Wichtig: Wenn Chrome nach dem Zugriff auf den Ordner fragt, wähle «Bei jedem Besuch zulassen» bzw. «Zugriff erlauben».");p.append(b,el("span","",' Ohne diese Erlaubnis kann das Flugbuch deine Flüge nicht speichern.'));p.style.cssText="margin:10px 0;padding:10px 14px;border-radius:10px;background:rgba(43,93,79,.12);border-left:6px solid #2b5d4f";return p};
 const chromeNote=()=>{if(isChrome()&&canDir)return document.createDocumentFragment();const p=el("p","chromenote"),b=el("strong","","Das Flugbuch funktioniert nur mit Google Chrome am Computer.");p.append(b,el("span",""," Microsoft Edge geht ebenfalls. Safari, Firefox und Mobilgeräte werden nicht unterstützt."));p.style.cssText="margin:10px 0;padding:10px 14px;border-radius:10px;background:rgba(217,142,4,.14);border-left:6px solid #d98e04";return p};
@@ -5730,30 +5696,16 @@ function startOverlay(){const ov=el("div","ovl"),box=el("div","dlg wide");ov.sty
 function folderGuide(){const d=el("details","chromeg");d.append(el("summary","","Chrome fragt nach Zugriff?"));
   d.append(el("p","sub","Wenn Chrome fragt «Auf Dateien zugreifen?» oder «Änderungen speichern?», wähle «Bei jedem Besuch zulassen» (und nicht nur «Dieses Mal»)."));return d}
 /* Overlay bleibt, bis ein Flugbuch-Ordner aktiv ist */
-function waitFolder(ov){const iv=setInterval(()=>{if(fm){clearInterval(iv);ov.remove();let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)deskOffer()}},400)}
+function waitFolder(ov){const iv=setInterval(()=>{if(fm){clearInterval(iv);ov.remove();let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)appHint()}},400)}
 const isMac=()=>/Macintosh/.test(navigator.userAgent);
-const openPref=()=>{try{return localStorage.getItem("fb_open")||""}catch(e){return""}};
-function deskOffer(){
-  const{ov,box}=startOverlay();ov.style.zIndex=100;
-  const fin=()=>{const row=el("div","dlgbtn"),ok=el("button","yes","Fertig");ok.type="button";ok.onclick=()=>ov.remove();row.append(ok);box.append(row)};
-  if(!isMac()){box.append(el("h2","","Verknüpfung auf dem Desktop anlegen"),el("p","","Dein Flugbuch-Ordner ist bereit. So legst du eine Verknüpfung zum Flugbuch auf den Desktop (die Anleitung findest du später auch unter «Einstellungen» ▸ «Daten und Info»):"),deskGuide());fin();return}
-  box.append(el("h2","","Wie öffnest du das Flugbuch künftig?"),el("p","","Dein Flugbuch-Ordner ist bereit. Wähle, ob du das Flugbuch künftig lieber über den Schreibtisch oder über das Launchpad startest. Die Anleitung dazu findest du später auch unter «Einstellungen» ▸ «Daten und Info»."));
-  const row=el("div","dlgbtn");
-  [["desk","Über den Schreibtisch"],["launch","Über das Launchpad"]].forEach(([k,t])=>{const b=el("button","yes",t);b.type="button";b.onclick=()=>{try{localStorage.setItem("fb_open",k)}catch(e){}box.textContent="";box.append(el("h2","",k==="desk"?"Alias auf dem Schreibtisch anlegen":"Flugbuch im Launchpad anzeigen"),deskGuide(k));fin()};row.append(b)});
-  const no=el("button","","Weder noch");no.type="button";no.onclick=()=>ov.remove();row.append(no);box.append(row);
+/* Hinweis am Ende der Einrichtung: Flugbuch als App speichern */
+function appHint(){
+  const en=prefs.lang==="en",{ov,box}=startOverlay();ov.style.zIndex=100;
+  box.append(el("h2","",en?"Tip: save the logbook as an app":"Tipp: Flugbuch als App speichern"),el("p","",en?"Your logbook folder is ready. You can save the link of the logbook as an app and open it with one click.":"Dein Flugbuch-Ordner ist bereit. Du kannst den Link des Flugbuchs als App speichern und es dann mit einem Klick öffnen."));
+  const row=el("div","dlgbtn"),g=el("button","",en?"Show instructions":"Anleitung ansehen"),ok=el("button","yes",en?"Done":"Fertig");g.type=ok.type="button";
+  g.onclick=()=>{ov.remove();setView("data");setTimeout(()=>hlpGo("hApp"),300)};ok.onclick=()=>ov.remove();
+  row.append(g,ok);box.append(row);
 }
-/* Info-Seite: Schreibtisch und Launchpad (Mac) bzw. Desktop-Verknüpfung gleichwertig */
-function openGuideSec(){
-  const d=el("details","insec"),c=el("div","inbody");
-  if(!isMac()){d.append(el("summary","","Verknüpfung auf dem Desktop anlegen"));c.append(deskGuide())}
-  else{
-    d.append(el("summary","","Flugbuch vom Schreibtisch oder aus dem Launchpad öffnen"));
-    c.append(el("p","","Starte das Flugbuch mit einem Klick, entweder über einen Alias auf dem Schreibtisch oder über das Launchpad. Wähle, was dir lieber ist:"));
-    [["desk","Über den Schreibtisch (Alias)"],["launch","Über das Launchpad (Programm)"]].forEach(([k,t])=>{const x=el("details","chromeg");if(openPref()===k)x.open=true;x.append(el("summary","",t),deskGuide(k));c.append(x)});
-  }
-  d.append(c);return d;
-}
-
 function setupPage(ov,box){
   box.textContent="";box.classList.add("setup");
   box.append(langRow(),el("h2","","Erste Schritte"),chromeNote(),el("p","","Das Flugbuch ist dein persönliches Gleitschirm-Flugbuch von Volaré: eine einzelne Datei, ohne Installation. Das Programm speichert deine Flüge automatisch in einem Flugbuch-Ordner auf dem Computer oder in OneDrive."));
@@ -7412,7 +7364,7 @@ function wizard(o){
     const row=el("div","dlgbtn"),bk=el("button","",L("Zurück","Back"));bk.type="button";
     bk.onclick=()=>{if(poll){clearInterval(poll);poll=null}if(i>0)i--;else route="";render()};row.append(bk);
     if(cur.alt){const a=el("button","",cur.alt[0]);a.type="button";a.onclick=cur.alt[1];row.append(a)}
-    if(cur.fin){const f=el("button","yes",L("Fertig","Finish"));f.type="button";f.onclick=()=>{const par=o.parent;close();if(route==="dir"&&fm){let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)deskOffer()}};row.append(f)}
+    if(cur.fin){const f=el("button","yes",L("Fertig","Finish"));f.type="button";f.onclick=()=>{const par=o.parent;close();if(route==="dir"&&fm){let seen=false;try{seen=localStorage.getItem("fb_welcome")==="1";localStorage.setItem("fb_welcome","1")}catch(e){}setView("dash");if(!seen)appHint()}};row.append(f)}
     else if(!cur.hideNext){const nx=el("button","yes",L("Weiter","Next"));nx.type="button";nx.disabled=cur.need?!cur.need():false;nx.onclick=()=>{i++;render()};row.append(nx)}
     box.append(row);
   }
@@ -7542,6 +7494,7 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Einrichtung und Hilfe: Die Anleitungen für Schreibtisch-Verknüpfung und Launchpad sowie das Kapitel «Tipps» sind entfallen. Neu erklärt «Flugbuch als App speichern», wie du den Link als App speicherst (Computer, Mac, iPhone, Android)."]="Setup and help: the instructions for desktop shortcut and Launchpad and the “Tips” chapter are gone. The new “Save the logbook as an app” explains how to save the link as an app (computer, Mac, iPhone, Android).";
 EN["Das Fenster «Löschen» mit dem Knopf «Alle Einträge löschen» ist entfallen. Für ein leeres Flugbuch wählst du einen neuen Flugbuch-Ordner. Flüge und Ausrüstung löschst du einzeln."]="The “Delete” window with the button “Delete all entries” is gone. For an empty logbook choose a new logbook folder. You delete flights and equipment one by one.";
 EN["Das Fenster «Daten pflegen» mit den Knöpfen «Wetter und Gelände für alle Flüge abrufen» und «Alle Flüge neu auswerten» ist entfallen. Das Flugbuch wertet Flüge mit veralteten Werten beim Start und beim Öffnen eines Flugs selbst neu aus."]="The “Maintain data” window with the buttons “Fetch weather and terrain for all flights” and “Re-evaluate all flights” is gone. The logbook re-evaluates flights with outdated values by itself at start and when you open a flight.";
 EN["Startplatz: Das Flugbuch setzt bekannte Startplätze nur noch bis 100 m Abstand selbst. Bis 1 km und bei Vorschlägen aus den Listen von FFVL und ParaglidingEarth fragt es nach. Ein bestätigter Vorschlag gilt danach wie ein eigener Startplatz."]="Launch site: the logbook now only sets known launch sites by itself up to 100 m away. Up to 1 km and for suggestions from the FFVL and ParaglidingEarth lists it asks you. A confirmed suggestion then counts as your own launch site.";
