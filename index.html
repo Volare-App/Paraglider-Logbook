@@ -339,7 +339,6 @@ details.gcard>summary{display:grid;grid-template-columns:1.2em minmax(0,1fr) aut
 details.gcard>summary::before{grid-column:1;grid-row:1/3;align-self:center}details.gcard>summary .gico{display:none}details.gcard>summary .gt{grid-column:2;grid-row:1;font-size:1rem;font-weight:500}details.gcard>summary .gb{grid-column:3;grid-row:1}details.gcard>summary .gm{grid-column:2/4;grid-row:2}
 details.gcard>.gbody{padding:10px 0 16px 1.4em;border-bottom:1px solid var(--line)}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}.gacts>.danger,.gcard .gacts .danger{margin-top:0!important;align-self:center}
-.selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:560px){details.gcard>summary{grid-template-columns:1.2em minmax(0,1fr)}details.gcard>summary .gb{grid-column:2;grid-row:3;justify-self:start}details.gcard>summary .gm{grid-column:2;grid-row:2}}
 .gtile{flex-direction:row;align-items:center;gap:10px 12px;border-radius:14px}.gtile .gico{width:40px;height:40px}.gtile .tx{display:flex;flex-direction:column;line-height:1.15}
 .gsech h3{display:flex;align-items:center;gap:10px}.gsech .gico{width:34px;height:34px;border-radius:10px}.gsech .gico svg{width:24px;height:24px}
@@ -744,6 +743,23 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 .gsv .gc-date{width:10.2rem}.gsv .gc-cost{width:5.6rem}.gsv .gc-cost input{text-align:right}.gsv .gc-type{width:7.8rem}.gsv .gc-by{width:9rem}.gsv .gc-x{width:2.6rem}
 .gsv textarea{resize:none;overflow:hidden;line-height:1.35;min-height:2.3em;font-family:inherit;padding:6px 8px}
 @media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){.importbar button{font-size:.85rem}.bfilter input[type=search]{font-size:.85rem}.mrow .mfsx{display:none!important}}
+/* Design vereinheitlicht (11.14) */
+#book .sthead h2,#gear .sthead h2,#data .sthead h2,#info .sthead h2,#prefs .sthead h2{margin:0;font-family:"Barlow Condensed","Instrument Sans",system-ui,sans-serif;font-size:1.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.15}
+#book .sthead h2::after,#gear .sthead h2::after,#data .sthead h2::after,#info .sthead h2::after,#prefs .sthead h2::after{content:"";display:block;width:46px;height:3px;border-radius:2px;background:var(--hl);margin-top:8px}
+#gear .sthead h2{font-size:1.45rem}
+#prefs h3,.gsech h3{display:flex;align-items:center;gap:10px;font-size:1.05rem}#prefs h3::before,.gsech h3::before{content:"";flex:none;width:4px;height:1.1em;border-radius:2px;background:var(--accent)}.gsech .gico{display:none}
+.gtiles,.gsec,.gtools,.gcostsec,.duebox,.infobox,.dsec{max-width:none}
+.insec{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;overflow:visible}.insec summary{padding:10px 4px;font-weight:500}.insec summary:before{color:var(--muted)}.insec summary:hover{background:var(--hover,rgba(43,93,82,.08))}.insec[open] summary{border-bottom:0;background:none}.insec .inbody{padding:4px 4px 16px 1.4em}
+.gtools{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;background:none}.gtools>summary{padding:10px 4px}.gtools[open]{padding-bottom:12px}
+.tiles.rec .tile{border-top-color:var(--accent)}
+.wzbig{display:inline-block;width:auto;padding:8px 20px;border-radius:999px;margin:12px 8px 4px 0}
+select,input[type=text],input[type=number],input[type=date],input[type=time],input[type=url],input[type=email],input[type=password],.gcard input:not([type=checkbox]):not([type=radio]),.gcard select,#prefs input:not([type=checkbox]):not([type=radio]),#prefs select,.sthead select{border-radius:999px}
+input[type=text],input[type=number],input[type=date],input[type=url],input[type=email],input[type=password],.gcard input:not([type=checkbox]):not([type=radio]){padding-left:14px;padding-right:14px}
+select,#prefs select,.gcard select,.sthead select{padding-left:14px;text-overflow:ellipsis}
+#prefs .gfields{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;height:16px!important;min-width:16px;margin:0;flex:none;vertical-align:middle}.gcard .gchk{align-items:flex-start;padding-bottom:0}.gcard .gchk input[type=checkbox]{margin-top:4px}.gcard .gchk label{line-height:24px}#f_gid{border-radius:999px;padding-left:14px}
+.player.dupon:not(.psfs) .pfol:not(.pfk){display:none}.player.psfs .optb{display:none}.maptop .mrow label.opt,.maptop .mrow .v3side label.opt,.maptop .mrow .pdup{display:inline-flex;align-items:center;gap:7px;height:24px;line-height:1.2;margin:0;padding:0}.maptop .mrow input[type=checkbox]{margin:0}.pdup[hidden]{display:none!important}
+.selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -2540,11 +2556,14 @@ function renderDetail(){
       PLAYS=()=>({id:f.id,cur,playing:!!ps._playing,spd,fol:fc.checked});
       const fu=el("label","pfol"),fuc=el("input");fuc.type="checkbox";fuc.id="f_pfut";fuc.checked=hideFut;fu.htmlFor=fuc.id;fu.append(fuc," Zukunft ausblenden");fu.title="Der Teil des Tracks, der noch vor der Marke liegt, wird in Karte und 3D-Ansicht ausgeblendet";
       fuc.onchange=()=>{hideFut=fuc.checked;try{localStorage.setItem("fb_pfut",hideFut?"1":"0")}catch(e){}if(typeof mmark==="function")mmark();else if(v3.draw)v3.draw()};
-      bar.append(pb,rs,jb,sl,tl,sp,fl2,fu);MAP._top.append(bar);MAP._bar=bar;folVis();
+      bar.append(pb,rs,jb,sl,tl,sp,fl2,fu);MAP._top.append(bar);MAP._bar=bar;MAP._fl=[fl2,fu];folVis();
       {const kp=KEEPP;KEEPP=null;if(kp&&kp.id===f.id){fc.checked=kp.fol!==false;if(kp.spd){spd=kp.spd;sp.value=String(spd)}if(kp.cur!=null&&(kp.playing||kp.cur!==playWin(f)[0])){cur=kp.cur;requestAnimationFrame(()=>{apply();if(kp.playing)play()})}}}
     }
     {const gM=grpBox("Markierungen","m",false,true),gB=grpBox("Buddys","b",true);
       MAP._mrow.insertBefore(opts,MAP._ob);
+      /* Desktop: «Pilot folgen» und «Zukunft ausblenden» stehen oben bei Gipfel, Orte …; «Optionen» rutscht in die Abspielzeile */
+      if(!mobQ.matches&&MAP._fl&&MAP._bar){const mkDup=orig=>{const oc=orig.querySelector("input"),l=el("label","opt pdup"),c=el("input");c.type="checkbox";c.checked=oc.checked;l.append(c,orig.textContent);l.title=orig.title;l.hidden=orig.hidden;c.onchange=()=>{oc.checked=c.checked;oc.dispatchEvent(new Event("change"))};oc.addEventListener("change",()=>{c.checked=oc.checked});new MutationObserver(()=>{l.hidden=orig.hidden}).observe(orig,{attributes:true,attributeFilter:["hidden"]});return l};
+        for(const o of MAP._fl)MAP._mrow.insertBefore(mkDup(o),MAP._ob);MAP._bar.classList.add("dupon");MAP._bar.append(MAP._ob)}
       if(mk.children.length){if(!hasTh&&f.thermal>0||noExt||!f.tb)mk.title="Für einzelne Markierungen fehlt der Streckenverlauf: Flug einmal mit der Original-IGC öffnen.";gM.body.append(mk);mR.append(gM.box)}
       if(mR._g3)mR.append(mR._g3);
       if(fixP){const r=el("div","fxrow"),ib=el("button","infob","i");ib.type="button";ib.title="Info";ib.setAttribute("aria-label","Info anzeigen");ib.style.margin="0";ib.onclick=e=>{e.preventDefault();e.stopPropagation();const w=el("div"),q=el("p","infotxt");q.style.cssText="line-height:1.5;font-size:.95rem";q.textContent=fixP.textContent;w.append(q);dlg("Info",w,[{t:"Schliessen",cls:"yes"}])};r.append(ib,el("span","",prefs.lang==="en"?"Measurement errors ("+f.fix+")":"Messfehler ("+f.fix+")"));mR.prepend(r)}
@@ -5438,12 +5457,12 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.13",INFO_V="29.12.2026";
+const APP_VERSION="11.14",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Optionen-Knopf in der Karten- und 3D-Ansicht neu gestaltet: mit Symbol und Pfeil, damit klar ist, dass rechts neben der Karte ein Bereich auf- und zugeht.",
-  "Ausrüstung: Gleitschirme, Gurtzeuge und Notschirme sind jetzt schlichte aufklappbare Zeilen wie in der Statistik, ohne Kästchen.",
-  "Flugbuch: Wenn du mehrere Flüge auswählst, kannst du sie unter «Tandem» auf einmal als Tandemflug setzen und den Passagier eintragen, oder das Tandem wieder entfernen. Die Auswahlfelder für Gleitschirm, Gurtzeug und Notschirm in dieser Leiste haben jetzt das gleiche runde Design wie die Filter im Flugbuch."
+  "Design vereinheitlicht: gleiche Seitentitel und Zwischentitel auf allen Seiten, alle Auswahlfelder und Eingabefelder rund, aufklappbare Bereiche unter «Daten und Info» und «Werkzeuge und Standardwerte» als schlichte Zeilen, gleiche Breite auf allen Seiten, grüner Rand bei allen Kacheln.",
+  "Auswahlhaken und -punkte sind überall grün und stehen auf einer Linie mit ihrem Text.",
+  "Karte und 3D-Ansicht: «Pilot folgen» und «Zukunft ausblenden» stehen jetzt oben in der Zeile bei «Gipfel», «Orte», «Wertungslinie» und «Vario». «Optionen» steht dafür rechts in der Abspielzeile."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7560,6 +7579,9 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Karte und 3D-Ansicht: «Pilot folgen» und «Zukunft ausblenden» stehen jetzt oben in der Zeile bei «Gipfel», «Orte», «Wertungslinie» und «Vario». «Optionen» steht dafür rechts in der Abspielzeile."]="Map and 3D view: “Follow pilot” and “Hide future” are now in the top row next to “Peaks”, “Places”, “Scoring line” and “Vario”. “Options” is now at the right of the playback row.";
+EN["Design vereinheitlicht: gleiche Seitentitel und Zwischentitel auf allen Seiten, alle Auswahlfelder und Eingabefelder rund, aufklappbare Bereiche unter «Daten und Info» und «Werkzeuge und Standardwerte» als schlichte Zeilen, gleiche Breite auf allen Seiten, grüner Rand bei allen Kacheln."]="Design made consistent: same page titles and section titles on all pages, all selection and input fields rounded, expandable areas under “Data and info” and “Tools and defaults” as plain rows, same width on all pages, green edge on all tiles.";
+EN["Auswahlhaken und -punkte sind überall grün und stehen auf einer Linie mit ihrem Text."]="Checkmarks and radio buttons are green everywhere and line up with their text.";
 EN["Optionen-Knopf in der Karten- und 3D-Ansicht neu gestaltet: mit Symbol und Pfeil, damit klar ist, dass rechts neben der Karte ein Bereich auf- und zugeht."]="Options button in the map and 3D view redesigned with an icon and an arrow, so it is clear that a panel opens and closes beside the map.";
 EN["Ausrüstung: Gleitschirme, Gurtzeuge und Notschirme sind jetzt schlichte aufklappbare Zeilen wie in der Statistik, ohne Kästchen."]="Equipment: gliders, harnesses and reserves are now plain expandable rows like in the statistics, without boxes.";
 EN["Flugbuch: Wenn du mehrere Flüge auswählst, kannst du sie unter «Tandem» auf einmal als Tandemflug setzen und den Passagier eintragen, oder das Tandem wieder entfernen. Die Auswahlfelder für Gleitschirm, Gurtzeug und Notschirm in dieser Leiste haben jetzt das gleiche runde Design wie die Filter im Flugbuch."]="Logbook: when you select several flights, you can set them as tandem flights in one go under “Tandem” and enter the passenger, or remove the tandem flag again. The selection fields for glider, harness and reserve in this bar now have the same rounded design as the filters in the logbook.";
