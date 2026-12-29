@@ -761,7 +761,7 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
 .player.dupon:not(.psfs) .pfol:not(.pfk){display:none}.player.psfs .optb{display:none}.maptop .mrow label.opt,.maptop .mrow .v3side label.opt,.maptop .mrow .pdup{display:inline-flex;align-items:center;gap:7px;height:24px;line-height:1.2;margin:0;padding:0}.maptop .mrow input[type=checkbox]{margin:0}.pdup[hidden]{display:none!important}
 .player.dupon input[type=range]{flex:1 1 0;max-width:460px}.player.dupon .optb{margin-left:auto;padding:2px 12px 2px 9px;font-size:.85rem;line-height:1.2;gap:6px}.player .optb svg{width:17px;height:13px}.player.dupon>select{order:1}.player.dupon .ptime{order:2}.player.dupon .optb.ghost.sm{order:3;padding:0 12px 0 9px;min-height:0;height:26px;box-sizing:border-box}
 @media(min-width:801px){.fields.fgrid>.fcol{display:contents}.fgrid .fa{grid-column:1}.fgrid .fb{grid-column:2}.fgrid .r1{grid-row:1}.fgrid .r2{grid-row:2}.fgrid .r3{grid-row:3}.fgrid .r4{grid-row:4}.fgrid .tblock .tandemrow{min-height:38px;display:flex;align-items:center;margin:0}.fgrid .tblock>label{font-size:.85rem;font-weight:400;color:var(--muted)}}
-.dupbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:8px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar{margin:0 0 12px;padding:10px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar p{margin:0 0 8px}.prevbar .gacts{margin:0}
+.dupf{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.85rem;margin-top:6px}.dupf .k{color:var(--muted)}.dupf .dd{font-weight:600;background:var(--sel);border-radius:4px;padding:0 4px;color:var(--ink)}.dupbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:8px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar{margin:0 0 12px;padding:10px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar p{margin:0 0 8px}.prevbar .gacts{margin:0}
 .duprow{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.dupc{display:flex;flex-direction:column;gap:3px;min-width:0}.dupa{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dupk{grid-column:1/-1;justify-self:start}@media(max-width:600px){.duprow{grid-template-columns:1fr}}
 .selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
@@ -3102,7 +3102,7 @@ function bookSelBar(L,sb){
   const gDel=el("div","selg seld");gDel.append(el("span","sgl",en?"Remove":"Entfernen"),dl);
   sb.append(top,...[gSite,gGear,gTan,gDel].filter(Boolean));
 }
-const bookF={q:"",g:"",c:"",t:"",m:false,f:false};
+const bookF={q:"",g:"",c:"",t:"",m:false,f:false,x:""};
 const bookHay=f=>[f.site,f.fpilot,f.notes,f.guest,(f.buddies||[]).join(" "),gname(f),f.country?cName(f.country):"",fDate(f.ts),f.tandem?"tandem":"",(f.links||[]).map(l=>l.url).join(" "),(f.media||[]).map(m=>m.name).join(" "),(f.videos||[]).map(v=>v.name).join(" ")].join(" ").toLowerCase();
 function renderBook(){
   const B=$("#book");B.textContent="";
@@ -3121,20 +3121,21 @@ function renderBook(){
   const sel2=(lab,opts,key)=>{const w=el("label","chip"),q=el("select");q.setAttribute("aria-label",lab);opts.forEach(([v,t])=>{const o=el("option","",t);o.value=v;if(v===bookF[key])o.selected=true;q.append(o)});q.onchange=()=>{bookF[key]=q.value;w.classList.toggle("act",!!q.value);paint()};w.classList.toggle("act",!!bookF[key]);w.append(el("span","cl",lab),q);return w};
   const mc=el("input"),ml=el("label","chip tog"+(bookF.m?" act":""),"");mc.type="checkbox";mc.id="bf_m";mc.checked=bookF.m;ml.append(mc,"📷 mit Foto, Video oder Link");mc.onchange=()=>{bookF.m=mc.checked;ml.classList.toggle("act",mc.checked);paint()};
   const rb=el("button","chip rst","✕ Zurücksetzen");rb.type="button";
-  rb.onclick=()=>{Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false});renderBook()};
+  rb.onclick=()=>{Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false,x:""});renderBook()};
   let tm=0;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{bookF.q=qi.value;paint()},180)};
   const sw=el("div","bsearch");sw.append(qi);bar.append(sw);const chips=el("div","bchips");bar.append(chips);
   if(gls.length>1)chips.append(sel2(fgMode?"Pilot":"Gleitschirm",[["",fgMode?"Alle Piloten":"Alle Gleitschirme"],...gls.map(x=>[x,x])],"g"));
   if(cs.length>1)chips.append(sel2("Land",[["","Alle Länder"],...cs.map(x=>[x,cName(x)])],"c"));
   const fc=el("input"),fl3=el("label","chip tog"+(bookF.f?" act":""),"");fc.type="checkbox";fc.id="bf_f";fc.checked=bookF.f;fl3.append(fc,"★ nur Favoriten");fc.onchange=()=>{bookF.f=fc.checked;fl3.classList.toggle("act",fc.checked);paint()};
+  if(bookF.x&&!fgMode)chips.append(el("span","chip act",cfT("Gleitschirm oder Startplatz fehlt","Glider or launch site missing")));
   chips.append(...(fgMode?[]:[sel2("Tandem",[["","Alle Flüge"],["t","Nur Tandem"],["n","Ohne Tandem"]],"t"),ml]),fl3,rb);
   let fdd=null;if(typeof mobQ!=="undefined"&&mobQ.matches){fdd=el("details","bfdd");const sm=el("summary","");fdd.append(sm,chips);bar.append(fdd);fdd.upd=()=>{const n=(bookF.g?1:0)+(bookF.c?1:0)+(bookF.t?1:0)+(bookF.m?1:0)+(bookF.f?1:0);sm.textContent="Filter"+(n?" ("+n+" aktiv)":"")};fdd.upd()}
   B.append(bar,body);
-  const filt=()=>{const q=bookF.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return L0.filter(f=>(!bookF.g||gvF(f)===bookF.g)&&(!bookF.c||f.country===bookF.c)&&(!bookF.t||(bookF.t==="t"?!!f.tandem:!f.tandem))&&(!bookF.f||f.fav)&&(!bookF.m||(f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length))&&(!q.length||(h=>q.every(w=>h.includes(w)))(bookHay(f))))};
+  const filt=()=>{const q=bookF.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return L0.filter(f=>(!bookF.g||gvF(f)===bookF.g)&&(!bookF.c||f.country===bookF.c)&&(!bookF.t||(bookF.t==="t"?!!f.tandem:!f.tandem))&&(!bookF.f||f.fav)&&(!bookF.x||missG(f)||missS(f))&&(!bookF.m||(f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length))&&(!q.length||(h=>q.every(w=>h.includes(w)))(bookHay(f))))};
   const paint=()=>{
     body.textContent="";const L=filt(),on=L.length!==L0.length;
     cnt.textContent=(on?L.length+" von "+L0.length:L.length)+" Flüge · "+fDur(L.reduce((a,f)=>a+f.dur,0))+" · "+km(L.reduce((a,f)=>a+dsc(f),0));
-    rb.hidden=!(bookF.q||bookF.g||bookF.c||bookF.t||bookF.m||bookF.f);if(fdd)fdd.upd();
+    rb.hidden=!(bookF.q||bookF.g||bookF.c||bookF.t||bookF.m||bookF.f||bookF.x);if(fdd)fdd.upd();
     if(!L.length){body.append(el("p","sub","Keine Flüge passen zu Suche und Filtern."));return}
     {const dt=el("details","allmapbox"),sm=el("summary","wxsum");try{dt.open=localStorage.getItem("fb_amo")!=="0"}catch(e){}
       sm.append(el("h3","","Karte "+(on?"der gefundenen Flüge":bookYear==="all"?"aller Flüge":"der Flüge "+bookYear)));dt.append(sm,buildAllMap(L));
@@ -3207,10 +3208,11 @@ function dupDialog(){
     if(!P.length){wrap.append(el("p","",cfT("Keine möglichen doppelten Flüge gefunden. Geprüft wurden alle "+flights.filter(f=>!f.foreign).length+" Flüge im Flugbuch.","No possible duplicate flights found. All "+flights.filter(f=>!f.foreign).length+" flights in the logbook were checked.")));return}
     wrap.append(el("p","sub",cfT("Zwei Flüge gelten als möglicherweise doppelt, wenn die Startzeiten höchstens 10 Minuten, die Flugzeiten höchstens 3 Minuten und die Startorte höchstens 1 km auseinander liegen. Bei von Hand erfassten Flügen zählen der Tag und die Flugzeit.","Two flights are possible duplicates if start time, flight time and launch point are almost the same. For manually entered flights the day and flight time count.")));
     P.forEach(([a,b])=>{
-      const r=el("div","duprow");
+      const r=el("div","duprow"),FA=dupFacts(a),FB=dupFacts(b);
       [a,b].forEach(f=>{
         const c=el("div","dupc"),nM=(f.media||[]).length,nV=(f.videos||[]).length;
         c.append(el("b","",fDT(f)),el("span","",(f.site||cfT("Ohne Startplatz","No launch site"))+" · "+fDur(f.dur)+(f.max!=null?" · "+Math.round(f.max)+" m":"")),el("small","sub",(f.manual?cfT("von Hand erfasst","entered manually"):(f.name||""))+(nM?" · "+nM+" "+cfT("Foto(s)","photo(s)"):"")+(nV?" · "+nV+" "+cfT("Video(s)","video(s)"):"")+(f.notes?" · "+cfT("mit Notiz","with note"):"")));
+        {const my=f===a?FA:FB,ot=f===a?FB:FA,tb=el("div","dupf");my.forEach(([k,v],i)=>{const df=v!==ot[i][1]?" dd":"";tb.append(el("span","k"+df,k),el("span","v"+df,v))});c.append(tb)}
         const ac=el("div","dupa"),v=el("button","ghost sm",cfT("Ansehen","View")),d=el("button","danger sm",cfT("Diesen löschen","Delete this one"));v.type=d.type="button";
         v.onclick=()=>{closeD();sel=f.id;goFlight()};
         d.onclick=async()=>{
@@ -3224,13 +3226,35 @@ function dupDialog(){
   };
   draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
+const missG=f=>!f.foreign&&!f.noStat&&!gear.some(g=>g.kind==="glider"&&g.id===f.gid);
+const missS=f=>!f.foreign&&!f.noStat&&!String(f.site||"").trim();
+function missBar(){
+  const old=$("#missBar");if(old)old.remove();if(fgMode||view!=="book")return;
+  let hid="";try{hid=localStorage.getItem("fb_misshide")||""}catch(e){}
+  const today=new Date().toDateString();if(hid===today)return;
+  const nG=flights.filter(missG).length,nS=flights.filter(missS).length;if(!nG&&!nS)return;
+  const h=$("#dupBar")||$("#book .sthead");if(!h)return;
+  const parts=[];if(nG)parts.push(cfT("bei "+nG+(nG===1?" Flug":" Flügen")+" fehlt der Gleitschirm","for "+nG+(nG===1?" flight":" flights")+" the glider is missing"));if(nS)parts.push(cfT("bei "+nS+(nS===1?" Flug":" Flügen")+" fehlt der Startplatz","for "+nS+(nS===1?" flight":" flights")+" the launch site is missing"));
+  const bar=el("div","dupbar");bar.id="missBar";
+  const t=parts.join(cfT(", "," and "));bar.append(el("span","",t.charAt(0).toUpperCase()+t.slice(1)+"."));
+  const b1=el("button","ghost sm",cfT("Anzeigen","Show")),b2=el("button","ghost sm",cfT("Heute ausblenden","Hide for today"));b1.type=b2.type="button";
+  b1.onclick=()=>{Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false,x:"gs"});renderBook()};
+  b2.onclick=()=>{try{localStorage.setItem("fb_misshide",today)}catch(e){}bar.remove()};
+  bar.append(b1,b2);h.after(bar);
+}
+function dupFacts(f){
+  const nm=id=>{const g=gear.find(x=>x.id===id);return g?gTitle(g):""},d="–";
+  return[[cfT("Gleitschirm","Glider"),gname(f)||d],[cfT("Gurtzeug","Harness"),nm(f.hid)||d],[cfT("Notschirm","Reserve"),nm(f.rid)||d],[cfT("Startplatz","Launch site"),(f.site||"").trim()||d],[cfT("Land","Country"),f.country?cName(f.country):d],
+    [cfT("Flugbuddys","Buddies"),(f.buddies||[]).join(", ")||d],["Tandem",f.tandem?cfT("ja","yes")+(f.guest?", "+f.guest:""):d],[cfT("Notizen","Notes"),f.notes?cfT("ja","yes"):d],
+    [cfT("Fotos","Photos"),(f.media||[]).length?String((f.media||[]).length):d],[cfT("Videos","Videos"),(f.videos||[]).length?String((f.videos||[]).length):d],["Links",(f.links||[]).length?String((f.links||[]).length):d]];
+}
 function dupBar(){
   const old=$("#dupBar");if(old)old.remove();if(fgMode||view!=="book")return;
   const P=dupPairs();if(!P.length)return;const h=$("#book .sthead");if(!h)return;
   const bar=el("div","dupbar");bar.id="dupBar";const b=el("button","ghost sm",cfT("Anzeigen","Show"));b.type="button";b.onclick=dupDialog;
   bar.append(el("span","",cfT("Mögliche doppelte Flüge: "+P.length+(P.length===1?" Paar":" Paare"),"Possible duplicate flights: "+P.length+(P.length===1?" pair":" pairs"))),b);h.after(bar);
 }
-{const _rb=renderBook;renderBook=function(){const r=_rb.apply(this,arguments);try{dupBar()}catch(e){}return r}}
+{const _rb=renderBook;renderBook=function(){const r=_rb.apply(this,arguments);try{dupBar()}catch(e){}try{missBar()}catch(e){}return r}}
 /* IGC-Piktogramm in der Flugliste: zeigt die Datei und bietet Namen kopieren / Herunterladen an */
 const IGC_ICO='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h25l13 13v37a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#f6f3ea" stroke="#2c5f4a" stroke-width="3.4" stroke-linejoin="round"/><path d="M39 6v11a2 2 0 0 0 2 2h11" fill="none" stroke="#2c5f4a" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 38c5-1 6-9 11-9s5 8 9 8 5-10 10-12" fill="none" stroke="#2c5f4a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="41" width="34" height="15" rx="3.5" fill="#2c5f4a"/><text x="32" y="52.4" text-anchor="middle" style="fill:#fff;display:inline;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.3px">IGC</text></svg>';
 const hasIgc=f=>!f.manual&&!!(f.raw||(fm&&fileH.has(f.id)));
@@ -3546,7 +3570,7 @@ async function loadForeign(){
   if(fgMode)return;
   foreignFl=all.filter(f=>f.foreign).sort(fgSort);
 }
-function resetBookSel(){try{bookSel.clear();Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false})}catch(e){}}
+function resetBookSel(){try{bookSel.clear();Object.assign(bookF,{q:"",g:"",c:"",t:"",m:false,f:false,x:""})}catch(e){}}
 function enterForeign(){
   if(prevMode)exitPreview();
   if(fgMode)return;resetBookSel();
@@ -5543,10 +5567,11 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.17",INFO_V="29.12.2026";
+const APP_VERSION="11.18",INFO_V="29.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Die Erkennung doppelter Flüge im Flugbuch ist grosszügiger: Startzeit bis 10 Minuten, Flugzeit bis 3 Minuten und Startort bis 1 km Unterschied."
+  "Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus.",
+  "Beim Vergleich doppelter Flüge steht bei jedem Flug, was schon eingetragen ist (Gleitschirm, Gurtzeug, Notschirm, Startplatz, Land, Flugbuddys, Tandem, Notizen, Fotos, Videos, Links). Unterschiede sind hervorgehoben."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7709,6 +7734,8 @@ EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzo
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
+EN["Im Flugbuch warnt ein Streifen, wenn bei Flügen der Gleitschirm oder der Startplatz fehlt. «Anzeigen» filtert die Liste auf diese Flüge, «Heute ausblenden» blendet den Streifen für den Tag aus."]="The logbook shows a notice when flights have no glider or launch site. “Show” filters the list to these flights, “Hide for today” hides the notice for the day.";
+EN["Beim Vergleich doppelter Flüge steht bei jedem Flug, was schon eingetragen ist (Gleitschirm, Gurtzeug, Notschirm, Startplatz, Land, Flugbuddys, Tandem, Notizen, Fotos, Videos, Links). Unterschiede sind hervorgehoben."]="When comparing duplicate flights, each flight shows what is already entered (glider, harness, reserve, launch site, country, buddies, tandem, notes, photos, videos, links). Differences are highlighted.";
 EN["Die Erkennung doppelter Flüge im Flugbuch ist grosszügiger: Startzeit bis 10 Minuten, Flugzeit bis 3 Minuten und Startort bis 1 km Unterschied."]="Detection of duplicate flights in the logbook is more generous: start time up to 10 minutes, flight time up to 3 minutes and launch point up to 1 km apart.";
 EN["Wenn du bei einem Flug das Land änderst, fragt das Flugbuch, ob es bei allen anderen Flügen vom selben Startplatz mitgeändert werden soll."]="When you change the country of a flight, the logbook asks whether to change it for all other flights from the same launch site.";
 EN["«Flug löschen» löscht den Flug jetzt immer vollständig: auch die IGC-Datei, die Fotos und die Videos, im Flugbuch-Ordner und in OneDrive gleich. «Ausblenden» und «Flug definitiv löschen» entfallen."]="“Delete flight” now always deletes the flight completely: also the IGC file, photos and videos, the same in the logbook folder and in OneDrive. “Hide” and “Delete flight permanently” are gone.";
