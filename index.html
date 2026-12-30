@@ -7651,7 +7651,7 @@ function wizard(o){
     return[
     {t:L("Das brauchst du","What you need"),b:c=>{
       c.append(bx(L("Am Handy brauchst du OneDrive.","On the phone you need OneDrive.")));
-      c.append(li([L("Ein Microsoft-Konto. Hast du keines, kannst du es bei Microsoft erstellen.","A Microsoft account. If you do not have one, you can create it at Microsoft."),L("Internet.","Internet."),L("Das Flugbuch, geöffnet über den Link.","The logbook, opened via the link.")]));
+      c.append(li([L("Ein Microsoft-Konto. Hast du keines, kannst du es bei Microsoft erstellen.","A Microsoft account. If you do not have one, you can create it at Microsoft."),L("Internet.","Internet.")]));
       if(ph)c.append(bx(L("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here.")));
       if(!odAvail())c.append(bx(L("Dieses Flugbuch ist nicht über die offizielle Adresse geöffnet. Öffne es über diesen Link: ","This logbook is not opened via the official address. Open it via this link: ")+OD_HOSTS[0],1));
       if(ph)c.append(bx(L("Öffnest du den Link aus WhatsApp, einer Mail oder einer anderen App? Dann öffnet sich oft ein eingebauter Browser, in dem die Anmeldung nicht klappt. Öffne den Link dann in Chrome oder Safari (Menü ▸ «Im Browser öffnen»).","Did you open the link from WhatsApp, an email or another app? Then an in-app browser often opens, where sign-in does not work. Open the link in Chrome or Safari then (menu ▸ “Open in browser”)."),0))},need:()=>odAvail()},
