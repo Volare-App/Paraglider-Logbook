@@ -7719,9 +7719,16 @@ function phoneDlg(){
   const{ov,box}=startOverlay();
   const main=()=>{box.textContent="";
     box.append(langRow(),el("h2","",odL("Willkommen im Flugbuch","Welcome to the logbook")));
-    box.append(el("p","",isPhone?odL("Am Handy funktioniert das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne es am Computer in Chrome oder Edge.","On the phone, the logbook only works with OneDrive. For a logbook folder, open it on a computer in Chrome or Edge."):odL("In diesem Browser funktioniert das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne das Flugbuch in Chrome oder Edge am Computer.","In this browser the logbook only works with OneDrive. For a logbook folder, open the logbook in Chrome or Edge on a computer.")));
+    box.append(el("p","",isPhone?odL("Am Handy wird das Flugbuch mit OneDrive verwendet.","On the phone, the logbook is used with OneDrive."):odL("In diesem Browser funktioniert das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne das Flugbuch in Chrome oder Edge am Computer.","In this browser the logbook only works with OneDrive. For a logbook folder, open the logbook in Chrome or Edge on a computer.")));
+    if(isPhone){
+      box.append(el("div","wzbox",odL("Wurde das Flugbuch auf dem Computer schon mit OneDrive eingerichtet?","Has the logbook already been set up with OneDrive on the computer?")));
+      const row=el("div","dlgbtn"),no=el("button","",odL("Nein","No")),ja=el("button","yes",odL("Ja","Yes"));no.type=ja.type="button";no.onclick=nein;ja.onclick=confirm;row.append(no,ja);box.append(row);return}
     box.append(el("div","wzbox",odL("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here.")));
     const row=el("div","dlgbtn"),w=el("button","yes",odL("Schritt für Schritt einrichten","Set up step by step"));w.type="button";w.onclick=confirm;row.append(w);box.append(row)};
+  const nein=()=>{box.textContent="";
+    box.append(langRow(),el("h2","",odL("Zuerst am Computer einrichten","Set up on the computer first")));
+    box.append(el("p","",odL("Richte das Flugbuch zuerst auf dem Computer mit OneDrive ein. Danach kannst du hier weitermachen.","Set up the logbook with OneDrive on the computer first. Afterwards you can continue here.")));
+    const row=el("div","dlgbtn"),bk=el("button","yes",odL("Zurück","Back"));bk.type="button";bk.onclick=main;row.append(bk);box.append(row)};
   const confirm=()=>{box.textContent="";
     box.append(langRow(),el("h2","",odL("Weiter mit OneDrive","Continue with OneDrive")));
     box.append(el("p","",odL("Du machst jetzt mit der Schritt-für-Schritt-Anleitung für die Nutzung von OneDrive weiter.","You now continue with the step-by-step guide for using OneDrive.")));
