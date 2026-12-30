@@ -785,6 +785,7 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
 .selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){#stats .sthead h2{line-height:1.15}#gear .sthead h2,#gear h2{font-size:1.7rem}}
 .hc.top{fill:var(--hl);fill-opacity:1}.fline{margin:0 0 10px}.fline button.flk{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}.xrow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}.xtrw{flex:0 0 180px}.xtr{display:block;width:180px;height:100px;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px}.xtr path{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.xc{display:flex;flex-direction:column;gap:3px;min-width:0}.xa{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}@media(max-width:560px){.xrow{flex-direction:column}}
+.bchips .chip.rst{color:var(--down);border-color:var(--down)}.bchips .chip.rst:hover{color:#fff;background:var(--down);border-color:var(--down)}
 </style>
 </head>
 <body>
@@ -1048,6 +1049,8 @@ function turnStats(Q){
 /* Keine Flugspur? Zuerst zählt der Vergleich mit dem Gelände (Höhe über Grund), sonst die Auswertung von Tempo und Höhe */
 const vehWhy=f=>f.vehG==="air"?"":f.vehG==="car"?(f.vehGt||"Höhe über Grund durchgehend sehr niedrig"):(f.veh||"");
 const excl=f=>f.noStat!=null?!!f.noStat:!!vehWhy(f);
+const exclA=f=>f.noStat==null&&!!vehWhy(f); /* automatisch ausgeschlossen: Track auffällig */
+function exclNote(S,X){if(!X.length)return;const p=el("p","sub fline"),b=el("button","flk",X.length+" "+(X.length===1?cfT("Flug","flight"):cfT("Flüge","flights"))+" "+cfT("ausgeschlossen","excluded"));b.type="button";b.onclick=()=>exclDialog(X,"all");p.append(b,cfT(": zählen nicht zur Statistik. Ein Klick zeigt die Flüge.",": do not count towards statistics. Click to see the flights."));S.append(p)}
 function vehCheck(f){
   if(!f.gnd||!f.pa||f.pa.length<20||f.gnd.length<5)return;
   const n=f.pa.length,rel=f.pa.map((h,i)=>h-gndAt(f,i/(n-1))),k0=Math.max(3,Math.round(n*.03)),b=rel.slice(0,k0).sort((x,y)=>x-y)[k0>>1];
@@ -2974,7 +2977,7 @@ function barChart(items,label,cnt){
 /* ---------- Karte aller Flüge (Flugbuch) ---------- */
 const YCOL=["#2b5d52","#d9534f","#1f78d1","#e8a600","#8e3fb5","#e07b00","#2a9d8f","#6c757d","#b5179e","#5a8f29"];
 function buildAllMap(L){
-  const box=el("div","allmap"),A=L.filter(f=>f.pt&&f.pt.length>1),F=A.filter(f=>!excl(f)),nEx=A.length-F.length,nNo=L.length-A.length;
+  const box=el("div","allmap"),A=L.filter(f=>f.pt&&f.pt.length>1),F=A.filter(f=>!exclA(f)),nEx=A.length-F.length,nNo=L.length-A.length;
   if(!F.length){box.append(el("p","sub hint","Keine Flüge mit Streckendaten vorhanden."));return box}
   const years=[...new Set(F.map(fYear))].sort((a,b)=>a-b),all=bookYear==="all",off=new Set();
   const rank=new Map(F.slice().sort((a,b)=>a.ts-b.ts).map((f,i)=>[f.id,i]));
@@ -3174,10 +3177,10 @@ function renderBook(){
     cnt.textContent=(on?L.length+" von "+L0.length:L.length)+" Flüge · "+fDur(L.reduce((a,f)=>a+f.dur,0))+" · "+km(L.reduce((a,f)=>a+dsc(f),0));
     rb.hidden=!(bookF.q||bookF.g||bookF.c||bookF.t||bookF.m||bookF.f||bookF.x);if(fdd)fdd.upd();
     if(!L.length){body.append(el("p","sub","Keine Flüge passen zu Suche und Filtern."));return}
-    {const A2=L.filter(f=>f.pt&&f.pt.length>1),nX=A2.filter(excl).length,nO=A2.length-nX,nN=L.length-A2.length,ln=el("p","sub hint fline");
+    {const A2=L.filter(f=>f.pt&&f.pt.length>1),nX=A2.filter(exclA).length,nO=A2.length-nX,nN=L.length-A2.length,ln=el("p","sub hint fline");
       ln.append(nO+" "+(nO===1?cfT("Flug","flight"):cfT("Flüge","flights")));
       const lk=(n,t,fn)=>{ln.append(" · ");if(fn){const b=el("button","flk",n+" "+t);b.type="button";b.onclick=fn;ln.append(b)}else ln.append(n+" "+t)};
-      if(nX)lk(nX,cfT("ausgeschlossen","excluded"),fgMode?null:()=>exclDialog(L));
+      if(nX)lk(nX,cfT("mit auffälligem Track","with suspicious track"),fgMode?null:()=>exclDialog(L,"auto"));
       if(nN)lk(nN,cfT("ohne Streckendaten","without track data"),fgMode?null:()=>{bookF.x="nt";renderBook()});
       body.append(ln)}
     {const dt=el("details","allmapbox"),sm=el("summary","wxsum");try{dt.open=localStorage.getItem("fb_amo")!=="0"}catch(e){}
@@ -3269,10 +3272,10 @@ function dupDialog(){
   };
   draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
-function exclDialog(L0){
+function exclDialog(L0,kind){
   const wrap=el("div");let closeD=()=>{};
-  const list=()=>L0.filter(f=>flights.includes(f)&&f.pt&&f.pt.length>1&&excl(f));
-  const mini=f=>{const P=f.pt,k=Math.cos(P.reduce((a,q)=>a+q[0],0)/P.length*Math.PI/180),X=P.map(q=>[q[1]*k,-q[0]]);
+  const au=kind==="auto",list=()=>L0.filter(f=>flights.includes(f)&&(au?exclA(f)&&f.pt&&f.pt.length>1:excl(f)));
+  const mini=f=>{if(!(f.pt&&f.pt.length>1))return "";const P=f.pt,k=Math.cos(P.reduce((a,q)=>a+q[0],0)/P.length*Math.PI/180),X=P.map(q=>[q[1]*k,-q[0]]);
     let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;X.forEach(([x,y])=>{x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y)});
     const W=180,H=100,pd=6,sx=Math.max(x2-x1,1e-5),sy=Math.max(y2-y1,1e-5),sc=Math.min((W-2*pd)/sx,(H-2*pd)/sy),ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
     return '<svg class="xtr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfT("Flugspur","Flight track")+'"><path d="M'+X.map(([x,y])=>(ox+(x-x1)*sc).toFixed(1)+","+(oy+(y-y1)*sc).toFixed(1)).join(" L")+'"/></svg>'};
@@ -3281,8 +3284,8 @@ function exclDialog(L0){
   const after=()=>{if(!flights.some(x=>x.id===sel))sel=flights[0]?.id||null;renderAll();draw()};
   const draw=()=>{
     wrap.textContent="";const X=list();
-    if(!X.length){wrap.append(el("p","",cfT("Keine ausgeschlossenen Flüge.","No excluded flights.")));return}
-    wrap.append(el("p","sub",cfT("Diese Flüge zählen nicht zur Statistik: Entweder hast du sie selbst ausgeschlossen, oder das Programm hält die Aufzeichnung nicht für einen Flug. Prüfe die Flugspur und entscheide.","These flights do not count towards statistics: either you excluded them yourself or the program thinks the recording is not a flight. Check the track and decide.")));
+    if(!X.length){wrap.append(el("p","",au?cfT("Keine Flüge mit auffälligem Track.","No flights with a suspicious track."):cfT("Keine ausgeschlossenen Flüge.","No excluded flights.")));return}
+    wrap.append(el("p","sub",au?cfT("Bei diesen Flügen stimmt im Track etwas nicht, zum Beispiel weil es eine Fahrt war und kein Flug. Sie zählen nicht zur Statistik. Prüfe die Flugspur und entscheide.","Something is wrong with the track of these flights, for example because it was a drive and not a flight. They do not count towards statistics. Check the track and decide."):cfT("Diese Flüge zählen nicht zur Statistik: Entweder hast du sie selbst ausgeschlossen, oder das Programm hält die Aufzeichnung nicht für einen Flug. Prüfe die Flugspur und entscheide.","These flights do not count towards statistics: either you excluded them yourself or the program thinks the recording is not a flight. Check the track and decide.")));
     const all=el("button","danger sm",cfT("Alle definitiv löschen","Delete all permanently"));all.type="button";
     all.onclick=async()=>{const n=X.length;
       if(!await askConfirm(cfT(n+(n===1?" ausgeschlossenen Flug":" ausgeschlossene Flüge")+" definitiv löschen?\n\nGelöscht werden die Flüge, ihre IGC-Dateien, Fotos und Videos. Das lässt sich nicht rückgängig machen."+(X.some(own)?"\nMindestens ein Flug hat eigene Eingaben (Notizen, Fotos, Videos, Buddys oder Passagier).":""),"Permanently delete "+n+" excluded "+(n===1?"flight":"flights")+"?\n\nThe flights, their IGC files, photos and videos are deleted. This cannot be undone."+(X.some(own)?"\nAt least one flight has its own entries (notes, photos, videos, buddies or passenger).":"")),cfT("Definitiv löschen","Delete permanently"),true))return;
@@ -3303,7 +3306,7 @@ function exclDialog(L0){
         flights=flights.filter(x=>x.id!==f.id);$("#msg").textContent=cfT("Flug definitiv gelöscht.","Flight deleted permanently.");after()};
       ac.append(v,k,d);c.append(ac);r.append(tw,c);wrap.append(r)});
   };
-  draw();closeD=dlg(cfT("Ausgeschlossene Flüge","Excluded flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
+  draw();closeD=dlg(au?cfT("Flüge mit auffälligem Track","Flights with a suspicious track"):cfT("Ausgeschlossene Flüge","Excluded flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
 const ownedAt=(g,ts)=>{const d=isoLocal(ts),b=String(g.buy||"").slice(0,10),x=String(g.soldDate||"").slice(0,10);return(!b||b<=d)&&(!x||x>=d)};
 const missG=f=>{if(f.foreign||f.noStat)return false;const n=gname(f).toLowerCase();return!gear.some(g=>g.kind==="glider"&&(f.gid?g.id===f.gid:(n&&gN(g).toLowerCase()===n)))};
@@ -3478,7 +3481,7 @@ const roGet=()=>{try{const a=JSON.parse(localStorage.getItem(RO_KEY)||"[]");retu
 const roSet=a=>{try{if(a&&a.length)localStorage.setItem(RO_KEY,JSON.stringify(a));else localStorage.removeItem(RO_KEY)}catch(e){}};
 const roSort=(arr,nameOf)=>{const o=roGet();return arr.map((x,i)=>[x,i]).sort((a,b)=>{const ia=o.indexOf(nameOf(a[0])),ib=o.indexOf(nameOf(b[0]));return(ia<0?1000+a[1]:ia)-(ib<0?1000+b[1]:ib)}).map(x=>x[0])};
 function renderRecords(S,R,nEx,X){
-  if(nEx)S.append(el("p","sub",nEx+(nEx===1?" Flug wird":" Flüge werden")+" bei den Rekorden nicht berücksichtigt."));
+  exclNote(S,X);
   const cats=[
     ["Längste Strecke",f=>dsc(f),-1,v=>km(v)],
     ["Beste Wertung",f=>f.xc?f.xc.pts:null,-1,v=>dec(v,2)+" P"],
@@ -3603,7 +3606,7 @@ function renderStats(){
   if(tab==="review"){renderReview(S,L,scope);return}
   if(tab==="records"){renderRecords(S,L.filter(f=>!excl(f)&&!f.manual),L.filter(excl).length,L.filter(excl));return}
   const R=L.filter(f=>!excl(f)&&!f.manual),nEx=L.filter(excl).length;
-  if(nEx&&tab!=="glider")S.append(el("p","sub",nEx+(nEx===1?" Flug wird":" Flüge werden")+" bei den Rekorden nicht berücksichtigt."));
+  if(tab!=="glider")exclNote(S,L.filter(excl));
   const tn=L.filter(f=>f.tandem);
   if(tab==="glider"){
     {const G=gear.filter(g=>g.kind==="glider").sort((a,b)=>(!!a.out-!!b.out)||(b.buy||"").localeCompare(a.buy||"")),bl=[];
@@ -5669,7 +5672,7 @@ document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok
 const APP_VERSION="11.23",INFO_V="30.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Flugbuch: Die Zeile mit der Zahl der Flüge, der ausgeschlossenen Flüge und der Flüge ohne Streckendaten steht jetzt immer über der Karte, auch wenn die Karte zugeklappt ist. Ein Klick auf «ausgeschlossen» öffnet die ausgeschlossenen Flüge mit Flugspur und Grund. Dort kannst du jeden Flug in die Statistik aufnehmen oder definitiv löschen. Ein Klick auf «ohne Streckendaten» zeigt diese Flüge in der Liste.",
+  "Flugbuch: Die Zeile mit der Zahl der Flüge, der Flüge mit auffälligem Track und der Flüge ohne Streckendaten steht jetzt immer über der Karte, auch wenn die Karte zugeklappt ist. Ein Klick auf «mit auffälligem Track» öffnet diese Flüge mit Flugspur und Grund. Dort kannst du jeden Flug in die Statistik aufnehmen oder definitiv löschen. Ein Klick auf «ohne Streckendaten» zeigt diese Flüge in der Liste. In der Statistik führt der Hinweis «N Flüge ausgeschlossen» zu allen ausgeschlossenen Flügen, auch zu denen, die du selbst ausgeschlossen hast.",
   "Flugbuch: Bei mehreren gewählten Flügen gibt es nur noch einen Knopf «Zuweisen» für Startplatz, Gleitschirm, Gurtzeug, Notschirm und Passagier. Felder, die du leer lässt, ändern nichts.",
   "Statistik: Der beste Wert ist orange, bei den Flugstunden pro Jahr, bei den Flügen pro Jahr und bei «Wann im Jahr». Die Kacheln bei «Wann im Jahr» sind kleiner.",
   "XContest-Punkte oben im Programm: Sie gelten jetzt für die XContest-Saison (1. Oktober bis 30. September) und zählen die 6 besten Flüge. Ausgeschlossene Flüge zählen nirgends mehr mit, auch nicht in der Statistik."
@@ -7836,7 +7839,7 @@ EN["Flugbuddys aus IGC-Dateien erscheinen automatisch unter «Fremde Flüge», m
 EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzoomen beim Abspielen und schärferem Luftbild bei langen Flügen"]="3D view with 16:9 full screen, places in pilot view, zooming in while playing and sharper aerial image on long flights";
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
-EN["Flugbuch: Die Zeile mit der Zahl der Flüge, der ausgeschlossenen Flüge und der Flüge ohne Streckendaten steht jetzt immer über der Karte, auch wenn die Karte zugeklappt ist. Ein Klick auf «ausgeschlossen» öffnet die ausgeschlossenen Flüge mit Flugspur und Grund. Dort kannst du jeden Flug in die Statistik aufnehmen oder definitiv löschen. Ein Klick auf «ohne Streckendaten» zeigt diese Flüge in der Liste."]="Logbook: The line with the number of flights, excluded flights and flights without track data is now always shown above the map, even when the map is collapsed. Clicking «excluded» opens the excluded flights with track and reason. There you can include each flight in the statistics or delete it permanently. Clicking «without track data» shows these flights in the list.";EN["Flugbuch: Bei mehreren gewählten Flügen gibt es nur noch einen Knopf «Zuweisen» für Startplatz, Gleitschirm, Gurtzeug, Notschirm und Passagier. Felder, die du leer lässt, ändern nichts."]="Logbook: For several selected flights there is now a single «Assign» button for launch site, glider, harness, reserve and passenger. Fields you leave empty change nothing.";EN["Statistik: Der beste Wert ist orange, bei den Flugstunden pro Jahr, bei den Flügen pro Jahr und bei «Wann im Jahr». Die Kacheln bei «Wann im Jahr» sind kleiner."]="Statistics: The best value is orange, in flight hours per year, flights per year and «When in the year». The tiles in «When in the year» are smaller.";EN["XContest-Punkte oben im Programm: Sie gelten jetzt für die XContest-Saison (1. Oktober bis 30. September) und zählen die 6 besten Flüge. Ausgeschlossene Flüge zählen nirgends mehr mit, auch nicht in der Statistik."]="XContest points at the top of the program: They now apply to the XContest season (1 October to 30 September) and count the 6 best flights. Excluded flights no longer count anywhere, not in the statistics either.";
+EN["Flugbuch: Die Zeile mit der Zahl der Flüge, der Flüge mit auffälligem Track und der Flüge ohne Streckendaten steht jetzt immer über der Karte, auch wenn die Karte zugeklappt ist. Ein Klick auf «mit auffälligem Track» öffnet diese Flüge mit Flugspur und Grund. Dort kannst du jeden Flug in die Statistik aufnehmen oder definitiv löschen. Ein Klick auf «ohne Streckendaten» zeigt diese Flüge in der Liste. In der Statistik führt der Hinweis «N Flüge ausgeschlossen» zu allen ausgeschlossenen Flügen, auch zu denen, die du selbst ausgeschlossen hast."]="Logbook: The line with the number of flights, flights with a suspicious track and flights without track data is now always shown above the map, even when the map is collapsed. Clicking «with suspicious track» opens these flights with track and reason. There you can include each flight in the statistics or delete it permanently. Clicking «without track data» shows these flights in the list. In the statistics, the note «N flights excluded» leads to all excluded flights, including those you excluded yourself.";EN["Flugbuch: Bei mehreren gewählten Flügen gibt es nur noch einen Knopf «Zuweisen» für Startplatz, Gleitschirm, Gurtzeug, Notschirm und Passagier. Felder, die du leer lässt, ändern nichts."]="Logbook: For several selected flights there is now a single «Assign» button for launch site, glider, harness, reserve and passenger. Fields you leave empty change nothing.";EN["Statistik: Der beste Wert ist orange, bei den Flugstunden pro Jahr, bei den Flügen pro Jahr und bei «Wann im Jahr». Die Kacheln bei «Wann im Jahr» sind kleiner."]="Statistics: The best value is orange, in flight hours per year, flights per year and «When in the year». The tiles in «When in the year» are smaller.";EN["XContest-Punkte oben im Programm: Sie gelten jetzt für die XContest-Saison (1. Oktober bis 30. September) und zählen die 6 besten Flüge. Ausgeschlossene Flüge zählen nirgends mehr mit, auch nicht in der Statistik."]="XContest points at the top of the program: They now apply to the XContest season (1 October to 30 September) and count the 6 best flights. Excluded flights no longer count anywhere, not in the statistics either.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
