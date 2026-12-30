@@ -2732,7 +2732,8 @@ Object.entries({"nordmazedonien":"MK","nord-mazedonien":"MK","mazedonien":"MK","
 function flag(country){
   const raw=String(country||"").trim();if(!raw)return null;
   const key=raw.toLowerCase().replace(/\./g,"").replace(/\s+/g," ");
-  const c=/^[A-Za-z]{2}$/.test(raw)?(raw.toUpperCase()==="UK"?"GB":raw.toUpperCase()):FCODE[key];
+  let c=/^[A-Za-z]{2}$/.test(raw)?(raw.toUpperCase()==="UK"?"GB":raw.toUpperCase()):FCODE[key];
+  if(c==="FX")c="FR"; /* "Frankreich (Mutterland)" und der alte Code FX sind Frankreich */
   if(!c)return null;
   const w=el("span","flag"),d=FLAGD.d[c];w.title=cName(raw);
   w.innerHTML=d?'<svg viewBox="'+(FLAGD.vb[c]||"0 0 640 480")+'" preserveAspectRatio="none" aria-hidden="true">'+d+'</svg>'
