@@ -5711,7 +5711,7 @@ function infoBlocks(){
       T("Öffne das Flugbuch in Chrome oder Edge.","Open the logbook in Chrome or Edge."),
       T("Klicke unten auf «Flugbuch-Ordner wählen».","Click “Choose logbook folder” below."),
       T("Wähle deinen Ordner. Klicke «Ordner auswählen».","Pick your folder. Click “Select folder”."),
-      T("Der Browser fragt nach Erlaubnis. Klicke «Dateien ansehen», dann «Änderungen speichern».","The browser asks for permission. Click “View files”, then “Save changes”."),
+      T("Der Browser fragt nach Erlaubnis. Klicke «Dateien ansehen».","The browser asks for permission. Click “View files”."),
       T("Fertig. Jetzt kannst du im Reiter «Flugbuch» Flüge hochladen.","Done. Now you can upload flights in the “Logbook” tab.")]],
     ["p",T("Bei jedem Start fragt der Browser wieder. Klicke «Ordner freigeben» und dann «Bei jedem Besuch zulassen». Das ist normal.","At every start the browser asks again. Click “Allow folder” and then “Allow on every visit”. This is normal.")],
     ["p",T("Tipp: Kopiere den Ordner ab und zu an einen sicheren Ort.","Tip: now and then copy the folder to a safe place.")]],
@@ -7676,7 +7676,7 @@ function wizard(o){
       c.append(ol([L("Lege einen neuen Ordner an, zum Beispiel «Flugbuch» unter «Dokumente».","Create a new folder, for example “Flugbuch” in “Documents”."),L("Nimm nicht «Downloads» und nicht den Desktop.","Do not use “Downloads” or the desktop.")]));},alt:[L("Ich habe schon einen Ordner","I already have a folder"),()=>{i=2;render()}]},
     {t:L("Das fragt der Browser","What the browser asks"),b:c=>{
       c.append(el("p","",L("Gleich fragt der Browser, ob das Flugbuch den Ordner nutzen darf. Das ist normal und sicher.","The browser will ask whether the logbook may use the folder. This is normal and safe.")));
-      c.append(ol([L("Wähle deinen Ordner und klicke «Ordner auswählen».","Pick your folder and click “Select folder”."),L("Klicke «Dateien ansehen».","Click “View files”."),L("Klicke «Änderungen speichern».","Click “Save changes”.")]));
+      c.append(ol([L("Wähle deinen Ordner und klicke «Ordner auswählen».","Pick your folder and click “Select folder”."),L("Klicke «Dateien ansehen».","Click “View files”.")]));
       c.append(bx(L("Bei jedem Start fragt der Browser wieder. Klicke dann «Ordner freigeben» und wähle «Bei jedem Besuch zulassen».","The browser asks again at every start. Then click “Allow folder” and choose “Allow on every visit”.")))}},
     {t:L("Ordner wählen","Choose the folder"),b:c=>{
       c.append(el("p","",L("Tippe auf den Knopf und wähle deinen Ordner.","Click the button and pick your folder.")));
