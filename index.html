@@ -783,6 +783,8 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
 .dupbar button{font-size:.85rem}.dupf{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.85rem;margin-top:6px}.dupf .k{color:var(--muted)}.dupf .dd{font-weight:600;background:var(--sel);border-radius:4px;padding:0 4px;color:var(--ink)}.dupbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:8px 14px;font-size:.9rem;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar{margin:0 0 12px;padding:10px 14px;border:1px solid var(--hl);border-radius:12px;background:var(--surface)}.prevbar p{margin:0 0 8px}.prevbar .gacts{margin:0}
 .duprow{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.dupc{display:flex;flex-direction:column;gap:3px;min-width:0}.dupa{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dupk{grid-column:1/-1;justify-self:start}@media(max-width:600px){.duprow{grid-template-columns:1fr}}
 .selbar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;min-width:0}.selbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media not ((max-width:560px) or ((max-height:520px) and (orientation:landscape) and (pointer:coarse))){#stats .sthead h2{line-height:1.15}#gear .sthead h2,#gear h2{font-size:1.7rem}}
+.hc.top{fill:var(--hl);fill-opacity:1}.fline{margin:0 0 10px}.fline button.flk{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}.xrow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}.xtrw{flex:0 0 180px}.xtr{display:block;width:180px;height:100px;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px}.xtr path{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.xc{display:flex;flex-direction:column;gap:3px;min-width:0}.xa{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}@media(max-width:560px){.xrow{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -1617,8 +1619,8 @@ function parseIGC(txt){
 function renderTotals(){
   const t=$("#totals");t.textContent="";
   const sum=flights.reduce((a,f)=>a+f.dur,0),mx=flights.reduce((a,f)=>Math.max(a,f.max),0);
-  const yr=new Date().getFullYear(),pts=flights.filter(f=>f.xc&&new Date(f.ts).getFullYear()===yr).map(f=>f.xc.pts).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
-  [[flights.length,"Flüge","Flüge"],[fDur(sum),"Flugzeit","Flugzeit"],[km(flights.reduce((a,f)=>a+dsc(f),0)),"XC-Strecke gesamt","XC-Strecke"],...(pts>0?[[dec(pts,1),"XContest-Punkte "+yr+", beste 6","XContest "+yr]]:[])].forEach(([v,l,sh])=>{const d=el("div");d.append(el("b","",v),el("span","lg",l),el("span","sm",sh));t.append(d)});
+  const yr=xcSeason(Date.now()),pts=best6(flights.filter(f=>xcSeason(f.ts)===yr));
+  [[flights.length,"Flüge","Flüge"],[fDur(sum),"Flugzeit","Flugzeit"],[km(flights.reduce((a,f)=>a+dsc(f),0)),"XC-Strecke gesamt","XC-Strecke"],...(pts>0?[[dec(pts,1),"XContest-Punkte Saison "+yr+", beste 6","XContest "+yr,cfT("Wertungszeitraum wie beim XContest: 1.10."+(yr-1)+" bis 30.9."+yr+". Es zählen die 6 besten Flüge mit Flugspur. Ausgeschlossene Flüge zählen nicht.","Scoring period as at XContest: 1 Oct "+(yr-1)+" to 30 Sep "+yr+". The 6 best flights with a track count. Excluded flights do not count.")]]:[])].forEach(([v,l,sh,tt])=>{const d=el("div");d.append(el("b","",v),el("span","lg",l),el("span","sm",sh));if(tt)d.title=tt;t.append(d)});
   if(fgMode){t.textContent="";const d=el("div");d.append(el("b","",flights.length),el("span","",prevMode?cfT("Vorschau (nicht in der Statistik)","Preview (not in statistics)"):"Fremde Flüge (nicht in der Statistik)"));t.append(d)}
   $("#bCsv").hidden=$("#bZip").hidden=!(downloads&&flights.length);$("#bBackup").hidden=!(downloads&&(flights.length||sites.length||gear.length));
   $("#mBook").hidden=$("#mStat").hidden=false;updBookMenu();{const x=$("#bCtry");if(x)x.hidden=!flights.some(f=>!f.country)}
@@ -2773,7 +2775,8 @@ async function fillCountries(silent){
 /* ---------- Statistik ---------- */
 let statSub="ue";let view="dash",bookYear="all",statTab="overall",statYear="auto",gYear="all",rYear="all",rGl="",pYear="all",tYear="all";
 const fYear=f=>new Date(f.ts).getFullYear();
-const best6=l=>l.filter(f=>f.xc).map(f=>f.xc.pts).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
+const xcSeason=ts=>{const d=new Date(ts);return d.getFullYear()+(d.getMonth()>=9?1:0)}; /* XContest-Saison: 1.10. bis 30.9., benannt nach dem Jahr, in dem sie endet */
+const best6=l=>l.filter(f=>f.xc&&!f.manual&&!f.foreign&&!excl(f)).map(f=>f.xc.pts).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
 const hrs=x=>dec(x/3600,1)+" h";
 /* Land eines Fluges geändert: bei allen Flügen mit demselben Startplatz mitkorrigieren (mit Rückfrage) */
 async function ctryAll(f){
@@ -2920,12 +2923,12 @@ function heatHover(hw){
 function heatYM(L,years){
   const MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],cw=44,ch=26,pl=44,pt=20,H=pt+years.length*ch+4,W=pl+12*cw;
   const m=new Map();L.forEach(f=>{const d=new Date(f.ts),k=d.getFullYear()*12+d.getMonth(),o=m.get(k)||{h:0,n:0,fl:[]};o.h+=f.dur/3600;o.n++;o.fl.push(f);m.set(k,o)});
-  const mx=Math.max(0.01,...[...m.values()].map(o=>o.h));HT.clear();
+  const mx=Math.max(0.01,...[...m.values()].map(o=>o.h));HT.clear();let tk=-1;m.forEach((o,k)=>{if(m.size>1&&o.h===mx&&tk<0)tk=k});
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Flugzeit pro Monat und Jahr" class="heat">`;
   MN.forEach((n,i)=>s+=`<text x="${pl+i*cw+cw/2}" y="12" text-anchor="middle">${n}</text>`);
   years.forEach((y,r)=>{s+=`<text x="${pl-8}" y="${pt+r*ch+ch/2+4}" text-anchor="end">${y}</text>`;
     for(let i=0;i<12;i++){const o=m.get(y*12+i),x=pl+i*cw+2,yy=pt+r*ch+2,k="m"+y+"_"+i;HT.set(k,{t:MN[i]+" "+y,fl:o?o.fl:[]});
-      s+=o?`<rect x="${x}" y="${yy}" width="${cw-4}" height="${ch-4}" rx="4" class="hc" data-k="${k}" fill-opacity="${heatOp(o.h,mx)}"/>`:`<rect x="${x}" y="${yy}" width="${cw-4}" height="${ch-4}" rx="4" class="he" data-k="${k}"/>`}});
+      s+=o?`<rect x="${x}" y="${yy}" width="${cw-4}" height="${ch-4}" rx="4" class="hc${y*12+i===tk?" top":""}" data-k="${k}" fill-opacity="${heatOp(o.h,mx)}"/>`:`<rect x="${x}" y="${yy}" width="${cw-4}" height="${ch-4}" rx="4" class="he" data-k="${k}"/>`}});
   return s+"</svg>";
 }
 /* Kalender eines Jahres: eine Zelle pro Tag */
@@ -2962,7 +2965,7 @@ function barChart(items,label,cnt){
   const top=items.reduce((a,b,i)=>b.v>items[a].v?i:a,0);
   items.forEach((it,i)=>{
     const h=it.v/mx*(H-pb-pt),x=pl+i*bw+bw*.18,w=bw*.64,y=H-pb-h;
-    if(it.v>0)s+=`<rect class="bb" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${cnt?it.l+": "+it.n+" "+(en?(it.n===1?"flight":"flights"):(it.n===1?"Flug":"Flüge")):it.l+": "+dec(it.v,1)+" h, "+it.n+" Flüge"}</title></rect>`;
+    if(it.v>0)s+=`<rect class="bb${i===top&&n>1?" top":""}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${cnt?it.l+": "+it.n+" "+(en?(it.n===1?"flight":"flights"):(it.n===1?"Flug":"Flüge")):it.l+": "+dec(it.v,1)+" h, "+it.n+" Flüge"}</title></rect>`;
     s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${it.l}</text>`;
     if(it.v>0&&(i===top||n<=14))s+=`<text class="${i===top?"bv":"bv2"}" x="${(x+w/2).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle">${cnt?it.n:dec(it.v,1)}${i===top&&!cnt?" h":""}</text>`;
   });
@@ -2984,7 +2987,7 @@ function buildAllMap(L){
   const sx=Math.max(x2-x1,.06),sy=Math.max(y2-y1,.06),x0=x1-(sx-(x2-x1))/2,y0=y1-(sy-(y2-y1))/2;
   const sc=Math.min((W-2*pad)/sx,(H-2*pad)/sy),ox=(W-sx*sc)/2,oy=(H-sy*sc)/2,view={z:1,vx:W/2,vy:H/2};
   const wrap=el("div","mapwrap"),zb=el("div","zbtns"),info=el("p","sub hint zst"),tm=el("p","sub hint zst");tm.hidden=true;
-  const base=()=>F.filter(f=>!(all&&off.has(fYear(f)))).length+" Flüge"+(nEx?" · "+nEx+" ausgeschlossen":"")+(nNo?" · "+nNo+" ohne Streckendaten":"");
+  const base=()=>F.filter(f=>!(all&&off.has(fYear(f)))).length+" Flüge";
   const draw=()=>{
     const Z=view.z,px=q=>+((ox+(q[1]*k-x0)*sc-view.vx)*Z+W/2).toFixed(1),py=q=>+((oy+(-q[0]-y0)*sc-view.vy)*Z+H/2).toFixed(1);
     let s=`<svg class="map allsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Karte aller Flüge">`;
@@ -3065,21 +3068,7 @@ function bookSelBar(L,sb){
     const on=el("option","",none);on.value="__none";q.append(on);return q;
   };
   const gs=mkSel("glider","Gleitschirm wählen …","Gleitschirm entfernen"),hs=mkSel("harness","Gurtzeug wählen …","Gurtzeug entfernen"),rs=mkSel("reserve","Notschirm wählen …","Notschirm entfernen");
-  const ab=el("button","yes","Zuweisen"),cb=el("button","ghost","Auswahl aufheben");ab.type=cb.type="button";
-  ab.onclick=()=>{
-    const gv=gs.value,hv=hs.value,rv=rs.value;
-    if(!gv&&!hv&&!rv){$("#msg").textContent="Wähle zuerst einen Gleitschirm, ein Gurtzeug oder einen Notschirm.";return}
-    S.forEach(f=>{
-      if(gv==="__none"){delete f.gid;f.brand="";f.gtype=""}else if(gv){const g=gear.find(x=>x.id===gv);if(g){f.gid=g.id;f.brand=g.brand||"";f.gtype=g.model||""}}
-      if(hv==="__none")delete f.hid;else if(hv)f.hid=hv;
-      if(rv==="__none")delete f.rid;else if(rv)f.rid=rv;
-      touch(f);
-    });
-    const t=[];const nm=id=>{const g=gear.find(x=>x.id===id);return g?gN(g):""};
-    if(gv)t.push(gv==="__none"?"Gleitschirm entfernt":"Gleitschirm «"+nm(gv)+"»");if(hv)t.push(hv==="__none"?"Gurtzeug entfernt":"Gurtzeug «"+nm(hv)+"»");if(rv)t.push(rv==="__none"?"Notschirm entfernt":"Notschirm «"+nm(rv)+"»");
-    $("#msg").textContent=t.join(", ")+" für "+S.length+(S.length===1?" Flug":" Flüge")+" gesetzt.";
-    bookSel.clear();renderAll();
-  };
+  const cb=el("button","ghost","Auswahl aufheben");cb.type="button";
   cb.onclick=()=>{bookSel.clear();renderBook()};
   const dl=el("button","danger",prefs.lang==="en"?"Delete":"Löschen");dl.type="button";dl.title=prefs.lang==="en"?"Delete the selected flights including their IGC files, photos and videos":"Die ausgewählten Flüge samt IGC-Dateien, Fotos und Videos löschen";
   const hd=el("button","danger",prefs.lang==="en"?"Delete permanently":"Definitiv löschen");hd.type="button";hd.hidden=!fmB;
@@ -3107,36 +3096,48 @@ function bookSelBar(L,sb){
   const cnt={};flights.forEach(f=>{if(f.site)cnt[f.site]=(cnt[f.site]||0)+1});
   Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,"de")).forEach(n=>{const o=document.createElement("option");o.value=n;dls.append(o)});
   si.setAttribute("list",dlId);sb.append(dls);
-  const sb2=el("button","yes",prefs.lang==="en"?"Set launch site":"Startplatz setzen");sb2.type="button";
-  sb2.onclick=()=>{
-    const v=si.value.trim();
-    if(!v){$("#msg").textContent=prefs.lang==="en"?"Enter a launch site first.":"Gib zuerst einen Startplatz ein.";si.focus();return}
-    const kn=flights.find(x=>x.site===v&&x.country);
-    S.forEach(f=>{f.site=v;f.siteAuto=false;delete f.siteNo;if(kn&&!f.country){f.country=kn.country;f.countryAuto=true}touch(f)});
-    $("#msg").textContent=(prefs.lang==="en"?"Launch site «"+v+"» set for "+S.length+(S.length===1?" flight.":" flights."):"Startplatz «"+v+"» für "+S.length+(S.length===1?" Flug":" Flüge")+" gesetzt.");
-    bookSel.clear();renderAll();
-  };
-  si.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sb2.click()}};
   const tdl=document.createElement("datalist");tdl.id="selguests";{const old2=document.getElementById("selguests");if(old2)old2.remove();const gc={};flights.forEach(f=>{if(f.guest)gc[f.guest]=(gc[f.guest]||0)+1});Object.keys(gc).sort((a,b)=>gc[b]-gc[a]||a.localeCompare(b,"de")).forEach(n=>{const o=document.createElement("option");o.value=n;tdl.append(o)})}
   const ti=el("input");ti.type="text";ti.placeholder=prefs.lang==="en"?"Passenger …":"Passagier …";ti.setAttribute("aria-label",prefs.lang==="en"?"Passenger":"Passagier");ti.autocomplete="off";ti.maxLength=80;ti.setAttribute("list","selguests");sb.append(tdl);
-  const tb=el("button","yes",prefs.lang==="en"?"Set as tandem flight":"Als Tandemflug setzen");tb.type="button";
-  tb.onclick=async()=>{
-    const en=prefs.lang==="en",v=ti.value.trim(),ow=v?S.filter(f=>f.guest&&f.guest!==v).length:0;
-    if(ow&&!await askConfirm(en?"Replace the passenger of "+ow+(ow===1?" flight":" flights")+" with «"+v+"»?\n\nThe previous passenger names of these flights are overwritten. This cannot be undone.":"Bei "+ow+(ow===1?" Flug":" Flügen")+" den Passagier durch «"+v+"» ersetzen?\n\nDie bisherigen Passagier-Namen dieser Flüge werden überschrieben. Das lässt sich nicht rückgängig machen.",en?"Replace":"Ersetzen",true))return;
-    S.forEach(f=>{f.tandem=true;if(v)f.guest=v;touch(f)});
-    $("#msg").textContent=en?S.length+(S.length===1?" flight":" flights")+" set as tandem"+(v?" with passenger «"+v+"»":"")+".":S.length+(S.length===1?" Flug":" Flüge")+" als Tandemflug gesetzt"+(v?", Passagier «"+v+"»":"")+".";
+  const ab=el("button","yes",cfT("Zuweisen","Assign"));ab.type="button";
+  ab.title=cfT("Trägt alles, was ausgefüllt ist, bei allen gewählten Flügen ein. Leere Felder ändern nichts.","Enters everything that is filled in for all selected flights. Empty fields change nothing.");
+  ab.onclick=async()=>{
+    const sv=si.value.trim(),gv=gs.value,hv=hs.value,rv=rs.value,pv=ti.value.trim(),gOf=id=>gear.find(x=>x.id===id);
+    if(!sv&&!gv&&!hv&&!rv&&!pv){$("#msg").textContent=cfT("Fülle zuerst mindestens ein Feld aus: Startplatz, Gleitschirm, Gurtzeug, Notschirm oder Passagier.","Fill in at least one field first: launch site, glider, harness, reserve or passenger.");return}
+    const nf=n=>n===1?cfT("bei 1 Flug","in 1 flight"):cfT("bei "+n+" Flügen","in "+n+" flights"),ow=[];
+    const chk=(t,fn)=>{const n=S.filter(fn).length;if(n)ow.push(t+": "+nf(n))};
+    if(sv)chk(cfT("Startplatz","Launch site"),f=>f.site&&f.site!==sv);
+    if(gv&&gv!=="__none"){const g=gOf(gv),gn=g?gN(g):"";chk(cfT("Gleitschirm","Glider"),f=>f.gid?f.gid!==gv:(gname(f)&&gname(f)!==gn))}
+    if(hv&&hv!=="__none")chk(cfT("Gurtzeug","Harness"),f=>f.hid&&f.hid!==hv);
+    if(rv&&rv!=="__none")chk(cfT("Notschirm","Reserve"),f=>f.rid&&f.rid!==rv);
+    if(pv)chk(cfT("Passagier","Passenger"),f=>f.guest&&f.guest!==pv);
+    if(ow.length&&!await askConfirm(cfT("Diese bestehenden Einträge werden ersetzt:\n\n"+ow.join("\n")+"\n\nDas lässt sich nicht rückgängig machen.","These existing entries will be replaced:\n\n"+ow.join("\n")+"\n\nThis cannot be undone."),cfT("Ersetzen","Replace"),true))return;
+    const kn=sv?flights.find(x=>x.site===sv&&x.country):null;
+    S.forEach(f=>{
+      if(sv){f.site=sv;f.siteAuto=false;delete f.siteNo;if(kn&&!f.country){f.country=kn.country;f.countryAuto=true}}
+      if(gv==="__none"){delete f.gid;f.brand="";f.gtype=""}else if(gv){const g=gOf(gv);if(g){f.gid=g.id;f.brand=g.brand||"";f.gtype=g.model||""}}
+      if(hv==="__none")delete f.hid;else if(hv)f.hid=hv;
+      if(rv==="__none")delete f.rid;else if(rv)f.rid=rv;
+      if(pv){f.tandem=true;f.guest=pv}
+      touch(f)});
+    const rem=gv==="__none"||hv==="__none"||rv==="__none",t=[];
+    if(sv)t.push(cfT("Startplatz","Launch site"));
+    if(gv)t.push(gv==="__none"?cfT("Gleitschirm entfernt","glider removed"):cfT("Gleitschirm","Glider"));
+    if(hv)t.push(hv==="__none"?cfT("Gurtzeug entfernt","harness removed"):cfT("Gurtzeug","Harness"));
+    if(rv)t.push(rv==="__none"?cfT("Notschirm entfernt","reserve removed"):cfT("Notschirm","Reserve"));
+    if(pv)t.push(cfT("Passagier","Passenger"));
+    const lst=t.length>1?t.slice(0,-1).join(", ")+cfT(" und "," and ")+t[t.length-1]:t[0],n=S.length;
+    $("#msg").textContent=lst+cfT(" für "+n+(n===1?" Flug":" Flüge")+(rem?" geändert.":" gesetzt.")," for "+n+(n===1?" flight":" flights")+(rem?" changed.":" set."));
     bookSel.clear();renderAll();
   };
-  ti.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();tb.click()}};
+  si.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ab.click()}};
+  ti.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ab.click()}};
   const tr2=el("button","",prefs.lang==="en"?"Remove tandem":"Tandem entfernen");tr2.type="button";tr2.title=prefs.lang==="en"?"Untick «Tandem flight» for the selected flights. Saved passenger names are kept.":"Bei den ausgewählten Flügen das Häkchen «Tandemflug» entfernen. Gespeicherte Passagier-Namen bleiben erhalten.";
   tr2.onclick=()=>{const en=prefs.lang==="en",L=S.filter(f=>f.tandem);L.forEach(f=>{f.tandem=false;touch(f)});$("#msg").textContent=en?L.length+(L.length===1?" flight":" flights")+" are no longer tandem flights.":L.length+(L.length===1?" Flug ist":" Flüge sind")+" kein Tandemflug mehr.";bookSel.clear();renderAll()};
   const en=prefs.lang==="en",grp=(t,...k)=>{const g=el("div","selg");g.append(el("span","sgl",t),...k);return g};
   const top=el("div","selh");top.append(hb,cb);
-  const gSite=grp(en?"Launch site":"Startplatz",si,sb2);
-  const gGear=fgMode?null:grp(en?"Equipment":"Ausrüstung",gs,hs,rs,ab);
-  const gTan=fgMode?null:grp("Tandem",ti,tb,tr2);
-  const gDel=el("div","selg seld");gDel.append(el("span","sgl",en?"Remove":"Entfernen"),dl);
-  sb.append(top,...[gSite,gGear,gTan,gDel].filter(Boolean));
+  const gAs=grp(en?"For the selection":"Für die Auswahl",...(fgMode?[si]:[si,gs,hs,rs,ti]),ab);
+  const gDel=el("div","selg seld");gDel.append(el("span","sgl",en?"Remove":"Entfernen"),...(fgMode?[]:[tr2]),dl);
+  sb.append(top,gAs,gDel);
 }
 const bookF={q:"",g:"",c:"",t:"",m:false,f:false,x:""};
 const bookHay=f=>[f.site,f.fpilot,f.notes,f.guest,(f.buddies||[]).join(" "),gname(f),f.country?cName(f.country):"",fDate(f.ts),f.tandem?"tandem":"",(f.links||[]).map(l=>l.url).join(" "),(f.media||[]).map(m=>m.name).join(" "),(f.videos||[]).map(v=>v.name).join(" ")].join(" ").toLowerCase();
@@ -3163,16 +3164,22 @@ function renderBook(){
   if(gls.length>1)chips.append(sel2(fgMode?"Pilot":"Gleitschirm",[["",fgMode?"Alle Piloten":"Alle Gleitschirme"],...gls.map(x=>[x,x])],"g"));
   if(cs.length>1)chips.append(sel2("Land",[["","Alle Länder"],...cs.map(x=>[x,cName(x)])],"c"));
   const fc=el("input"),fl3=el("label","chip tog"+(bookF.f?" act":""),"");fc.type="checkbox";fc.id="bf_f";fc.checked=bookF.f;fl3.append(fc,"★ nur Favoriten");fc.onchange=()=>{bookF.f=fc.checked;fl3.classList.toggle("act",fc.checked);paint()};
-  if(bookF.x&&!fgMode)chips.append(el("span","chip act",cfT("Gleitschirm nicht verknüpft oder Startplatz fehlt","Glider not linked or launch site missing")));
+  if(bookF.x&&!fgMode)chips.append(el("span","chip act",bookF.x==="nt"?cfT("Flüge ohne Streckendaten","Flights without track data"):cfT("Gleitschirm nicht verknüpft oder Startplatz fehlt","Glider not linked or launch site missing")));
   chips.append(...(fgMode?[]:[sel2("Tandem",[["","Alle Flüge"],["t","Nur Tandem"],["n","Ohne Tandem"]],"t"),ml]),fl3,rb);
   let fdd=null;if(typeof mobQ!=="undefined"&&mobQ.matches){fdd=el("details","bfdd");const sm=el("summary","");fdd.append(sm,chips);bar.append(fdd);fdd.upd=()=>{const n=(bookF.g?1:0)+(bookF.c?1:0)+(bookF.t?1:0)+(bookF.m?1:0)+(bookF.f?1:0);sm.textContent="Filter"+(n?" ("+n+" aktiv)":"")};fdd.upd()}
   B.append(bar,body);
-  const filt=()=>{const q=bookF.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return L0.filter(f=>(!bookF.g||gvF(f)===bookF.g)&&(!bookF.c||f.country===bookF.c)&&(!bookF.t||(bookF.t==="t"?!!f.tandem:!f.tandem))&&(!bookF.f||f.fav)&&(!bookF.x||missG(f)||missS(f))&&(!bookF.m||(f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length))&&(!q.length||(h=>q.every(w=>h.includes(w)))(bookHay(f))))};
+  const filt=()=>{const q=bookF.q.trim().toLowerCase().split(/\s+/).filter(Boolean);return L0.filter(f=>(!bookF.g||gvF(f)===bookF.g)&&(!bookF.c||f.country===bookF.c)&&(!bookF.t||(bookF.t==="t"?!!f.tandem:!f.tandem))&&(!bookF.f||f.fav)&&(!bookF.x||(bookF.x==="nt"?!(f.pt&&f.pt.length>1):(missG(f)||missS(f))))&&(!bookF.m||(f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length))&&(!q.length||(h=>q.every(w=>h.includes(w)))(bookHay(f))))};
   const paint=()=>{
     body.textContent="";const L=filt(),on=L.length!==L0.length;
     cnt.textContent=(on?L.length+" von "+L0.length:L.length)+" Flüge · "+fDur(L.reduce((a,f)=>a+f.dur,0))+" · "+km(L.reduce((a,f)=>a+dsc(f),0));
     rb.hidden=!(bookF.q||bookF.g||bookF.c||bookF.t||bookF.m||bookF.f||bookF.x);if(fdd)fdd.upd();
     if(!L.length){body.append(el("p","sub","Keine Flüge passen zu Suche und Filtern."));return}
+    {const A2=L.filter(f=>f.pt&&f.pt.length>1),nX=A2.filter(excl).length,nO=A2.length-nX,nN=L.length-A2.length,ln=el("p","sub hint fline");
+      ln.append(nO+" "+(nO===1?cfT("Flug","flight"):cfT("Flüge","flights")));
+      const lk=(n,t,fn)=>{ln.append(" · ");if(fn){const b=el("button","flk",n+" "+t);b.type="button";b.onclick=fn;ln.append(b)}else ln.append(n+" "+t)};
+      if(nX)lk(nX,cfT("ausgeschlossen","excluded"),fgMode?null:()=>exclDialog(L));
+      if(nN)lk(nN,cfT("ohne Streckendaten","without track data"),fgMode?null:()=>{bookF.x="nt";renderBook()});
+      body.append(ln)}
     {const dt=el("details","allmapbox"),sm=el("summary","wxsum");try{dt.open=localStorage.getItem("fb_amo")!=="0"}catch(e){}
       sm.append(el("h3","","Karte "+(on?"der gefundenen Flüge":bookYear==="all"?"aller Flüge":"der Flüge "+bookYear)));dt.append(sm,buildAllMap(L));
       dt.addEventListener("toggle",()=>{try{localStorage.setItem("fb_amo",dt.open?"1":"0")}catch(e){}});body.append(dt)}
@@ -3261,6 +3268,42 @@ function dupDialog(){
       wrap.append(r)});
   };
   draw();closeD=dlg(cfT("Mögliche doppelte Flüge","Possible duplicate flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
+}
+function exclDialog(L0){
+  const wrap=el("div");let closeD=()=>{};
+  const list=()=>L0.filter(f=>flights.includes(f)&&f.pt&&f.pt.length>1&&excl(f));
+  const mini=f=>{const P=f.pt,k=Math.cos(P.reduce((a,q)=>a+q[0],0)/P.length*Math.PI/180),X=P.map(q=>[q[1]*k,-q[0]]);
+    let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;X.forEach(([x,y])=>{x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y)});
+    const W=180,H=100,pd=6,sx=Math.max(x2-x1,1e-5),sy=Math.max(y2-y1,1e-5),sc=Math.min((W-2*pd)/sx,(H-2*pd)/sy),ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
+    return '<svg class="xtr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfT("Flugspur","Flight track")+'"><path d="M'+X.map(([x,y])=>(ox+(x-x1)*sc).toFixed(1)+","+(oy+(y-y1)*sc).toFixed(1)).join(" L")+'"/></svg>'};
+  const own=f=>f.notes||(f.media||[]).length||(f.videos||[]).length||(f.buddies||[]).length||f.guest;
+  const fail=()=>{$("#msg").textContent=cfT("Der Flug konnte nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).","The flight could not be deleted (is access to the folder allowed?).")};
+  const after=()=>{if(!flights.some(x=>x.id===sel))sel=flights[0]?.id||null;renderAll();draw()};
+  const draw=()=>{
+    wrap.textContent="";const X=list();
+    if(!X.length){wrap.append(el("p","",cfT("Keine ausgeschlossenen Flüge.","No excluded flights.")));return}
+    wrap.append(el("p","sub",cfT("Diese Flüge zählen nicht zur Statistik: Entweder hast du sie selbst ausgeschlossen, oder das Programm hält die Aufzeichnung nicht für einen Flug. Prüfe die Flugspur und entscheide.","These flights do not count towards statistics: either you excluded them yourself or the program thinks the recording is not a flight. Check the track and decide.")));
+    const all=el("button","danger sm",cfT("Alle definitiv löschen","Delete all permanently"));all.type="button";
+    all.onclick=async()=>{const n=X.length;
+      if(!await askConfirm(cfT(n+(n===1?" ausgeschlossenen Flug":" ausgeschlossene Flüge")+" definitiv löschen?\n\nGelöscht werden die Flüge, ihre IGC-Dateien, Fotos und Videos. Das lässt sich nicht rückgängig machen."+(X.some(own)?"\nMindestens ein Flug hat eigene Eingaben (Notizen, Fotos, Videos, Buddys oder Passagier).":""),"Permanently delete "+n+" excluded "+(n===1?"flight":"flights")+"?\n\nThe flights, their IGC files, photos and videos are deleted. This cannot be undone."+(X.some(own)?"\nAt least one flight has its own entries (notes, photos, videos, buddies or passenger).":"")),cfT("Definitiv löschen","Delete permanently"),true))return;
+      let ok=0,bad=0;for(const f of X){if(await purgeFlight(f)){flights=flights.filter(x=>x.id!==f.id);ok++}else bad++}
+      $("#msg").textContent=cfT(ok+(ok===1?" Flug":" Flüge")+" definitiv gelöscht"+(bad?", "+bad+" konnten nicht gelöscht werden (Zugriff auf den Ordner erlaubt?).":"."),ok+(ok===1?" flight":" flights")+" deleted permanently"+(bad?", "+bad+" could not be deleted (is access to the folder allowed?).":"."));after()};
+    wrap.append(all);
+    X.forEach(f=>{
+      const r=el("div","xrow"),tw=el("div","xtrw"),c=el("div","xc");tw.innerHTML=mini(f);
+      const why=f.noStat===true?cfT("Von dir ausgeschlossen.","Excluded by you."):cfT("Vermutlich keine Flugspur: ","Probably no flight track: ")+(vehWhy(f)||"");
+      c.append(el("b","",fDT(f)),el("span","",(f.site||cfT("Ohne Startplatz","No launch site"))+" · "+fDur(f.dur)+(f.max!=null?" · "+Math.round(f.max)+" m":"")),el("small","sub",f.name||""),el("span","xwhy",why));
+      const ac=el("div","xa"),v=el("button","ghost sm",cfT("Ansehen","View")),k=el("button","ghost sm",cfT("In die Statistik aufnehmen","Include in statistics")),d=el("button","danger sm",cfT("Definitiv löschen","Delete permanently"));
+      v.type=k.type=d.type="button";
+      v.onclick=()=>{closeD();sel=f.id;goFlight()};
+      k.onclick=()=>{f.noStat=false;touch(f);$("#msg").textContent=cfT("Flug in die Statistik aufgenommen.","Flight included in statistics.");renderAll();draw()};
+      d.onclick=async()=>{
+        if(!await askConfirm(cfT("Diesen Flug definitiv löschen?\n\n"+fDT(f)+" · "+(f.site||"Ohne Startplatz")+" · "+fDur(f.dur)+(f.name?"\nDatei: "+f.name:"")+"\n\nGelöscht werden der Flug, die IGC-Datei, die Fotos und die Videos. Das lässt sich nicht rückgängig machen."+(own(f)?"\nDieser Flug hat eigene Eingaben (Notizen, Fotos, Videos, Buddys oder Passagier).":""),"Permanently delete this flight?\n\n"+fDT(f)+" · "+(f.site||"No launch site")+" · "+fDur(f.dur)+(f.name?"\nFile: "+f.name:"")+"\n\nThe flight, its IGC file, photos and videos are deleted. This cannot be undone."+(own(f)?"\nThis flight has its own entries (notes, photos, videos, buddies or passenger).":"")),cfT("Definitiv löschen","Delete permanently"),true))return;
+        if(!await purgeFlight(f)){fail();return}
+        flights=flights.filter(x=>x.id!==f.id);$("#msg").textContent=cfT("Flug definitiv gelöscht.","Flight deleted permanently.");after()};
+      ac.append(v,k,d);c.append(ac);r.append(tw,c);wrap.append(r)});
+  };
+  draw();closeD=dlg(cfT("Ausgeschlossene Flüge","Excluded flights"),wrap,[{t:cfT("Schliessen","Close"),cls:"yes"}]);
 }
 const ownedAt=(g,ts)=>{const d=isoLocal(ts),b=String(g.buy||"").slice(0,10),x=String(g.soldDate||"").slice(0,10);return(!b||b<=d)&&(!x||x>=d)};
 const missG=f=>{if(f.foreign||f.noStat)return false;const n=gname(f).toLowerCase();return!gear.some(g=>g.kind==="glider"&&(f.gid?g.id===f.gid:(n&&gN(g).toLowerCase()===n)))};
@@ -3587,7 +3630,7 @@ function renderStats(){
     kp.push(...roSort(rc,x=>x[0]));
   }
   if(tn.length)kp.push(["Tandemflüge",tn.length+" ("+fDur(tn.reduce((a,f)=>a+f.dur,0))+")"]);
-  if(scope!=="all")kp.push(["XContest-Punkte, beste 6",dec(best6(L),2)]);
+  if(scope!=="all")kp.push([cfT("XContest-Punkte im Kalenderjahr, beste 6","XContest points in calendar year, best 6"),dec(best6(L),2)]);
   const open1=f=>{sel=f.id;goFlight()};
   const ff=funFacts(L);if(ff)S.append(ff);
   S.append(statTiles(kp,open1));
@@ -3613,7 +3656,7 @@ function renderStats(){
       const wb=L.filter(f=>(f.buddies||[]).length).length;
       S.append(el("p","sub",wb+" "+(wb===1?"Flug":"Flüge")+" mit "+bm.size+" "+(bm.size===1?"Buddy":"Buddys")+" ("+Math.round(wb/L.length*100)+" % aller Flüge)"+(tr?". Mit aufgezeichneten Tracks: "+tr+" gemeinsame "+(tr===1?"Phase":"Phasen")+", zusammen etwa "+fDur(mins*60)+" gleichzeitig in der Luft, geringster Abstand "+Math.round(mn)+" m.":".")));
       S.append(groupTable("gbud",gr))}}
-  if(scope==="all"){S.append(el("h3","","Pro Jahr"));S.append(plain("jahr",["Jahr","Flüge","Flugzeit","Strecke","XContest, beste 6"],years.map(y=>{const l=flights.filter(f=>fYear(f)===y),du=l.reduce((a,f)=>a+f.dur,0),di=l.reduce((a,f)=>a+dsc(f),0),b6=best6(l);return{c:[String(y),String(l.length),fDur(du),km(di),dec(b6,1)],v:[y,l.length,du,di,b6]}}),0,-1))}
+  if(scope==="all"){S.append(el("h3","","Pro Jahr"));S.append(plain("jahr",["Jahr","Flüge","Flugzeit","Strecke",cfT("XContest im Kalenderjahr, beste 6","XContest in calendar year, best 6")],years.map(y=>{const l=flights.filter(f=>fYear(f)===y),du=l.reduce((a,f)=>a+f.dur,0),di=l.reduce((a,f)=>a+dsc(f),0),b6=best6(l);return{c:[String(y),String(l.length),fDur(du),km(di),dec(b6,1)],v:[y,l.length,du,di,b6]}}),0,-1))}
   if(typeof mobQ!=="undefined"&&mobQ.matches)mobStatSplit(S);
 }
 let backTo=null;
@@ -5538,7 +5581,7 @@ function gCard(g,view){
 }
 function renderGear(){
   const B=$("#gear");B.textContent="";
-  const hd=el("div","sthead");hd.append(el("h2","","Ausrüstung: Gleitschirme, Gurtzeuge und Notschirme"));B.append(hd);
+  const hd=el("div","sthead");hd.append(el("h2","","Ausrüstung"));B.append(hd);
   const dl=(id,vals)=>{const d=el("datalist");d.id=id;[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de")).forEach(v=>{const o=el("option");o.value=v;d.append(o)});B.append(d)};
   dl("dl_gbr",[...flights.map(f=>f.brand),...gear.map(g=>g.brand)]);dl("dl_gmd",[...flights.map(f=>f.gtype),...gear.filter(g=>g.kind==="glider").map(g=>g.model)]);
   const KINDS=[["glider","Gleitschirme","+ Gleitschirm hinzufügen"],["harness","Gurtzeuge","+ Gurtzeug hinzufügen"],["reserve","Notschirme","+ Notschirm hinzufügen"]];
@@ -5623,10 +5666,13 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="11.22",INFO_V="29.12.2026";
+const APP_VERSION="11.23",INFO_V="30.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."
+  "Flugbuch: Die Zeile mit der Zahl der Flüge, der ausgeschlossenen Flüge und der Flüge ohne Streckendaten steht jetzt immer über der Karte, auch wenn die Karte zugeklappt ist. Ein Klick auf «ausgeschlossen» öffnet die ausgeschlossenen Flüge mit Flugspur und Grund. Dort kannst du jeden Flug in die Statistik aufnehmen oder definitiv löschen. Ein Klick auf «ohne Streckendaten» zeigt diese Flüge in der Liste.",
+  "Flugbuch: Bei mehreren gewählten Flügen gibt es nur noch einen Knopf «Zuweisen» für Startplatz, Gleitschirm, Gurtzeug, Notschirm und Passagier. Felder, die du leer lässt, ändern nichts.",
+  "Statistik: Der beste Wert ist orange, bei den Flugstunden pro Jahr, bei den Flügen pro Jahr und bei «Wann im Jahr». Die Kacheln bei «Wann im Jahr» sind kleiner.",
+  "XContest-Punkte oben im Programm: Sie gelten jetzt für die XContest-Saison (1. Oktober bis 30. September) und zählen die 6 besten Flüge. Ausgeschlossene Flüge zählen nirgends mehr mit, auch nicht in der Statistik."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7640,12 +7686,13 @@ function wizard(o){
   const choice=()=>{
     const hd=el("div","wzhd"),x=el("button","wzx","✕");x.type="button";x.setAttribute("aria-label",L("Schliessen","Close"));x.onclick=close;
     hd.append(el("h2","",L("Flugbuch einrichten","Set up the logbook")),x);box.append(hd);
-    box.append(el("p","",L("Wo sollen deine Flüge gespeichert werden? Wähle einen Weg.","Where should your flights be stored? Choose one way.")));
+    box.append(el("p","",L("Liebe:r Pilot:in","Dear pilot")));
+    box.append(el("p","",L("Willkommen im Volaré Flugbuch. Hier kannst du deine Gleitschirmflüge ablegen und anschauen, Statistiken ansehen, deine Ausrüstung im Überblick haben und vieles mehr. Du kannst dich für zwei Speicherwege entscheiden. Keine Angst, du kannst die Speicherung jederzeit anpassen:","Welcome to the Volaré logbook. Here you can store and view your paraglider flights, look at statistics, keep an overview of your equipment and much more. You can choose between two ways of storing your data. Don't worry, you can change the storage at any time:")));
     if(!ph&&!canDir)box.append(bx(L("In diesem Browser geht das Flugbuch nur mit OneDrive. Für einen Flugbuch-Ordner öffne das Flugbuch in Chrome oder Edge am Computer.","In this browser the logbook only works with OneDrive. For a logbook folder, open the logbook in Chrome or Edge on a computer."),1));
     const mk=(k,title,pts,note,dis)=>{const b=el("button","wzc"+((k==="od"&&!ph&&!dirOkHere)||(k==="app"&&ph)||(k==="dir"&&!ph&&dirOkHere&&!o.pick)?" pick":""));b.type="button";b.append(el("b","",title),li(pts));if(note)b.append(el("div","wzn",note));b.disabled=!!dis;if(!dis)b.onclick=()=>{route=k;i=0;render()};return b};
     if(ph&&!standalone)box.append(mk("app",L("Als App auf den Startbildschirm","Add to the home screen as an app"),[L("Das Flugbuch öffnet sich wie eine App.","The logbook opens like an app."),L("Danach richtest du OneDrive ein.","Afterwards you set up OneDrive.")],L("Das Programm speichert deine Flüge automatisch in OneDrive.","The program saves your flights automatically in OneDrive.")));
     box.append(mk("od",L("Mit OneDrive (Das Flugbuch kann auch auf dem Handy verwendet werden)","With OneDrive (the logbook can also be used on the phone)"),[L("Handy und Computer werden automatisch synchronisiert.","Phone and computer are synchronized automatically."),L("Sicherung in der Cloud, auch wenn ein Gerät verloren geht.","Backup in the cloud, even if a device is lost."),L("Funktioniert am Handy und am Computer, in den gängigen Browsern (Chrome, Edge, Safari, Firefox).","Works on phone and computer, in the common browsers (Chrome, Edge, Safari, Firefox).")],L("Du brauchst ein Microsoft-Konto.","You need a Microsoft account.")));
-    box.append(mk("dir",L("Ohne OneDrive (funktioniert nur am Computer)","Without OneDrive (works on a computer only)"),[L("Alles bleibt auf deinem Computer, nichts in der Cloud.","Everything stays on your computer, nothing in the cloud."),L("Kein OneDrive-Konto nötig.","No OneDrive account needed."),L("Du bestimmst selbst, wo der Ordner liegt, und kannst ihn wie jeden Ordner kopieren und sichern.","You decide where the folder is and can copy and back it up like any folder.")],dirOkHere?L("Nur mit Chrome oder Edge am Computer. Für das Handy brauchst du OneDrive.","Only with Chrome or Edge on a computer. For the phone you need OneDrive."):L("Nur am Computer mit Chrome oder Edge.","Only on a computer with Chrome or Edge."),!dirOkHere));
+    box.append(mk("dir",L("Ohne OneDrive (funktioniert nur am Computer)","Without OneDrive (works on a computer only)"),[L("Kein OneDrive-Konto nötig.","No OneDrive account needed."),L("Du bestimmst selbst, wo der Ordner liegt, und kannst ihn wie jeden Ordner kopieren und sichern.","You decide where the folder is and can copy and back it up like any folder.")],dirOkHere?L("Nur mit Chrome oder Edge am Computer. Für das Handy brauchst du OneDrive.","Only with Chrome or Edge on a computer. For the phone you need OneDrive."):L("Nur am Computer mit Chrome oder Edge.","Only on a computer with Chrome or Edge."),!dirOkHere));
     if(!ph&&!standalone){const ia=el("button","wzn",L("Flugbuch auch als App installieren (Computer) ▸","Also install the logbook as an app (computer) ▸"));ia.type="button";ia.style.cssText="background:none;border:0;padding:0;margin:0 0 8px;text-decoration:underline;cursor:pointer;display:block";ia.onclick=()=>{route="app";i=0;render()};box.append(ia)}
   };
   function render(){
@@ -7788,6 +7835,7 @@ EN["Flugbuddys aus IGC-Dateien erscheinen automatisch unter «Fremde Flüge», m
 EN["3D-Ansicht mit Vollbild im Format 16:9, Orten in der Pilotenansicht, Heranzoomen beim Abspielen und schärferem Luftbild bei langen Flügen"]="3D view with 16:9 full screen, places in pilot view, zooming in while playing and sharper aerial image on long flights";
 EN["Startplatz für mehrere Flüge gleichzeitig setzen, übersichtliche Auswahlleiste im Flugbuch"]="Set the launch site for several flights at once, clearer selection bar in the logbook";
 EN["Das Dashboard zeigt, zu welcher Flugreise ein Flug gehört"]="The dashboard shows which trip a flight belongs to";
+EN["Flugbuch: Die Zeile mit der Zahl der Flüge, der ausgeschlossenen Flüge und der Flüge ohne Streckendaten steht jetzt immer über der Karte, auch wenn die Karte zugeklappt ist. Ein Klick auf «ausgeschlossen» öffnet die ausgeschlossenen Flüge mit Flugspur und Grund. Dort kannst du jeden Flug in die Statistik aufnehmen oder definitiv löschen. Ein Klick auf «ohne Streckendaten» zeigt diese Flüge in der Liste."]="Logbook: The line with the number of flights, excluded flights and flights without track data is now always shown above the map, even when the map is collapsed. Clicking «excluded» opens the excluded flights with track and reason. There you can include each flight in the statistics or delete it permanently. Clicking «without track data» shows these flights in the list.";EN["Flugbuch: Bei mehreren gewählten Flügen gibt es nur noch einen Knopf «Zuweisen» für Startplatz, Gleitschirm, Gurtzeug, Notschirm und Passagier. Felder, die du leer lässt, ändern nichts."]="Logbook: For several selected flights there is now a single «Assign» button for launch site, glider, harness, reserve and passenger. Fields you leave empty change nothing.";EN["Statistik: Der beste Wert ist orange, bei den Flugstunden pro Jahr, bei den Flügen pro Jahr und bei «Wann im Jahr». Die Kacheln bei «Wann im Jahr» sind kleiner."]="Statistics: The best value is orange, in flight hours per year, flights per year and «When in the year». The tiles in «When in the year» are smaller.";EN["XContest-Punkte oben im Programm: Sie gelten jetzt für die XContest-Saison (1. Oktober bis 30. September) und zählen die 6 besten Flüge. Ausgeschlossene Flüge zählen nirgends mehr mit, auch nicht in der Statistik."]="XContest points at the top of the program: They now apply to the XContest season (1 October to 30 September) and count the 6 best flights. Excluded flights no longer count anywhere, not in the statistics either.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
