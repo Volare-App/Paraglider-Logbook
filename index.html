@@ -2354,8 +2354,10 @@ function renderDetail(){
     };
     ps._clear=()=>{if(ps._hold!=null){ps._show(ps._hold,ps._holdU);return}hf=null;[ln,pp,pp2,tx].forEach(e=>e.style.display="none");bds.forEach(({c})=>c.style.display="none");mmark()};
     const fromEvt=e=>{const r=ps.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*PW;return Math.max(0,Math.min(1,(x-PL)/(PW-PL-PR)))};
-    ps.addEventListener("pointermove",e=>{if(!ps._playing)ps._show(fromEvt(e))});
-    ps.addEventListener("pointerdown",e=>{const fr=fromEvt(e);if(ps._seek)ps._seek(fr);else ps._show(fr)});
+    let pdrag=false;
+    ps.addEventListener("pointermove",e=>{if(pdrag&&ps._seek){ps._seek(fromEvt(e));return}if(!ps._playing)ps._show(fromEvt(e))});
+    ps.addEventListener("pointerdown",e=>{const fr=fromEvt(e);if(ps._seek){pdrag=true;try{ps.setPointerCapture(e.pointerId)}catch(_){}ps._seek(fr)}else ps._show(fr)});
+    ["pointerup","pointercancel"].forEach(t=>ps.addEventListener(t,()=>{pdrag=false}));
     ps.addEventListener("pointerleave",()=>ps._clear());
     ps._lab=lab;
     const X=fr=>PL+(PW-PL-PR)*fr;
