@@ -792,6 +792,7 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
 @media(max-width:560px),((max-height:520px) and (orientation:landscape) and (pointer:coarse)){.mfs .player input[type=range],.mfs .player .pfol{display:none!important}}
 @media(max-width:560px) and (orientation:portrait){.mfs .player{flex-wrap:wrap;gap:8px}.mfs .player select{flex:1 1 0;min-width:0;height:34px;box-sizing:border-box;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0;background:var(--surface);color:var(--accent);font-size:.75rem!important;font-weight:600;line-height:1.1;text-align:center;cursor:pointer}.mfs .player .ptime{order:9;flex:1 1 100%;min-width:0;text-align:center}.mfs .player .ptime:empty{display:none}}
 @media(max-width:560px){.mfs .optrow .pdup{display:inline-flex;align-items:center;gap:6px;line-height:1.2}.mfs .optrow .pdup input{margin:0;flex:none;transform:none;position:static;top:auto}}
+@media(max-width:560px) and (orientation:portrait){.mfs .mrow>*{order:1}.mfs .mrow>.optrow,.mfs .mrow>.v3side{order:5}.mfs .optb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 14px;font-size:.85rem}.mfs .mfsx{min-height:36px}.mfs .optb .chv{width:12px;height:7px;flex:none}.mfs.osh .mrow>.optrow{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;width:100%;padding:6px 2px 4px}.mfs .mrow .optrow .opt,.mfs .mrow .optrow .pdup{height:auto;min-height:24px}.mfs .mapR .pgrp{border:0;background:none;border-radius:0;margin:0 0 4px}.mfs .mapR .pgh{padding:6px 2px}.mfs .mapR .pgb{padding:2px 2px 6px}.mfs .mapR .optrow{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}}
 </style>
 </head>
 <body>
@@ -2499,7 +2500,8 @@ function renderDetail(){
         xb.onclick=()=>{if(history.state&&history.state.mfs){history.back()}else goFs(false)};
         if(ph()){
           if(mfsWant){MAP.classList.add("mfs");document.body.classList.add("mfsb");MAP.prepend(topw);mR.hidden=false;ob.classList.remove("on");ob.removeAttribute("aria-pressed");ob.textContent=prefs.lang==="en"?"Options":"Optionen";
-            ob.onclick=()=>{MAP.classList.toggle("osh");ob.classList.toggle("on",MAP.classList.contains("osh"))};
+            const obSet=()=>{const open=MAP.classList.contains("osh"),NS="http://www.w3.org/2000/svg",ch=document.createElementNS(NS,"svg"),pl=document.createElementNS(NS,"polyline");ch.setAttribute("viewBox","0 0 12 7");ch.setAttribute("aria-hidden","true");ch.setAttribute("class","chv");pl.setAttribute("points",open?"1.5,5.5 6,1.5 10.5,5.5":"1.5,1.5 6,5.5 10.5,1.5");pl.setAttribute("fill","none");pl.setAttribute("stroke","currentColor");pl.setAttribute("stroke-width","1.8");pl.setAttribute("stroke-linecap","round");pl.setAttribute("stroke-linejoin","round");ch.append(pl);ob.textContent="";ob.append(el("span","",prefs.lang==="en"?"Options":"Optionen"),ch);ob.setAttribute("aria-expanded",open)};obSet();
+            ob.onclick=()=>{MAP.classList.toggle("osh");ob.classList.toggle("on",MAP.classList.contains("osh"));obSet()};
             if(v3.stage)v3.stage.classList.add("fs")}
           else{let dn0=null;const tap=t=>{t.addEventListener("pointerdown",e=>{dn0={x:e.clientX,y:e.clientY}});t.addEventListener("click",e=>{if(!ph()||!dn0||e.target.closest&&e.target.closest("button,select,input,a"))return;if(Math.hypot(e.clientX-dn0.x,e.clientY-dn0.y)<10)goFs(true)})};tap(wrap);if(v3.stage)tap(v3.stage)}
         }
