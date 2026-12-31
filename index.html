@@ -859,7 +859,7 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
   <details class="insec" id="hBk"><summary>Sichern und exportieren</summary><div class="inbody">
     <div id="hlpBk"></div>
     <p class="sub" id="dataBk"></p>
-    <div class="gacts"><button id="bBackup" hidden title="Alles in einer ZIP-Datei sichern: Flüge mit IGC-Dateien, Fotos, Videos, Dokumente, Startplätze, Wetter und Wartungsdaten">Alles sichern (ZIP-Datei)</button><label class="btn" title="Wähle die ZIP-Datei aus «Alles sichern», ohne sie zu entpacken. Dann liest das Flugbuch Flüge, IGC-Dateien, Fotos, Videos und Dokumente ein. Vorhandene Einträge bleiben, bei doppelten Einträgen gewinnt der neuere."><input type="file" id="restoreFile" accept=".zip,.json,application/zip,application/json">Aus Sicherung laden</label></div>
+    <div class="gacts"><button id="bBackup" hidden title="Alles in einer ZIP-Datei sichern: Flüge mit IGC-Dateien, Fotos, Videos, Dokumente, Startplätze, Wetter und Wartungsdaten, dazu die verwendete HTML-Datei (Programm)">Alles sichern (ZIP-Datei)</button><label class="btn" title="Wähle die ZIP-Datei aus «Alles sichern», ohne sie zu entpacken. Dann liest das Flugbuch Flüge, IGC-Dateien, Fotos, Videos und Dokumente ein. Vorhandene Einträge bleiben, bei doppelten Einträgen gewinnt der neuere."><input type="file" id="restoreFile" accept=".zip,.json,application/zip,application/json">Aus Sicherung laden</label></div>
     <h3 class="hlph">Exportieren</h3>
     <p class="sub" id="dataExp"></p>
     <div class="gacts"><button id="bCsv" hidden>Als CSV speichern</button><button id="bZip" hidden>Alle IGC als ZIP speichern</button><button type="button" id="bHistCsv">Wartungshistorie (CSV)</button><button type="button" id="bHistPrint">Wartungshistorie drucken / PDF</button></div></div></details>
@@ -5671,10 +5671,10 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="12.4",INFO_V="31.12.2026";
+const APP_VERSION="12.5",INFO_V="31.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
-  "Einrichten: Neues drittes Feld «Unabhängig von Volaré» mit der HTML-Datei zum Herunterladen."
+  "Sichern: «Alles sichern» legt die verwendete HTML-Datei (Programm) mit in die ZIP-Datei."
 ];
 function infoBlocks(){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -5799,7 +5799,7 @@ function infoBlocks(){
     ["h",T("Risiken beim Programm und beim Link","Risks with the program and the link")],
     ["ul",[
       T("Das Flugbuch ist eine HTML-Seite, die in deinem Browser läuft, und kein installiertes Programm. Das gilt für den Link genauso wie für die gespeicherte Programm-Datei. Der Browser schützt deinen Computer: Das Flugbuch kann keine Programme installieren und nicht auf beliebige Dateien zugreifen. Darum ist es sehr unwahrscheinlich, dass es deinem Computer schadet. Nur in dem Flugbuch-Ordner, den du freigibst, darf es Dateien lesen und ändern.","The logbook is an HTML page that runs in your browser, not an installed program. This applies to the link just as to the saved program file. The browser protects your computer: the logbook cannot install programs or access arbitrary files. So it is very unlikely that it harms your computer. Only in the logbook folder that you allow may it read and change files."),
-      T("Das Flugbuch öffnest du über einen Link. Auf dem Server des Links liegen keine Flüge, nur das Programm. Wer aber das Konto übernimmt, unter dem das Programm bereitgestellt ist, könnte das Programm verändern. Ein verändertes Programm läuft dann bei dir im Browser und könnte deine Flüge sehen. Betroffen wärst du nur, wenn du das Flugbuch nach der Änderung über den Link öffnest.","You open the logbook via a link. The server behind the link holds no flights, only the program. But whoever takes over the account under which the program is provided could change the program. A changed program would then run in your browser and could see your flights. You would only be affected if you open the logbook via the link after the change."),
+      T("Das Flugbuch öffnest du über einen Link. Auf dem Server des Links liegen keine Flüge, nur das Programm. Wer aber das Volaré-GitHub-Konto übernimmt, könnte das Programm verändern. Ein verändertes Programm läuft dann bei dir im Browser und könnte deine Flüge sehen. Betroffen wärst du nur, wenn du das Flugbuch nach der Änderung über den Link öffnest.","You open the logbook via a link. The server behind the link holds no flights, only the program. But whoever takes over the Volaré GitHub account could change the program. A changed program would then run in your browser and could see your flights. You would only be affected if you open the logbook via the link after the change."),
       T("Der Programmcode ist öffentlich lesbar, aber niemand ausser Volaré prüft ihn unabhängig. Fehler im Programm sind darum nicht auszuschliessen. Sicherungen (ZIP-Datei) schützen dich davor.","The program code is publicly readable, but nobody except Volaré checks it independently. So errors in the program cannot be ruled out. Backups (ZIP file) protect you from that."),
       T("Wenn du den Flugbuch-Ordner wählst, darf das Flugbuch in diesem Ordner lesen und schreiben. Wähle einen eigenen Ordner nur für das Flugbuch, nicht einen Ordner mit anderen Dateien.","When you choose the logbook folder, the logbook may read and write in that folder. Choose a folder just for the logbook, not a folder with other files."),
       T("Die gespeicherte Programm-Datei aktualisiert sich nicht. Auch Fehler darin bleiben, bis du sie neu herunterlädst.","The saved program file does not update itself. Errors in it also stay until you download it again.")]],
@@ -6498,6 +6498,7 @@ $("#bBackup").onclick=async()=>{
     parts.push('],"sites":'+JSON.stringify(sites)+',"gear":'+JSON.stringify(gear)+',"trips":'+JSON.stringify(trips,(k,v)=>fm&&k==="media"&&Array.isArray(v)?v.map(({data,...r})=>r):v)+',"prefs":'+JSON.stringify(prefs)+',"chk":'+JSON.stringify(chkGet())+'}');
     const files=[{name:"sicherung.json",data:parts.join("")}],seen=new Set();
     const add=(name,data)=>{if(seen.has(name))return;seen.add(name);files.push({name,data})};
+    add(fileName(),SELF_SRC);
     const cnt={igc:0,fg:0,foto:0,vid:0,doc:0};let skipVid=0,vidBytes=0;const VLIM=1.2*1024*1024*1024;
     const uniq=(dir,f)=>{let n=dir+igcBase(f),k=0,nm;do{nm=n+(k?"_"+(k+1):"")+".igc";k++}while(seen.has(nm));return nm};
     for(const f of own){let raw=f.raw;if(!raw&&fm&&fileH.has(f.id)){try{raw=await readText(await fileH.get(f.id).getFile())}catch(e){}}if(raw){add(uniq("igc/",f),raw);cnt.igc++}}
@@ -7861,6 +7862,7 @@ EN["Einrichten: Im Fenster «Flugbuch einrichten» gibt es den Link «Datenschut
 EN["Einrichten: Beim ersten Start am Computer öffnet sich gleich das Fenster «Flugbuch einrichten». Die Sprachwahl steht jetzt oben in diesem Fenster."]="Set-up: On the first start on a computer the «Set up the logbook» window opens right away. The language choice is now at the top of this window.";
 EN["Einrichten: Wenn das Flugbuch als HTML-Datei geöffnet ist, zeigt das Fenster nur noch den Flugbuch-Ordner, mit dem Hinweis auf den Link für OneDrive."]="Set-up: When the logbook is opened as an HTML file, the window only shows the logbook folder, with a note about the link for OneDrive.";
 EN["Einrichten: Neues drittes Feld «Unabhängig von Volaré» mit der HTML-Datei zum Herunterladen."]="Set-up: New third box «Independent of Volaré» with the HTML file to download.";
+EN["Sichern: \u00abAlles sichern\u00bb legt die verwendete HTML-Datei (Programm) mit in die ZIP-Datei."]="Backup: \u00abBack up everything\u00bb also puts the HTML file in use (the program) into the ZIP file.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
