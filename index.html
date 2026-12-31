@@ -1201,7 +1201,7 @@ function dlg(title,content,btns){
   box.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){const y=btns.find(b=>b.cls==="yes");if(y&&y.el&&!y.el.disabled){e.preventDefault();y.el.click()}}});
   ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label",title);
   box.append(h,content,row);ov.append(box);document.body.append(ov);
-  const f=box.querySelector("input,select,textarea,button");if(f)f.focus();
+  const f=box.querySelector("input,select,textarea,button");if(f)f.focus({preventScroll:true});box.scrollTop=0;
   return close;
 }
 function addManual(list){
@@ -5794,7 +5794,6 @@ function infoBlocks(){
       T("Benutze das Flugbuch nur auf Geräten, die dir gehören, und nie auf Geräten, die dir nicht gehören, zum Beispiel einem Computer im Internetcafé, am Arbeitsplatz oder dem Handy einer anderen Person. Auf einem fremden Gerät bleiben deine Daten und der Zugriff auf dein OneDrive im Browser zurück, auch wenn du das Fenster schliesst.","Use the logbook only on devices that belong to you, and never on devices that do not belong to you, for example a computer in an internet café, at work or another person's phone. On a foreign device your data and the access to your OneDrive stay in the browser, even if you close the window."),
       T("Prüfe bei der Anmeldung, dass die Adresse im Browser mit login.microsoftonline.com oder login.live.com beginnt.","When you sign in, check that the address in the browser starts with login.microsoftonline.com or login.live.com."),
       T("Deine Daten liegen bei Microsoft. Es gelten die Datenschutzregeln von Microsoft.","Your data is stored at Microsoft. Microsoft's privacy rules apply."),
-      T("Hast du ein Gerät verloren, entziehst du dem Flugbuch bei Microsoft den Zugriff. Das geht in deinem Microsoft-Konto unter «Datenschutz» bei den Apps und Diensten. Die Namen der Menüs können sich bei Microsoft ändern.","If you lost a device, withdraw the logbook's access at Microsoft. You do this in your Microsoft account under “Privacy”, in the apps and services. Microsoft may change the menu names."),
       T("Sperrt Microsoft dein Konto oder löschst du es, kommst du nicht mehr an deine Flüge in OneDrive. Mach darum ab und zu eine Sicherung mit «Alles sichern» (ZIP-Datei).","If Microsoft blocks your account or you delete it, you can no longer reach your flights in OneDrive. So make a backup now and then with “Back up everything” (ZIP file)."),
       T("Fotos und Videos brauchen Platz in deinem OneDrive.","Photos and videos need space in your OneDrive.")]],
     ["h",T("Risiken beim Programm und beim Link","Risks with the program and the link")],
