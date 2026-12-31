@@ -5678,7 +5678,7 @@ if(i.readOnly||i.disabled||i.dataset.nopop||i.closest(".pop-ed,.player,.cockpit,
 if(i.closest(".ovl")&&i.type!=="date")return false;return true};
 document.addEventListener("focusin",e=>{const i=e.target;if(i&&i.type!=="date"&&ok(i))pop(i)},true);
 document.addEventListener("click",e=>{const i=e.target;if(i&&i.type==="date"&&ok(i)){e.preventDefault();pop(i)}},true)})();
-const APP_VERSION="13.0",INFO_V="31.12.2026";
+const APP_VERSION="12.11",INFO_V="31.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
   "Handy, Vollbildkarte: Der Schieberegler neben «+30 s» ist weg (das Höhenprofil übernimmt das Verschieben). «Pilot folgen» und «Zukunft ausblenden» stehen jetzt bei «Optionen». Die Abspielgeschwindigkeit steht neben «+30 s».",
