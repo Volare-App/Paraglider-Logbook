@@ -5842,7 +5842,7 @@ function infoRender(into,blocks){
 }
 /* Verweise in Hilfetexten: [[abschnitt-id|Text]] wird zum Link, der den Abschnitt öffnet und hervorhebt */
 function hlpGo(id){if(id.startsWith("tab_")){try{setView(id.slice(4));window.scrollTo({top:0,behavior:"smooth"})}catch(e){}return}const d=document.getElementById(id);if(!d)return;if(d.tagName==="DETAILS")d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});d.classList.remove("hlpflash");void d.offsetWidth;d.classList.add("hlpflash");setTimeout(()=>d.classList.remove("hlpflash"),2200)}
-function hlpFill(n,str){str=String(str);const re=/\[\[(\w+)\|([^\]]+)\]\]|\*\*([^*]+)\*\*/g;let i=0,m;while((m=re.exec(str))){if(m.index>i)n.append(document.createTextNode(str.slice(i,m.index)));if(m[3]!==undefined){n.append(el("strong","",m[3]))}else{const id=m[1],a=el("a","hlplink",m[2]);a.href="#"+id;a.onclick=e=>{e.preventDefault();hlpGo(id)};n.append(a)}i=re.lastIndex}if(i<str.length)n.append(document.createTextNode(str.slice(i)))}
+function hlpFill(n,str){str=String(str);const re=/\[\[(\w+)\|([^\]]+)\]\]|\*\*([^*]+)\*\*|(https:\/\/[\w.\/-]*[\w\/-])/g;let i=0,m;while((m=re.exec(str))){if(m.index>i)n.append(document.createTextNode(str.slice(i,m.index)));if(m[3]!==undefined){n.append(el("strong","",m[3]))}else if(m[4]!==undefined){const a=el("a","hlplink",m[4]);a.href=m[4];a.target="_blank";a.rel="noopener";n.append(a)}else{const id=m[1],a=el("a","hlplink",m[2]);a.href="#"+id;a.onclick=e=>{e.preventDefault();hlpGo(id)};n.append(a)}i=re.lastIndex}if(i<str.length)n.append(document.createTextNode(str.slice(i)))}
 function mailBody(kind){return window.__tr?window.__tr(mailBody0(kind)):mailBody0(kind)}
 function mailBody0(kind){
   const nm=(prefs.pilot||"").trim();
