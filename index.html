@@ -5700,8 +5700,9 @@ async function dlLatest(host){
   const m=/const APP_VERSION="([^"]+)"/.exec(txt);
   if(!m||!/<html/i.test(txt.slice(0,2000))){say(T("Die geholte Datei sieht nicht wie das Flugbuch aus. Öffne den Link und lade die HTML-Datei dort herunter:","The fetched file does not look like the logbook. Open the link and download the HTML file there:"),true);return}
   const v=m[1];
-  if(!newer(v,APP_VERSION)){say(T("Du hast schon die neueste Version ("+APP_VERSION+").","You already have the latest version ("+APP_VERSION+")."));return}
-  try{await(downloads||LOCALDL).save({filename:"Flugbuch-Volare-v"+v+".html",data:txt});say(T("Version "+v+" gespeichert. Öffne die neue Datei in Chrome und wähle deinen Flugbuch-Ordner wieder aus.","Version "+v+" saved. Open the new file in Chrome and choose your logbook folder again."))}
+  const viaLink=location.protocol!=="file:";
+  if(!viaLink&&!newer(v,APP_VERSION)){say(T("Du hast schon die neueste Version ("+APP_VERSION+").","You already have the latest version ("+APP_VERSION+")."));return}
+  try{await(downloads||LOCALDL).save({filename:"Flugbuch-Volare-v"+v+".html",data:txt});if(viaLink){say(T("Gespeichert: Flugbuch-Volare-v"+v+".html (Version "+v+"). Öffne die Datei in Chrome.","Saved: Flugbuch-Volare-v"+v+".html (version "+v+"). Open the file in Chrome."));return}say(T("Version "+v+" gespeichert. Öffne die neue Datei in Chrome und wähle deinen Flugbuch-Ordner wieder aus.","Version "+v+" saved. Open the new file in Chrome and choose your logbook folder again."))}
   catch(e){say(e&&e.code==="declined"?T("Abgebrochen.","Cancelled."):T("Speichern nicht möglich. Öffne den Link und lade die HTML-Datei dort herunter:","Saving not possible. Open the link and download the HTML file there:"),!(e&&e.code==="declined"))}
 }
 function infoBlocks(){
