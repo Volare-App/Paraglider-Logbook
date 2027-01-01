@@ -1867,7 +1867,7 @@ const isDash=()=>typeof mobQ!=="undefined"&&mobQ.matches&&!mfsWant;
 function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   const MB=MAPBASE_OV||mapBase;
   const bp=bud&&bud.length?pt.concat(...bud.map(b=>b.pt)):pt;
-  const W=VWV,H=MAPH(),p=10,la0=bp.reduce((s,q)=>s+q[0],0)/bp.length,k=Math.cos(la0*R);
+  const W=VWV,H=MAPH(),p=Math.round(Math.min(W,H)*.09),la0=bp.reduce((s,q)=>s+q[0],0)/bp.length,k=Math.cos(la0*R);
   const X=q=>q[1]*k,Y=q=>-q[0],xs=bp.map(X),ys=bp.map(Y),x0=Math.min(...xs),y0=Math.min(...ys);
   const sx=(Math.max(...xs)-x0)||1e-6,sy=(Math.max(...ys)-y0)||1e-6;
   const sc=Math.min((W-2*p)/sx,(H-2*p)/sy,(W-2*p)*111195/3000),ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
@@ -5687,7 +5687,7 @@ const CHANGES=[
   "Handy, Vollbildkarte: Der Schieberegler neben «+30 s» ist weg (das Höhenprofil übernimmt das Verschieben). «Pilot folgen» und «Zukunft ausblenden» stehen jetzt bei «Optionen». Die Abspielgeschwindigkeit steht neben «+30 s».",
   "Höhenprofil: Verschieben mit dem Finger behält die neue Position.",
   "XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Saisonpunkte zählen die 4 besten Flüge statt 6. Die Regeln stehen auch in der Info.",
-  "Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt)."
+  "Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7921,7 +7921,7 @@ EN["HTML-Datei: Der Knopf «Neueste HTML-Datei herunterladen» holt die neueste 
 EN["Handy: Die Karte im Vollbild öffnet immer als «Karte» (nicht als 3D), zeigt die ganze Flugspur mittig und etwas herausgezoomt, und «Tempo», «Pilot folgen» und «Zukunft ausblenden» stehen in einer Zeile."]="Phone: The full-screen map always opens as «Map» (not 3D), shows the whole track centered and zoomed out a bit, and «speed», «Follow pilot» and «Hide future» are in one row.";EN["Schmale Fenster am Computer: Schrift in den Diagrammen und die Flugbuch-Tabelle passen sich besser an."]="Narrow windows on a computer: text in the charts and the logbook table adapt better.";
 EN["Handy, Vollbildkarte: Der Schieberegler neben «+30 s» ist weg (das Höhenprofil übernimmt das Verschieben). «Pilot folgen» und «Zukunft ausblenden» stehen jetzt bei «Optionen». Die Abspielgeschwindigkeit steht neben «+30 s»."]="Phone, full-screen map: the slider next to “+30 s” is gone (the elevation profile handles scrubbing). “Follow pilot” and “Hide future” are now under “Options”. The playback speed sits next to “+30 s”.";EN["Höhenprofil: Verschieben mit dem Finger behält die neue Position."]="Elevation profile: dragging with your finger keeps the new position.";
 EN["XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Saisonpunkte zählen die 4 besten Flüge statt 6. Die Regeln stehen auch in der Info."]="XContest points follow the Swiss rules (SHV): flights under 10 km of scored distance get no points and do not count in the season points or among the best flights. The season points count the 4 best flights instead of 6. The rules are also in the Info.";
-EN["Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt)."]="Map: for short flights the map now shows at least 3 km width (before, it zoomed in very close to the track).";
+EN["Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand."]="Map: for short flights the map now shows at least 3 km width (before, it zoomed in very close to the track). The track also has more distance to the map edge.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
