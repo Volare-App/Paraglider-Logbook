@@ -5694,7 +5694,8 @@ const CHANGES=[
   "XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Saisonpunkte zählen die 4 besten Flüge statt 6. Die Regeln stehen auch in der Info.",
   "Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand.",
   "Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung.",
-  "Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht)."
+  "Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht).",
+  "OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden»."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7133,7 +7134,8 @@ let odTimer=0,odDone=false,odApplying=false,odRun=false,odReady=false,odStarted=
 const odRedirect=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 const odAvail=()=>!!OD_CLIENT&&location.protocol==="https:"&&OD_HOSTS.includes(odRedirect());
 const odLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
-const odMsg=t=>{const m=$("#msg");if(m)m.textContent=t};
+const odMsg=(t,login)=>{const m=$("#msg");if(!m)return;m.textContent=t;
+  if(login&&OD_CLIENT){const b=document.createElement("button");b.type="button";b.textContent=odL("Erneut anmelden","Sign in again");b.style.cssText="background:none;border:0;padding:4px 6px;margin-left:4px;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer";b.onclick=()=>{if(odAvail())odLogin(false)};m.append(b)}};
 /* Löschmarker: positiv = gelöscht am, negativ = wieder eingeblendet am. So bleiben Löschungen beim Abgleich erhalten. */
 function tombSet(k,ts){if(odApplying)return;const t=odLS("fb_tomb")||{};t[k]=ts===undefined?Date.now():ts;odLS("fb_tomb",t)}
 function odDirty(){if(odApplying||!odReady||!odLS("fb_od_on"))return;clearTimeout(odTimer);odTimer=setTimeout(()=>odSync(false),20000)}
@@ -7475,9 +7477,9 @@ async function odSync(manual,atStart){
     if(e&&e.code==="relogin"){
       let tried=false;try{tried=!!sessionStorage.getItem("fb_od_try")}catch(x){}
       if(atStart&&!tried){try{sessionStorage.setItem("fb_od_try","1")}catch(x){}odRun=false;odLogin(true);return}
-      odMsg(odL("Bitte erneut bei OneDrive anmelden (Einstellungen ▸ Daten ▸ OneDrive-Abgleich).","Please sign in to OneDrive again (Settings ▸ Data ▸ OneDrive sync)."));
+      odMsg(odL("Bitte bei OneDrive neu anmelden.","Please sign in to OneDrive again."),true);
     }else if(e instanceof TypeError)odMsg(odL("OneDrive ist gerade nicht erreichbar. Der Abgleich wird später wiederholt.","OneDrive is not reachable right now. The sync will be retried later."));
-    else if(e&&e.status===403)odMsg(odL("OneDrive hat den Zugriff verweigert. Bitte neu anmelden.","OneDrive denied access. Please sign in again."));
+    else if(e&&e.status===403)odMsg(odL("OneDrive hat den Zugriff verweigert. Bitte neu anmelden.","OneDrive denied access. Please sign in again."),true);
     else odMsg(odL("Abgleich mit OneDrive fehlgeschlagen: ","Sync with OneDrive failed: ")+(e&&e.message||e));
   }finally{odRun=false;odDone=true;odUi();BG.fin("od",odOk);try{if(!flights.length&&!fgMode)renderList()}catch(x){}}
 }
@@ -7949,6 +7951,7 @@ EN["XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertu
 EN["Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand."]="Map: for short flights the map now shows at least 3 km width (before, it zoomed in very close to the track). The track also has more distance to the map edge.";
 EN["Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung."]="Buddy tracks: if they are linked to the foreign flight (original IGC), map, elevation profile and 3D view draw them at full resolution, so circles are no longer angular. Only the small version is still stored.";
 EN["Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht)."]="Maps: north arrow, scale, map source and zoom buttons are smaller and more subtle (not in the 3D view).";
+EN["OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden»."]="OneDrive: the sign-in notice is shorter and has the “Sign in again” button right in it.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
