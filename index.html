@@ -1418,7 +1418,7 @@ function igcQ(txt){
 const BUDCOL=["#8e44ad","#d98200","#0f9ba8","#c2185b","#6d4c41","#3f51b5"],BUDW=new WeakMap();
 function mkBuddy(txt,name,hi){
   const r=igcQ(txt);if(!r)return null;const{date,Q,A,glider}=r,dur=Q[Q.length-1].t-Q[0].t;if(dur<60)return null;
-  const n=hi?Math.max(2,Math.min(20000,Math.round(dur),Q.length)):Math.max(500,Math.min(4000,Math.round(dur/2),Q.length)),pt=[],pa=[];let j=0; /* etwa ein Punkt alle 2 s, höchstens 4000 */
+  const n=hi?Math.max(2,Math.min(Math.round(dur),Q.length)):Math.max(500,Math.min(4000,Math.round(dur/2),Q.length)),pt=[],pa=[];let j=0; /* etwa ein Punkt alle 2 s, höchstens 4000 */
   for(let k=0;k<n;k++){const t=Q[0].t+dur*k/(n-1);while(j<Q.length-2&&Q[j+1].t<t)j++;const a=Q[j],b=Q[j+1],u=b.t>a.t?Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))):0;
     pt.push([+(a.la+(b.la-a.la)*u).toFixed(5),+(a.lo+(b.lo-a.lo)*u).toFixed(5)]);pa.push(Math.round(A[j]+(A[j+1]-A[j])*u))}
   return{id:gId(),name:name.replace(/[<>&"]/g,"").slice(0,40)||"Buddy",glider:(glider||"").slice(0,60),ts:date+Q[0].t*1000,dur,pt,pa,show:true};
