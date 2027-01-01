@@ -1509,7 +1509,7 @@ function budPanel(f){
       const det=el("div","budd"),cell=el("div","budc");cell.append(r,det);list.append(cell);
       setTimeout(()=>{if(!det.isConnected)return;const T=(d,e)=>prefs.lang==="en"?e:d,q=budInfo(b),it=[];if(!q.len)return;
         const dist=q.xc?q.xc.km*1000:q.len;
-        if(q.xc)it.push([T("XC-Wertung","XC score"),xcLab(q.xc)+", "+dec(q.xc.pts,1)+" P"]);
+        if(q.xc)it.push([T("XC-Wertung","XC score"),xcLab(q.xc)+", "+(q.xc.under?T("unter 10 km, nicht gewertet","under 10 km, not scored"):dec(q.xc.pts,1)+" P")]);
         it.push([T("Strecke","Distance"),km(dist)],[T("Flugzeit","Flight time"),fDur(b.dur)],[T("Höchster Punkt","Highest point"),Math.round(q.max)+" m"]);
         if(q.mc!=null)it.push([T("Bestes Steigen","Best climb"),"+"+dec(Math.max(0,q.mc))+" m/s"],[T("Stärkstes Sinken","Strongest sink"),dec(Math.min(0,q.ms))+" m/s"]);
         it.push([T("Ø Geschwindigkeit","Avg. speed"),Math.round(dist/b.dur*3.6)+" km/h"],[T("Max. Geschwindigkeit","Max. speed"),Math.round(q.vmax)+" km/h"]);
@@ -1623,7 +1623,7 @@ function parseIGC(txt){
     else if(dist>3000&&rng<0.01*dist&&rng<400&&dist/Math.max(dur,1)*3.6>25&&!(trn[0]>=8||trn[1]>=2))veh="kaum Höhenänderung bei langer Strecke"}
   const at=i=>[+Q[i].la.toFixed(5),+Q[i].lo.toFixed(5)],ext={v:at(vmi),c:at(mci),s:at(msi)},fq=i=>+(i/Math.max(Q.length-1,1)).toFixed(4),exf={v:fq(vmi),c:fq(mci),s:fq(msi),t0:fq(bt.i0),t1:fq(bt.i1)};
   const ts=date+Q[0].t*1000;
-  return{trn,id:ts+"_"+Math.round(dur),ts,dur,max:Math.max(...Q.map(q=>q.a)),start:Q[0].a,end:Q[Q.length-1].a,gain,mc,ms,dist,line:hav(Q[0],Q[Q.length-1]),glider,fpilot:(r.pilot||"").replace(/[<>&"]/g,"").slice(0,60),igcSite:igcSite.slice(0,80),igcBrand:gb[0],igcType:gb[1],igcV:1,site:"",notes:"",pa,pv,pt,pd:thinTrack(Q,A,1500),xc:scoreXC(pt,Q),thermal:bt.gain,tv:12,pg,veh,fix:r.fix,vmax:+vmax.toFixed(1),ext,exf,tb:turbSegs(Q),tseg:thermalSeg(Q,bt),cl:circLR(Q,A),gl:glideStats(Q,A)}
+  return{trn,id:ts+"_"+Math.round(dur),ts,dur,max:Math.max(...Q.map(q=>q.a)),start:Q[0].a,end:Q[Q.length-1].a,gain,mc,ms,dist,line:hav(Q[0],Q[Q.length-1]),glider,fpilot:(r.pilot||"").replace(/[<>&"]/g,"").slice(0,60),igcSite:igcSite.slice(0,80),igcBrand:gb[0],igcType:gb[1],igcV:1,site:"",notes:"",pa,pv,pt,pd:thinTrack(Q,A,1500),xc:scoreXC(pt,Q),thermal:bt.gain,tv:13,pg,veh,fix:r.fix,vmax:+vmax.toFixed(1),ext,exf,tb:turbSegs(Q),tseg:thermalSeg(Q,bt),cl:circLR(Q,A),gl:glideStats(Q,A)}
 }
 
 /* ---------- Anzeige ---------- */
@@ -1656,7 +1656,7 @@ function renderList(){
   if(!flights.length){const d=el("div","empty");d.append(el("strong","",fgMode?"Noch keine fremden Flüge":"Noch keine Flüge"),el("span","","Wähle IGC-Dateien aus oder ziehe sie hierher. Du findest sie im Speicher deines Varios (per USB), in XCTrack oder auf deinem Flugportal."));try{if(!fgMode&&mobQ.matches&&odLS("fb_od_on")){const hb=el("div","",odL("Hast du dein Flugbuch schon auf dem Computer? Dann richte OneDrive zuerst dort ein und übernimm deine Daten. Danach erscheinen die Flüge hier.","Do you already have your logbook on a computer? Then set up OneDrive there first and move your data. Afterwards the flights appear here."));hb.style.marginTop="10px";d.append(hb)}}catch(e){}if(typeof mobQ!=="undefined"&&mobQ.matches){const ib=el("button","btn yes","Flug importieren");ib.type="button";ib.style.marginTop="16px";ib.onclick=()=>{const fi=$("#file");if(fi)fi.click()};d.append(el("div","",""));d.lastChild.append(ib)}d.append(dropZone());L.append(d);return}
   for(const f of flights){
     const b=el("button","row");b.setAttribute("aria-current",f.id===sel);
-    b.append(el("span","d",fDT(f)),el("span","r",fDur(f.dur)),(()=>{const sp=el("span","s",(f.foreign&&f.fpilot?f.fpilot+" · ":"")+(f.site||"Ohne Startplatz")+(f.tandem?" (Tandem"+(f.guest?", "+f.guest:"")+")":""));const fg=f.country?flag(f.country):null;if(fg){fg.classList.add("flr");sp.append(fg)}return sp})(),el("span","s r",f.manual?"ohne Flugspur":km(dsc(f))+(f.xc?" · "+dec(f.xc.pts,1)+" P":"")));
+    b.append(el("span","d",fDT(f)),el("span","r",fDur(f.dur)),(()=>{const sp=el("span","s",(f.foreign&&f.fpilot?f.fpilot+" · ":"")+(f.site||"Ohne Startplatz")+(f.tandem?" (Tandem"+(f.guest?", "+f.guest:"")+")":""));const fg=f.country?flag(f.country):null;if(fg){fg.classList.add("flr");sp.append(fg)}return sp})(),el("span","s r",f.manual?"ohne Flugspur":km(dsc(f))+(f.xc?" · "+(f.xc.under?"–":dec(f.xc.pts,1)+" P"):"")));
     const gl=[f.brand,f.gtype].filter(Boolean).join(" ");
     if(gl){const g=el("span","s",gl);g.style.gridColumn="1 / -1";b.append(g)}
     b.onclick=()=>{sel=f.id;renderList();renderDetail();if(innerWidth<=800)$("#detail").scrollIntoView({behavior:"smooth"})};
@@ -1963,7 +1963,7 @@ function scoreXC(pt,Q){
     if(rb&&rb.pts>=best.pts){best=rb;tpL=rb.tpL}
   }
   const label=best.type==="free"?"Freie Strecke":best.type==="straight"?"Gerade Strecke":best.type==="tri"?"Flaches Dreieck":"FAI-Dreieck";
-  return{type:best.type,closed:best.closed,mult:best.mult,km:best.m/1000,pts:best.pts,label,tp:tpL||best.idx.map(i=>[pt[i][0],pt[i][1]])};
+  const under=best.m<10000;return{type:best.type,closed:best.closed,mult:best.mult,km:best.m/1000,pts:under?0:best.pts,under,label,tp:tpL||best.idx.map(i=>[pt[i][0],pt[i][1]])};
 }
 /* XC-Strecke bis zu einem Zeitpunkt (Anteil 0..1 des Fluges): Wertung des bisherigen Tracks, Stützstellen einmal berechnet und interpoliert */
 const XCL=new WeakMap();
@@ -2002,7 +2002,7 @@ function thermalSegAny(f){
 const DER=["trn","max","start","end","gain","mc","ms","dist","line","pa","pv","pt","pd","xc","thermal","tseg","vmax","ext","exf","tb","fix","pg","veh","cl","gl"];
 function ensureXc(f){
   if(!f.pt&&f.raw){const p=parseIGC(f.raw);if(p){f.pt=p.pt;f.xc=p.xc;f.thermal=p.thermal;f.tseg=p.tseg;f.pd=p.pd;f.tv=p.tv;f.vmax=p.vmax;f.ext=p.ext;f.exf=p.exf;f.tb=p.tb;f.cl=p.cl;f.gl=p.gl;f.igcSite=p.igcSite;f.igcBrand=p.igcBrand;f.igcType=p.igcType;f.igcV=1;applyIgc(f);dbPut(f);return}}
-  if((f.thermal==null||!f.tseg||!f.pd||f.tv!==12||f.vmax==null||!f.ext||!f.exf||!f.tb||!f.cl||!f.gl||f.igcV!==1)&&f.raw){const p=parseIGC(f.raw);if(p){const firstIgc=f.igcV!==1;f.igcSite=p.igcSite;f.igcBrand=p.igcBrand;f.igcType=p.igcType;f.igcV=1;if(firstIgc)applyIgc(f);for(const k of DER)f[k]=p[k];f.tv=p.tv;dbPut(f)}}
+  if((f.thermal==null||!f.tseg||!f.pd||f.tv!==13||f.vmax==null||!f.ext||!f.exf||!f.tb||!f.cl||!f.gl||f.igcV!==1)&&f.raw){const p=parseIGC(f.raw);if(p){const firstIgc=f.igcV!==1;f.igcSite=p.igcSite;f.igcBrand=p.igcBrand;f.igcType=p.igcType;f.igcV=1;if(firstIgc)applyIgc(f);for(const k of DER)f[k]=p[k];f.tv=p.tv;dbPut(f)}}
   if(f.pt&&!f.xc){f.xc=scoreXC(f.pt);dbPut(f)}
 }
 /* ---------- Wetter (Open-Meteo, Modelldaten am Startort zur Flugzeit; nur wo Verbindungen nach aussen erlaubt sind) ---------- */
@@ -2257,13 +2257,13 @@ function navBar(f){
   if(f.xc){const en=prefs.lang==="en",x=el("div","fxr"),pic=document.createElement("span");pic.className="fxp";pic.title=xcLab(f.xc);
     const SV={straight:'<path d="M3 21L41 7"/><circle cx="3" cy="21" r="1.9"/><circle cx="41" cy="7" r="1.9"/>',free:'<path d="M3 22L13 8L23 20L33 6L41 14"/><circle cx="3" cy="22" r="1.9"/><circle cx="13" cy="8" r="1.9"/><circle cx="23" cy="20" r="1.9"/><circle cx="33" cy="6" r="1.9"/><circle cx="41" cy="14" r="1.9"/>',tri:'<path d="M3 22L41 22L33 11Z"/><circle cx="3" cy="22" r="1.9"/><circle cx="41" cy="22" r="1.9"/><circle cx="33" cy="11" r="1.9"/>',fai:'<path d="M22 4L6 24L38 24Z"/><circle cx="22" cy="4" r="1.9"/><circle cx="6" cy="24" r="1.9"/><circle cx="38" cy="24" r="1.9"/>'};
     pic.innerHTML='<svg viewBox="0 0 44 28" aria-hidden="true">'+(SV[f.xc.type]||SV.free)+'</svg>';
-    const kr=el("div","fxk");kr.append(pic,el("strong","",dec(f.xc.km,2)+" km"));const cp=el("span","fxs",xcLab(f.xc)+" · "+dec(f.xc.pts,2)+(en?" points":" Punkte")+" · "+(en?"factor ":"Faktor ")+dec(f.xc.mult,1));x.append(kr,cp);box.append(x)}
+    const kr=el("div","fxk");kr.append(pic,el("strong","",dec(f.xc.km,2)+" km"));const cp=el("span","fxs",xcLab(f.xc)+" · "+(f.xc.under?(en?"not scored (under 10 km)":"nicht gewertet (unter 10 km)"):dec(f.xc.pts,2)+(en?" points":" Punkte")+" · "+(en?"factor ":"Faktor ")+dec(f.xc.mult,1)));x.append(kr,cp);box.append(x)}
   box.append(el("div","fc",""));box.lastChild.append(el("span","",(i+1)+" von "+flights.length),el("i","","▾"));
   const en=prefs.lang==="en",pop=el("div","fpop"+(f.foreign?" fg":""));pop.hidden=true;pop.setAttribute("role","listbox");
   {const h=el("div","fph"),FG=!!f.foreign,hc=FG?["c1","cpl","c2","c3","c4"]:["c1","c2","c3","c4","c5"];(FG?[en?"Date":"Datum",en?"Pilot":"Pilot",en?"Launch":"Startplatz",en?"Duration":"Dauer",en?"Distance":"Strecke"]:[en?"Date":"Datum",en?"Launch":"Startplatz",en?"Duration":"Dauer",en?"Distance":"Strecke",en?"Points":"Punkte"]).forEach((t,k)=>h.append(el("span",hc[k],t)));pop.append(h)}
   flights.forEach((x,k)=>{const r=el("button","fpr"+(k===i?" on":""));r.type="button";r.setAttribute("role","option");r.setAttribute("aria-selected",k===i?"true":"false");
     const sym=x.xc?({free:"∼",straight:"―",tri:"◺",fai:"△"}[x.xc.type]||"∼"):"";
-    if(f.foreign)r.append(el("span","c1",fDT(x)),el("span","cpl",x.fpilot||"–"),el("span","c2",x.site||(en?"no launch":"ohne Startplatz")),el("span","c3",fDur(x.dur)),el("span","c4",x.xc?sym+" "+dec(x.xc.km,1)+" km":x.manual?"":km(dsc(x))));else r.append(el("span","c1",fDT(x)),el("span","c2",x.site||(en?"no launch":"ohne Startplatz")),el("span","c3",fDur(x.dur)),el("span","c4",x.xc?sym+" "+dec(x.xc.km,1)+" km":""),el("span","c5",x.xc?dec(x.xc.pts,1)+" P":""));
+    if(f.foreign)r.append(el("span","c1",fDT(x)),el("span","cpl",x.fpilot||"–"),el("span","c2",x.site||(en?"no launch":"ohne Startplatz")),el("span","c3",fDur(x.dur)),el("span","c4",x.xc?sym+" "+dec(x.xc.km,1)+" km":x.manual?"":km(dsc(x))));else r.append(el("span","c1",fDT(x)),el("span","c2",x.site||(en?"no launch":"ohne Startplatz")),el("span","c3",fDur(x.dur)),el("span","c4",x.xc?sym+" "+dec(x.xc.km,1)+" km":""),el("span","c5",x.xc?(x.xc.under?"–":dec(x.xc.pts,1)+" P"):""));
     r.onclick=e=>{e.stopPropagation();shut();go(k)};pop.append(r)});
   const away=e=>{if(!pop.contains(e.target)&&!box.contains(e.target))shut()},esc=e=>{if(e.key==="Escape"){shut();box.focus()}};
   function shut(){pop.hidden=true;box.setAttribute("aria-expanded","false");document.removeEventListener("click",away,true);document.removeEventListener("keydown",esc)}
@@ -2870,7 +2870,7 @@ function groupTable(key,groups,all){
       if(isO){
         const dr=el("tr","flrow"),dc=el("td");dc.colSpan=3;const ul=el("div","gfl");
         g.l.slice().sort((x,y)=>st.c===2?cmpV(x.dur,y.dur)*st.d||y.ts-x.ts:st.c===0?cmpV(x.site||"",y.site||"")*st.d||y.ts-x.ts:cmpV(x.ts,y.ts)*st.d).forEach(f=>{const r=el("button","gf");r.type="button";r.title="Flug im Dashboard öffnen";
-          r.append(el("span","",fDate(f.ts)),el("span","s",(f.site||"–")+((key==="gtn"||key==="gpax")&&f.guest?" · Passagier: "+f.guest:"")),el("span","",fDur(f.dur)),el("span","",km(dsc(f))+(f.xc?" · "+dec(f.xc.pts,1)+" P":"")));
+          r.append(el("span","",fDate(f.ts)),el("span","s",(f.site||"–")+((key==="gtn"||key==="gpax")&&f.guest?" · Passagier: "+f.guest:"")),el("span","",fDur(f.dur)),el("span","",km(dsc(f))+(f.xc?" · "+(f.xc.under?"–":dec(f.xc.pts,1)+" P"):"")));
           r.onclick=()=>{sel=f.id;goFlight()};ul.append(r)});
         dc.append(ul);dr.append(dc);bd.append(dr);
       }
@@ -2914,7 +2914,7 @@ const topN=(arr,n)=>{const m=new Map();arr.filter(Boolean).forEach(x=>m.set(x,(m
 function heatTip(title,fl){
   const T=el("div");T.append(el("b","",title));
   if(!fl||!fl.length){T.append(el("div","",String("Kein Flug")));return T}
-  const dur=fl.reduce((a,f)=>a+f.dur,0),ds=fl.reduce((a,f)=>a+dsc(f),0),mx=fl.filter(f=>f.max!=null).sort((a,b)=>b.max-a.max)[0],xc=fl.filter(f=>f.xc).sort((a,b)=>b.xc.pts-a.xc.pts)[0],lg=fl.slice().sort((a,b)=>b.dur-a.dur)[0];
+  const dur=fl.reduce((a,f)=>a+f.dur,0),ds=fl.reduce((a,f)=>a+dsc(f),0),mx=fl.filter(f=>f.max!=null).sort((a,b)=>b.max-a.max)[0],xc=fl.filter(f=>f.xc&&!f.xc.under).sort((a,b)=>b.xc.pts-a.xc.pts)[0],lg=fl.slice().sort((a,b)=>b.dur-a.dur)[0];
   const row=(a,b)=>{const d=el("div","r");d.append(el("span","",a),el("span","",b));T.append(d)};
   row("Flüge",String(fl.length));row("Flugzeit",fDur(dur));if(fl.length>1)row("Ø pro Flug",fDur(dur/fl.length));
   if(ds>0)row("Strecke",km(ds));if(mx)row("Höchster Punkt",Math.round(mx.max)+" m");if(xc)row("Beste Wertung",dec(xc.xc.pts,2)+" P");
@@ -3226,7 +3226,7 @@ function renderBook(){
         td.append(c);tr.append(td)}
       {const td=el("td","fav"),b=el("button","favb"+(f.fav?" on":""),f.fav?"★":"☆");b.type="button";b.title=f.fav?"Favorit entfernen":"Als Favorit kennzeichnen";b.setAttribute("aria-pressed",!!f.fav);b.setAttribute("aria-label",b.title);td.onclick=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(f.fav)delete f.fav;else f.fav=true;touch(f);paint()};td.append(b);tr.append(td)}
       const gl0=[f.brand,f.gtype].filter(Boolean).join(" "),gl=gl0||(f.tandem?"Tandem":"");
-      [["","num nr"],[fDT(f)+((f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length)?" 📷":""),""],[f.site||"–",""],[f.country?cName(f.country):"–",""],[fgMode?(f.fpilot||"–"):(gl||"–"),"s"],[fDur(f.dur),"num"],[f.manual?"–":km(dsc(f)),"num"],[f.xc?dec(f.xc.pts,1)+" P":"–","num"]].forEach(([v,c],i)=>{const td=el("td",c,v);
+      [["","num nr"],[fDT(f)+((f.media&&f.media.length)||(f.videos&&f.videos.length)||(f.links&&f.links.length)?" 📷":""),""],[f.site||"–",""],[f.country?cName(f.country):"–",""],[fgMode?(f.fpilot||"–"):(gl||"–"),"s"],[fDur(f.dur),"num"],[f.manual?"–":km(dsc(f)),"num"],[f.xc?(f.xc.under?"–":dec(f.xc.pts,1)+" P"):"–","num"]].forEach(([v,c],i)=>{const td=el("td",c,v);
         if(i===0){td.textContent="";td.append(el("span","nrb",String(nr.get(f.id))))}
         if(typeof v==="string"&&v.length>16)td.title=v;if(i===3&&f.country){const fg=flag(f.country);if(fg){td.textContent="";td.title=cName(f.country);td.append(fg)}}
         tr.append(td)});
@@ -3386,7 +3386,7 @@ function igcOpen(f){
 function flList(l){
   const ul=el("div","gfl");
   l.slice().sort((x,y)=>y.ts-x.ts).forEach(f=>{const r=el("button","gf");r.type="button";r.title="Flug im Dashboard öffnen";
-    r.append(el("span","",fDate(f.ts)),el("span","s",gname(f)||"–"),el("span","",fDur(f.dur)),el("span","",km(dsc(f))+(f.xc?" · "+dec(f.xc.pts,1)+" P":"")));
+    r.append(el("span","",fDate(f.ts)),el("span","s",gname(f)||"–"),el("span","",fDur(f.dur)),el("span","",km(dsc(f))+(f.xc?" · "+(f.xc.under?"–":dec(f.xc.pts,1)+" P"):"")));
     r.onclick=()=>{sel=f.id;goFlight()};ul.append(r)});
   return ul;
 }
@@ -3496,7 +3496,7 @@ function renderRecords(S,R,nEx,X){
   exclNote(S,X);
   const cats=[
     ["Längste Strecke",f=>dsc(f),-1,v=>km(v)],
-    ["Beste Wertung",f=>f.xc?f.xc.pts:null,-1,v=>dec(v,2)+" P"],
+    ["Beste Wertung",f=>f.xc&&!f.xc.under?f.xc.pts:null,-1,v=>dec(v,2)+" P"],
     ["Längster Flug",f=>f.dur,-1,v=>fDur(v)],
     ["Max. Geschwindigkeit",f=>f.vmax,-1,v=>Math.round(v)+" km/h"],
     ["Höchste Ø-Geschwindigkeit (XC über 10 km)",xcAvg,-1,v=>dec(v)+" km/h"],
@@ -3633,7 +3633,7 @@ function renderStats(){
   /* Rekorde: ohne Flüge, die als nicht berücksichtigt markiert sind */
   const best=(l,fn,gt)=>l.reduce((a,f)=>{const v=fn(f);return v==null?a:(!a||gt(v,fn(a))?f:a)},null);
   if(R.length){
-    const hf=best(R,f=>f.max,(x,y)=>x>y),lf=best(R,f=>f.dur,(x,y)=>x>y),vf=best(R,f=>f.vmax,(x,y)=>x>y),cf=best(R,f=>f.mc,(x,y)=>x>y),sf=best(R,f=>f.ms,(x,y)=>x<y),bt=best(R,f=>f.thermal,(x,y)=>x>y),xf=best(R.filter(f=>f.xc),f=>f.xc.pts,(x,y)=>x>y),af=best(R,xcAvg,(x,y)=>x>y);
+    const hf=best(R,f=>f.max,(x,y)=>x>y),lf=best(R,f=>f.dur,(x,y)=>x>y),vf=best(R,f=>f.vmax,(x,y)=>x>y),cf=best(R,f=>f.mc,(x,y)=>x>y),sf=best(R,f=>f.ms,(x,y)=>x<y),bt=best(R,f=>f.thermal,(x,y)=>x>y),xf=best(R.filter(f=>f.xc&&!f.xc.under),f=>f.xc.pts,(x,y)=>x>y),af=best(R,xcAvg,(x,y)=>x>y);
     const rc=[];
     if(xf)rc.push(["Beste Wertung",dec(xf.xc.pts,2)+" P ("+fDate(xf.ts)+")",xf]);
     rc.push(["Längster Flug",fDur(lf.dur)+" ("+fDate(lf.ts)+")",lf]);
@@ -3661,7 +3661,7 @@ function renderStats(){
   {const WD=["Mo","Di","Mi","Do","Fr","Sa","So"],wd=WD.map((l,i)=>({l,n:L.filter(f=>(new Date(f.ts).getDay()+6)%7===i).length})),
      hrsI=[];for(let h=8;h<=19;h++)hrsI.push({l:String(h),n:L.filter(f=>(f.tzm!=null?new Date(f.ts+f.tzm*60000).getUTCHours():new Date(f.ts).getHours())===h).length});
    const tw=el("div","twin"),a=el("figure"),b=el("figure");a.innerHTML=miniBars(wd,"Flüge pro Wochentag")+"<figcaption>Wochentag</figcaption>";b.innerHTML=miniBars(hrsI,"Flüge nach Startzeit")+"<figcaption>Startzeit (Uhr)</figcaption>";tw.append(a,b);S.append(tw)}
-  const top=R.filter(f=>f.xc).sort((a,b)=>b.xc.pts-a.xc.pts).slice(0,5);
+  const top=R.filter(f=>f.xc&&!f.xc.under).sort((a,b)=>b.xc.pts-a.xc.pts).slice(0,5);
   if(top.length){S.append(el("h3","","Beste Flüge nach XContest-Punkten"));S.append(plain("best",["Datum","Startplatz","Wertung","Distanz","Punkte"],top.map(f=>({c:[fDate(f.ts),f.site||"–",xcLab(f.xc),dec(f.xc.km,1)+" km",dec(f.xc.pts,1)],v:[f.ts,f.site||"",xcLab(f.xc),f.xc.km,f.xc.pts],f})),4,-1))}
   const duo=el("div","duo");[["Startplätze",f=>f.site],["Länder",f=>f.country]].forEach(([t,fn])=>{const c=el("div","duoc");c.append(el("h3","",t));c.append(groupTable("g"+t,groupBy(L,fn)));duo.append(c)});S.append(duo);
   if(tn.length){S.append(el("h3","","Tandem-Gäste"));S.append(groupTable("ggast",groupBy(tn,f=>f.guest)))}
@@ -3689,7 +3689,7 @@ function enterForeign(){
   if(prevMode)exitPreview();
   if(fgMode)return;resetBookSel();
   mainFl=flights;mainSel=sel;flights=foreignFl;sel=flights[0]?.id||null;fgMode=true;
-  for(const f of flights){if(f.raw&&f.tv!==12)try{ensureXc(f)}catch(e){}try{vehCheck(f)}catch(e){}}
+  for(const f of flights){if(f.raw&&f.tv!==13)try{ensureXc(f)}catch(e){}try{vehCheck(f)}catch(e){}}
   renderTotals();
 }
 function exitForeign(){
@@ -3864,7 +3864,7 @@ function gKennBody(g,fl,pre){
   {const R=fl.filter(f=>!excl(f)&&!f.manual);
    if(R.length){
      const best=(fn,gt)=>R.reduce((a,f)=>{const v=fn(f);return v==null||!isFinite(v)?a:(!a||gt(v,fn(a))?f:a)},null),rc=[];
-     const lf=best(f=>f.dur,(x,y)=>x>y),vf=best(f=>f.vmax,(x,y)=>x>y),hf=best(f=>f.max,(x,y)=>x>y),cf=best(f=>f.mc,(x,y)=>x>y),sf=best(f=>f.ms,(x,y)=>x<y),bt=best(f=>f.thermal,(x,y)=>x>y),xf=best(f=>f.xc?f.xc.pts:null,(x,y)=>x>y),df=best(f=>dsc(f),(x,y)=>x>y);
+     const lf=best(f=>f.dur,(x,y)=>x>y),vf=best(f=>f.vmax,(x,y)=>x>y),hf=best(f=>f.max,(x,y)=>x>y),cf=best(f=>f.mc,(x,y)=>x>y),sf=best(f=>f.ms,(x,y)=>x<y),bt=best(f=>f.thermal,(x,y)=>x>y),xf=best(f=>f.xc&&!f.xc.under?f.xc.pts:null,(x,y)=>x>y),df=best(f=>dsc(f),(x,y)=>x>y);
      if(xf)rc.push(["Beste Wertung",dec(xf.xc.pts,2)+" P",xf]);
      if(df&&dsc(df)>0)rc.push(["Längste Strecke",km(dsc(df)),df]);
      if(lf)rc.push(["Längster Flug",fDur(lf.dur),lf]);
@@ -5685,7 +5685,8 @@ const APP_VERSION="12.11",INFO_V="31.12.2026";
 /* Neuerungen dieser Version: stehen unten in der Info und in der Update-Mail. Bei jeder neuen Version die Liste ersetzen. */
 const CHANGES=[
   "Handy, Vollbildkarte: Der Schieberegler neben «+30 s» ist weg (das Höhenprofil übernimmt das Verschieben). «Pilot folgen» und «Zukunft ausblenden» stehen jetzt bei «Optionen». Die Abspielgeschwindigkeit steht neben «+30 s».",
-  "Höhenprofil: Verschieben mit dem Finger behält die neue Position."
+  "Höhenprofil: Verschieben mit dem Finger behält die neue Position.",
+  "XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Regel steht auch in der Info."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -5842,6 +5843,7 @@ function infoBlocks(){
     ["p",T("IGC-Dateien und die ZIP-Sicherung enthalten deinen Namen, deinen Schirm und genaue Orte. Der Flugbuch-Ordner ist nicht verschlüsselt. Gib IGC-Dateien und Sicherungen nur weiter, wenn du das willst.","IGC files and the ZIP backup contain your name, your glider and exact places. The logbook folder is not encrypted. Pass on IGC files and backups only if you want to.")]]],
   accuracy:[T("Wie genau sind die Auswertungen?","How accurate are the results?"),[
     ["p",T("Alle Werte (Höhe, Steigen, Strecke, XContest-Punkte, Thermik, Startplatz-Erkennung) werden aus der IGC-Datei berechnet. Das sind Näherungen und können von deinem Vario oder XContest abweichen. Das Wetter sind Modellwerte, keine Messung am Startplatz.","All values (altitude, climb, distance, XContest points, thermals, launch detection) are calculated from the IGC file. They are approximations and may differ from your vario or XContest. Weather values come from a model, not from a measurement at your launch.")],
+    ["p",T("XContest-Punkte: Sie folgen dem Schweizer Reglement (SHV Cross Country Cup, Version 2026): freie Strecke 1,0 Punkte pro km, gerade Strecke 1,2, flaches Dreieck 1,2 und FAI-Dreieck 1,4. Flüge unter 10 km Wertungsstrecke werden nicht gewertet (Reglement 6.3.6). Sie zeigen ihre Strecke, aber keine Punkte, und zählen weder in den Saisonpunkten noch bei den besten Flügen.","XContest points: They follow the Swiss rules (SHV Cross Country Cup, version 2026): free distance 1.0 points per km, straight distance 1.2, flat triangle 1.2 and FAI triangle 1.4. Flights under 10 km of scored distance are not scored (rule 6.3.6). They show their distance but no points, and they count neither in the season points nor among the best flights.")],
     ["p",T("Falsch erkannt? Korrigiere es von Hand, z. B. den Startplatz, oder schliesse einen Flug bei den Rekorden aus.","Detected wrongly? Correct it by hand, e.g. the launch site, or exclude a flight from the records.")]]],
   notes:[T("Wichtige Hinweise","Important notes"),[
     ["ul",[
@@ -6693,7 +6695,7 @@ function renderMaintenance(S){
 function reviewData(L){
   const n=L.length,dur=L.reduce((a,f)=>a+f.dur,0),dist=L.reduce((a,f)=>a+dsc(f),0),gain=L.reduce((a,f)=>a+(f.gain||0),0);
   const R2=L.filter(f=>!excl(f)&&!f.manual),top=(a,fn)=>a.reduce((b,f)=>b==null||fn(f)>fn(b)?f:b,null);
-  const hf=top(R2,f=>f.max),lf=top(R2,f=>f.dur),xf=top(R2.filter(f=>f.xc),f=>f.xc.pts);
+  const hf=top(R2,f=>f.max),lf=top(R2,f=>f.dur),xf=top(R2.filter(f=>f.xc&&!f.xc.under),f=>f.xc.pts);
   const sg=groupBy(L.filter(f=>f.site),f=>f.site)[0],gg=groupBy(L.filter(f=>gname(f)),gname)[0];
   const ctr=[...new Set(L.filter(f=>f.country).map(f=>cName(f.country)))];
   const days=new Set(L.map(f=>new Date(f.ts).toDateString())).size;
@@ -6911,7 +6913,7 @@ async function writeData(){
 }
 async function listIgc(dir,path,out,depth){for await(const[nm,h]of dir.entries()){if(h.kind==="file"&&/\.igc$/i.test(nm))out.push([path+nm,h]);else if(h.kind==="directory"&&depth<3&&!nm.startsWith(".")&&!(depth===0&&nm==="fremde"))await listIgc(h,path+nm+"/",out,depth+1)}}
 let forceParse=false;
-const needsParse=f=>forceParse||!(f&&f.igcV===1&&f.tv===12&&f.exf&&f.tb&&f.cl&&f.gl&&f.vmax!=null&&f.pd&&f.ext&&f.tseg&&f.pt&&("xc" in f)&&f.pa);
+const needsParse=f=>forceParse||!(f&&f.igcV===1&&f.tv===13&&f.exf&&f.tb&&f.cl&&f.gl&&f.vmax!=null&&f.pd&&f.ext&&f.tseg&&f.pt&&("xc" in f)&&f.pa);
 /* Fremde Flüge im Ordner-Modus: IGC-Dateien in fremde/, ihre Angaben in fremde/fremde-daten.json (eigene Flüge bleiben davon getrennt) */
 const FG_SKIP=new Set(["ter","media","videos"]);
 function fgGone(){try{return new Set(JSON.parse(localStorage.getItem("fb_fgdel")||"[]"))}catch(e){return new Set()}}
@@ -7819,7 +7821,7 @@ try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.self==
     if(await dirOk(false))await loadFolder();else showGate();
     return;
   }
-  {const all=await dbAll();foreignFl=all.filter(f=>f.foreign).sort(fgSort);flights=all.filter(f=>!f.foreign).sort((a,b)=>b.ts-a.ts)}sel=flights[0]?.id||null;sites=await sAll();{const ga=await gAll();gear=ga.filter(x=>x.kind!=="trip");trips=ga.filter(x=>x.kind==="trip")}repairText();for(const f of flights)if(f.raw&&f.tv!==12)try{ensureXc(f)}catch(e){};for(const f of flights)try{vehCheck(f)}catch(e){};
+  {const all=await dbAll();foreignFl=all.filter(f=>f.foreign).sort(fgSort);flights=all.filter(f=>!f.foreign).sort((a,b)=>b.ts-a.ts)}sel=flights[0]?.id||null;sites=await sAll();{const ga=await gAll();gear=ga.filter(x=>x.kind!=="trip");trips=ga.filter(x=>x.kind==="trip")}repairText();for(const f of flights)if(f.raw&&f.tv!==13)try{ensureXc(f)}catch(e){};for(const f of flights)try{vehCheck(f)}catch(e){};
   renderAll();
   try{downloads=await claude.use("downloads")}catch(e){downloads=null}
   downloads=downloads||LOCALDL;
@@ -7917,6 +7919,7 @@ EN["Info: Im Kapitel «Updates» steht bei der HTML-Datei der Link zur neuesten 
 EN["HTML-Datei: Der Knopf «Neueste HTML-Datei herunterladen» holt die neueste Version selbst vom Link, vergleicht die Version und speichert die Datei."]="HTML file: The button «Download the latest HTML file» fetches the latest version from the link itself, compares the version and saves the file.";
 EN["Handy: Die Karte im Vollbild öffnet immer als «Karte» (nicht als 3D), zeigt die ganze Flugspur mittig und etwas herausgezoomt, und «Tempo», «Pilot folgen» und «Zukunft ausblenden» stehen in einer Zeile."]="Phone: The full-screen map always opens as «Map» (not 3D), shows the whole track centered and zoomed out a bit, and «speed», «Follow pilot» and «Hide future» are in one row.";EN["Schmale Fenster am Computer: Schrift in den Diagrammen und die Flugbuch-Tabelle passen sich besser an."]="Narrow windows on a computer: text in the charts and the logbook table adapt better.";
 EN["Handy, Vollbildkarte: Der Schieberegler neben «+30 s» ist weg (das Höhenprofil übernimmt das Verschieben). «Pilot folgen» und «Zukunft ausblenden» stehen jetzt bei «Optionen». Die Abspielgeschwindigkeit steht neben «+30 s»."]="Phone, full-screen map: the slider next to “+30 s” is gone (the elevation profile handles scrubbing). “Follow pilot” and “Hide future” are now under “Options”. The playback speed sits next to “+30 s”.";EN["Höhenprofil: Verschieben mit dem Finger behält die neue Position."]="Elevation profile: dragging with your finger keeps the new position.";
+EN["XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Regel steht auch in der Info."]="XContest points follow the Swiss rules (SHV): flights under 10 km of scored distance get no points and do not count in the season points or among the best flights. The rule is also in the Info.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
