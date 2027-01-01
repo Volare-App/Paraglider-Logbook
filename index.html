@@ -2414,6 +2414,7 @@ function renderDetail(){
       const tr=full||f.pd||f.pt,N=tr.length;
       return f.tb.map(([a,b,lvl])=>{const i0=Math.round(a*(N-1)),i1=Math.max(i0+1,Math.round(b*(N-1))),st=Math.max(1,Math.ceil((i1-i0+1)/120)),pts=[];for(let i=i0;i<=Math.min(i1,N-1);i+=st)pts.push([tr[i][0],tr[i][1]]);const l=tr[Math.min(i1,N-1)];pts.push([l[0],l[1]]);return{pts,lvl}});
     };
+    if((f.bud||[]).some(b=>b.fid&&!b._thin))budUp(f).then(c=>{if(c&&sel===f.id)rdKeep()}).catch(()=>{});
     const budMap=()=>budVis(f).map(b=>({col:b.col,pt:b.pt,k0:budWin(f,b).k0,k1:budWin(f,b).k1}));
     const draw=()=>{landLabel=f.landG||"";const q=el("div"),D0=isDash();MAPBASE_OV=D0?"esri":null;try{q.innerHTML=mapSvg(f.pt,D0?null:(showXc?f.xc:null),D0?null:(showTh&&hasTh?{seg:tsg,gain:f.thermal}:null),D0?{z:.86,vx:W/2,vy:H/2}:view,full,D0?[]:exList(),D0?null:tbList(),D0?[]:budMap())}finally{MAPBASE_OV=null}return q.firstChild};
     let svg=draw(),raf=0;
@@ -6201,24 +6202,29 @@ function buddiesToForeign(){
   if(m)fg.sort(fgSort);
   return m;
 }
+/* Buddy-Tracks: die verknüpfte Original-IGC (Fremder Flug) liefert die volle Auflösung für Karte, Profil und 3D; gespeichert wird weiterhin nur die kleine Fassung. Gibt true zurück, wenn etwas ersetzt wurde */
+async function budUp(a){
+  const fg=fgMode?flights:foreignFl;let ch=false;if(!fg)return false;
+  for(const b of (a.bud||[])){
+    if(!b.fid||b._thin||!b.pt)continue;
+    const g=fg.find(x=>x.id===b.fid);if(!g)continue;
+    try{
+      let raw=g.raw;if(!raw&&fm&&fileH.has(g.id)){raw=await readText(await fileH.get(g.id).getFile())}
+      if(!raw)continue;
+      const h=mkBuddy(raw,b.name,true);if(!h||Math.abs(h.ts-b.ts)>30000||Math.abs(h.dur-b.dur)>15||h.pt.length<=b.pt.length)continue;
+      Object.defineProperty(b,"_thin",{value:{pt:b.pt,pa:b.pa},enumerable:false,writable:true,configurable:true});
+      Object.defineProperty(b,"toJSON",{value:function(){const o={...this};if(this._thin){o.pt=this._thin.pt;o.pa=this._thin.pa}return o},enumerable:false,configurable:true});
+      b.pt=h.pt;b.pa=h.pa;BUDW.delete(b);ch=true;
+    }catch(e){}
+  }
+  return ch;
+}
 async function syncBuddies(){
   if(syncBusy)return;syncBusy=true;let n=0;
   try{
     try{if(buddiesToForeign()){n++;setTimeout(()=>autoSites().then(()=>fillCountries(true)).catch(()=>{}),300)}}catch(e){}
     const own=fgMode?mainFl:flights,fg=fgMode?flights:foreignFl;if(!own||!fg||!own.length||!fg.length)return;
-    /* Buddy-Tracks: die verknüpfte Original-IGC (Fremder Flug) liefert die volle Auflösung für Karte, Profil und 3D; gespeichert wird weiterhin nur die kleine Fassung */
-    for(const a of own)for(const b of (a.bud||[])){
-      if(!b.fid||b._thin||!b.pt)continue;
-      const g=fg.find(x=>x.id===b.fid);if(!g)continue;
-      try{
-        let raw=g.raw;if(!raw&&fm&&fileH.has(g.id)){raw=await readText(await fileH.get(g.id).getFile())}
-        if(!raw)continue;
-        const h=mkBuddy(raw,b.name,true);if(!h||Math.abs(h.ts-b.ts)>30000||Math.abs(h.dur-b.dur)>15||h.pt.length<=b.pt.length)continue;
-        Object.defineProperty(b,"_thin",{value:{pt:b.pt,pa:b.pa},enumerable:false,writable:true,configurable:true});
-        Object.defineProperty(b,"toJSON",{value:function(){const o={...this};if(this._thin){o.pt=this._thin.pt;o.pa=this._thin.pa}return o},enumerable:false,configurable:true});
-        b.pt=h.pt;b.pa=h.pa;BUDW.delete(b);n++;
-      }catch(e){}
-    }
+    for(const a of own)if(await budUp(a))n++;
     const cache=new Map(),pn=(prefs.pilot||"").trim()||"Ich";
     const rawOf=async f=>{let r=f.raw;if(!r&&fm&&fileH.has(f.id)){try{r=await readText(await fileH.get(f.id).getFile())}catch(e){}}return r};
     const bOf=async(src,name)=>{if(cache.has(src.id))return cache.get(src.id);let b=null;const r=await rawOf(src);if(r)try{b=mkBuddy(r,name)}catch(e){}cache.set(src.id,b);return b};
