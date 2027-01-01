@@ -794,6 +794,10 @@ input[type=checkbox]:not(.bt input),input[type=radio]{width:16px!important;heigh
 @media(max-width:560px){.mfs .optrow .pdup{display:inline-flex;align-items:center;gap:6px;line-height:1.2}.mfs .optrow .pdup input{margin:0;flex:none;transform:none;position:static;top:auto}}
 @media(max-width:560px) and (orientation:portrait){.mfs .mrow>*{order:1}.mfs .mrow>.optrow,.mfs .mrow>.v3side{order:5}.mfs .optb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 14px;font-size:.85rem}.mfs .mfsx{min-height:36px}.mfs .optb .chv{width:12px;height:7px;flex:none}.mfs.osh .mrow>.optrow{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;width:100%;padding:6px 2px 4px}.mfs .mrow .optrow .opt,.mfs .mrow .optrow .pdup{height:auto;min-height:24px}.mfs .mapR .pgrp{border:0;background:none;border-radius:0;margin:0 0 4px}.mfs .mapR .pgh{padding:6px 2px}.mfs .mapR .pgb{padding:2px 2px 6px}.mfs .mapR .optrow{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}}
 body.mfsb .ovl{z-index:400}
+.map .sbg text,.map .nbg text{font-size:calc(var(--ts,11px)*.72);font-weight:500;fill:var(--muted);stroke-width:2px;opacity:.9}
+.map .sbg .sc,.map .nbg .sc{stroke:var(--muted);stroke-width:1.1;opacity:.85}
+.attb{fill:rgba(255,255,255,.4)}.att{fill:#6b7177;font-size:calc(var(--ts,12px)*.6)}
+.zb{color:var(--muted);background:color-mix(in srgb,var(--surface) 82%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 </style>
 </head>
 <body>
@@ -1901,8 +1905,8 @@ function mapSvg(pt,xc,th,view,full,ex,tb,bud){
   s+=`<circle class="mk" cx="${px(a)}" cy="${py(a)}" r="6"/><text x="${px(a)+10}" y="${py(a)+4}">Start</text>`;
   s+=`<rect class="mk" x="${px(b)-5}" y="${py(b)-5}" width="10" height="10"/><text x="${px(b)>W-190?px(b)-10:px(b)+10}" y="${py(b)+4}"${px(b)>W-190?' text-anchor="end"':""}>Landung${landLabel?" "+landLabel.replace(/[<>&]/g,""):""}</text>`;
   const ppm=sc*Z/111320,nice=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000];let n=0;for(const m of nice)if(m*ppm<=120)n=m;
-  if(n){const w=n*ppm;s+=`<g class="sbx"><path class="sc" d="M12,${H-14}v-6h${w.toFixed(1)}v6M12,${H-17}h${w.toFixed(1)}"/><text x="${12+w+6}" y="${H-14}">${n>=1000?n/1000+" km":n+" m"}</text></g>`}
-  s+=`<g class="nbx"><path class="sc" d="M${W-20},38V16M${W-24},22l4-6l4 6"/><text x="${W-20}" y="52" text-anchor="middle">N</text></g>`;
+  if(n){const w=n*ppm;s+=`<g class="sbx sbg"><path class="sc" d="M12,${H-14}v-6h${w.toFixed(1)}v6M12,${H-17}h${w.toFixed(1)}"/><text x="${12+w+6}" y="${H-14}">${n>=1000?n/1000+" km":n+" m"}</text></g>`}
+  s+=`<g class="nbx nbg"><path class="sc" d="M${W-20},38V16M${W-24},22l4-6l4 6"/><text x="${W-20}" y="52" text-anchor="middle">N</text></g>`;
   return s+"</svg>";
 }
 /* ---------- XContest-Wertung (World XContest): Freie Strecke 1,0 / Flaches Dreieck 1,2 / FAI-Dreieck 1,4,
@@ -3014,9 +3018,9 @@ function buildAllMap(L){
       dots+=`<circle class="ad" cx="${px(f.pt[0])}" cy="${py(f.pt[0])}" r="3" style="fill:${c}"/>`});
     s+=cas+lin+dots+hit;
     const ppm=sc*Z/111320,nice=[100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000],pm=nice.filter(m=>m*ppm<=120).pop();
-    if(pm){const w=pm*ppm;s+=`<path class="sc" d="M12,${H-14}v-6h${w.toFixed(1)}v6M12,${H-17}h${w.toFixed(1)}"/><text x="${12+w+6}" y="${H-14}">${pm>=1000?pm/1000+" km":pm+" m"}</text>`}
-    if(BASES[mapBase])s+=`<rect class="attb" x="${W-344}" y="${H-18}" width="300" height="18"/><text class="att" x="${W-50}" y="${H-5}" text-anchor="end">${BASES[mapBase].a}</text>`;
-    s+=`<path class="sc" d="M${W-20},38V16M${W-24},22l4-6l4 6"/><text x="${W-20}" y="52" text-anchor="middle">N</text></svg>`;
+    if(pm){const w=pm*ppm;s+=`<g class="sbg"><path class="sc" d="M12,${H-14}v-6h${w.toFixed(1)}v6M12,${H-17}h${w.toFixed(1)}"/><text x="${12+w+6}" y="${H-14}">${pm>=1000?pm/1000+" km":pm+" m"}</text></g>`}
+    if(BASES[mapBase]){const at=BASES[mapBase].a,aw=Math.round(at.length*2.9+10);s+=`<rect class="attb" x="${W-50-aw}" y="${H-12}" width="${aw+4}" height="12"/><text class="att" x="${W-50}" y="${H-3.5}" text-anchor="end">${at}</text>`}
+    s+=`<g class="nbg"><path class="sc" d="M${W-20},38V16M${W-24},22l4-6l4 6"/><text x="${W-20}" y="52" text-anchor="middle">N</text></g></svg>`;
     return s;
   };
   let svg=(()=>{const q=el("div");q.innerHTML=draw();return q.firstChild})(),raf=0;
@@ -5689,7 +5693,8 @@ const CHANGES=[
   "Höhenprofil: Verschieben mit dem Finger behält die neue Position.",
   "XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Saisonpunkte zählen die 4 besten Flüge statt 6. Die Regeln stehen auch in der Info.",
   "Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand.",
-  "Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung."
+  "Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung.",
+  "Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht)."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7943,6 +7948,7 @@ EN["Handy, Vollbildkarte: Der Schieberegler neben «+30 s» ist weg (das Höhenp
 EN["XContest-Punkte nach dem Schweizer Reglement (SHV): Flüge unter 10 km Wertungsstrecke bekommen keine Punkte und zählen nicht in den Saisonpunkten und bei den besten Flügen. Die Saisonpunkte zählen die 4 besten Flüge statt 6. Die Regeln stehen auch in der Info."]="XContest points follow the Swiss rules (SHV): flights under 10 km of scored distance get no points and do not count in the season points or among the best flights. The season points count the 4 best flights instead of 6. The rules are also in the Info.";
 EN["Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand."]="Map: for short flights the map now shows at least 3 km width (before, it zoomed in very close to the track). The track also has more distance to the map edge.";
 EN["Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung."]="Buddy tracks: if they are linked to the foreign flight (original IGC), map, elevation profile and 3D view draw them at full resolution, so circles are no longer angular. Only the small version is still stored.";
+EN["Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht)."]="Maps: north arrow, scale, map source and zoom buttons are smaller and more subtle (not in the 3D view).";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
