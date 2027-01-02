@@ -727,20 +727,20 @@ table.bt td:nth-child(8)::before,table.bt td:nth-child(9)::before,table.bt td:nt
 
 /* Querformat (Handy), Vollbild 3D-/Pilotenansicht: Bild füllt die ganze Höhe, Bedienung in schmaler Leiste rechts */
 @media (max-height:520px) and (orientation:landscape) and (pointer:coarse){
-.mfs:has(.v3:not([hidden])){display:grid!important;grid-template-columns:minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;flex-direction:row}
-.mfs:has(.v3:not([hidden])) .v3:not([hidden]){grid-column:1;grid-row:1/3;order:0;height:100%;min-height:0}
-.mfs:has(.v3:not([hidden])) .mrow{grid-column:2;grid-row:1;order:0;position:static;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;padding:6px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
-.mfs:has(.v3:not([hidden])) .mrow>.v3modes{width:100%;display:flex}.mfs:has(.v3:not([hidden])) .mrow>.v3modes button{flex:1;padding:5px 0;font-size:.74rem;min-width:0}
-.mfs:has(.v3:not([hidden])) .mrow>button{width:100%;min-width:0;padding:5px 0;font-size:.74rem;justify-content:center}
-.mfs:has(.v3:not([hidden])) .player{grid-column:2;grid-row:2;order:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px;margin:0;padding:6px;overflow-y:auto;border-left:1px solid var(--line);background:var(--surface)}
-.mfs:has(.v3:not([hidden])) .player .pbtn{min-width:40px;width:40px;height:40px}.mfs:has(.v3:not([hidden])) .player .jbtn{width:auto;min-width:60px;border-radius:999px;font-size:.72rem;padding:0 8px}
-.mfs:has(.v3:not([hidden])) .player select{width:100%;font-size:.7rem;padding:2px 14px 2px 6px;min-width:0;text-overflow:ellipsis}
-.mfs:has(.v3:not([hidden])) .player .pfol{font-size:.68rem;width:100%;margin:0;gap:4px;line-height:1.15;align-items:flex-start}.mfs:has(.v3:not([hidden])) .player .pfol input{flex:none;margin:0}
-.mfs:has(.v3:not([hidden])) .player .ptime{font-size:.68rem;min-width:0;width:100%;text-align:center;height:auto!important;white-space:normal}
-.mfs:has(.v3:not([hidden])) .player input[type=range]{position:fixed;left:10px;right:112px;bottom:8px;width:auto;min-width:0;flex:none;z-index:30;padding:6px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);box-sizing:content-box;height:16px}
-.mfs:has(.v3:not([hidden])) .mapprof{display:none}.mfs:has(.v3:not([hidden])) .v3stage .v3pl,.mfs:has(.v3:not([hidden])) .v3stage .v3rs,.mfs:has(.v3:not([hidden])) .v3stage .v3cm{bottom:52px;top:auto}.mfs:has(.v3:not([hidden])) .player .pfol{overflow-wrap:normal;font-size:.6rem;letter-spacing:-.01em}
-.mfs.osh:has(.v3:not([hidden])) .mrow>.optrow,.mfs.osh:has(.v3:not([hidden])) .mrow>.v3side:not([hidden]){position:absolute;right:108px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);overflow:auto;display:block;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.mfs.osh:has(.v3:not([hidden])) .mapR{position:absolute;left:8px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);z-index:40;border:1px solid var(--line);border-radius:12px}
+.mfs:not(.nx):not(.ny){display:grid!important;grid-template-columns:minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;flex-direction:row}
+.mfs:not(.nx):not(.ny) .v3:not([hidden]){grid-column:1;grid-row:1/3;order:0;height:100%;min-height:0}
+.mfs:not(.nx):not(.ny) .mrow{grid-column:2;grid-row:1;order:0;position:static;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;padding:6px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.mfs:not(.nx):not(.ny) .mrow>.v3modes{width:100%;display:flex}.mfs:not(.nx):not(.ny) .mrow>.v3modes button{flex:1;padding:5px 0;font-size:.74rem;min-width:0}
+.mfs:not(.nx):not(.ny) .mrow>button{width:100%;min-width:0;padding:5px 0;font-size:.74rem;justify-content:center}
+.mfs:not(.nx):not(.ny) .player{grid-column:2;grid-row:2;order:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px;margin:0;padding:6px;overflow-y:auto;border-left:1px solid var(--line);background:var(--surface)}
+.mfs:not(.nx):not(.ny) .player .pbtn{min-width:40px;width:40px;height:40px}.mfs:not(.nx):not(.ny) .player .jbtn{width:auto;min-width:60px;border-radius:999px;font-size:.72rem;padding:0 8px}
+.mfs:not(.nx):not(.ny) .player select{width:100%;font-size:.7rem;padding:2px 14px 2px 6px;min-width:0;text-overflow:ellipsis}
+.mfs:not(.nx):not(.ny) .player .pfol{font-size:.68rem;width:100%;margin:0;gap:4px;line-height:1.15;align-items:flex-start}.mfs:not(.nx):not(.ny) .player .pfol input{flex:none;margin:0}
+.mfs:not(.nx):not(.ny) .player .ptime{font-size:.68rem;min-width:0;width:100%;text-align:center;height:auto!important;white-space:normal}
+.mfs:not(.nx):not(.ny) .player input[type=range]{position:fixed;left:10px;right:112px;bottom:8px;width:auto;min-width:0;flex:none;z-index:30;padding:6px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);box-sizing:content-box;height:16px}
+.mfs:not(.nx):not(.ny) .mapprof{display:none}.mfs:not(.nx):not(.ny) .v3stage .v3pl,.mfs:not(.nx):not(.ny) .v3stage .v3rs,.mfs:not(.nx):not(.ny) .v3stage .v3cm{bottom:52px;top:auto}.mfs:not(.nx):not(.ny) .player .pfol{overflow-wrap:normal;font-size:.6rem;letter-spacing:-.01em}
+.mfs.osh:not(.nx):not(.ny) .mrow>.optrow,.mfs.osh:not(.nx):not(.ny) .mrow>.v3side:not([hidden]){position:absolute;right:108px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);overflow:auto;display:block;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.mfs.osh:not(.nx):not(.ny) .mapR{position:absolute;left:8px;top:8px;width:min(400px,44vw);max-height:calc(100dvh - 16px);z-index:40;border:1px solid var(--line);border-radius:12px}
 }
 #bgbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.08);font-size:.74rem;color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
 #bgbar[hidden]{display:none}#bgbar .bgl{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;min-height:30px;white-space:nowrap;overflow:hidden}
@@ -800,6 +800,14 @@ body.mfsb .ovl{z-index:400}
 .zb{color:var(--muted);background:color-mix(in srgb,var(--surface) 82%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 @media (max-width:560px),((max-height:520px) and (orientation:landscape) and (pointer:coarse)){.mfs .cockpit{padding:5px 8px 6px}.mfs .cockpit .ckg{gap:2px 10px}.mfs .cockpit .ckg div{white-space:nowrap}}
 .fsx{display:none}.mfs .mapwrap .fsx{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center;line-height:0}.mapwrap .fsx svg{display:block;width:16px!important;height:16px!important;flex:none}.mfs .nbg{transform:translateY(46px)}
+@media (max-height:520px) and (orientation:landscape) and (pointer:coarse){
+.mfs:not(.nx):not(.ny){grid-template-rows:auto minmax(0,1fr) 66px}
+.mfs:not(.nx):not(.ny) .v3:not([hidden]),.mfs:not(.nx):not(.ny) .mapwrap:not([hidden]){grid-column:1;grid-row:1/3;order:0;height:100%;min-height:0}
+.mfs:not(.nx):not(.ny) .player{grid-row:2/4}
+.mfs:not(.nx):not(.ny) .mapprof{display:block;grid-column:1;grid-row:3;order:0;height:66px;margin:0;padding:0;border-top:1px solid var(--line);background:var(--surface);overflow:hidden}
+.mfs:not(.nx):not(.ny) .mapprof svg{height:64px;width:100%}.mfs:not(.nx):not(.ny) .mapprof .hgt{font-size:var(--ts)}
+.mfs:not(.nx):not(.ny) .v3stage .v3pl,.mfs:not(.nx):not(.ny) .v3stage .v3rs,.mfs:not(.nx):not(.ny) .v3stage .v3cm{bottom:10px;top:auto}
+}
 </style>
 </head>
 <body>
@@ -1785,7 +1793,7 @@ function profFine(f){
   PFC.id=f.id;PFC.d=d;return d;
 }
 function profile(f){
-  const bo=profMode==="both"&&!!f.pg,W=VWV,H=130,pl=44,pr=bo?46:8,pt=10,pb=22,v=f.pv,sp=profMode==="spd"&&f.pg,PS=profSer(f),a=sp?f.pg:PS.S,n=a.length,un=sp?" km/h":" m";
+  const bo=profMode==="both"&&!!f.pg,land=mfsWant&&mobQ.matches&&innerWidth>innerHeight,W=land?Math.max(300,innerWidth-100):VWV,H=land?64:130,pl=land?36:44,pr=bo?46:land?16:8,pt=land?6:10,pb=land?16:22,v=f.pv,sp=profMode==="spd"&&f.pg,PS=profSer(f),a=sp?f.pg:PS.S,n=a.length,un=sp?" km/h":" m";
   const lo=sp?0:PS.lo,hi=sp?Math.max(...a):PS.hi,rg=sp?Math.max(hi-lo,20)*1.08:PS.rg;
   const x=i=>pl+(W-pl-pr)*i/(n-1),y=h=>pt+(H-pt-pb)*(1-(h-lo)/rg);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${sp?"Geschwindigkeitsverlauf":bo?"Höhenprofil und Geschwindigkeit":PS.ag?"Höhe über Grund":"Höhenprofil"} des Fluges">`;
@@ -2290,6 +2298,7 @@ document.addEventListener("keydown",e=>{
   if(i<0||k<0||k>=flights.length)return;sel=flights[k].id;renderDetail();e.preventDefault();
 });
 let MAPR=9/16,mfsWant=false,OSH=false;
+let _rt;window.addEventListener("resize",()=>{clearTimeout(_rt);_rt=setTimeout(()=>{if(mfsWant&&window.__mfsFit)window.__mfsFit(3)},300)});
 const exitTrueFs=()=>{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
 /* installierte App: Hochformat; nur die Abspielansicht (Vollbild) darf quer */
 const orient=m=>{try{const o=screen.orientation;if(o&&o.lock)o.lock(m).catch(()=>{})}catch(e){}};
@@ -2305,7 +2314,7 @@ function vwCalc(){let on=true;try{on=localStorage.getItem("fb_optp")!=="0"}catch
 function fixSvgText(){
   document.querySelectorAll("#detail svg[role=img], #stats svg[role=img], #book svg[role=img]").forEach(e=>{
     const vb=e.viewBox&&e.viewBox.baseVal?e.viewBox.baseVal.width:0,w=e.getBoundingClientRect().width;
-    if(w>0&&vb>0)e.style.setProperty("--ts",((mobQ.matches?(e.closest(".mapprof")?8.5:11):13)*vb/w).toFixed(2)+"px");
+    if(w>0&&vb>0)e.style.setProperty("--ts",((mobQ.matches?(e.closest(".mapprof")?(innerWidth>innerHeight?6.5:8.5):11):13)*vb/w).toFixed(2)+"px");
   });
 }
 {let fx=0;const again=()=>{cancelAnimationFrame(fx);fx=requestAnimationFrame(fixSvgText)};
@@ -2507,7 +2516,7 @@ function renderDetail(){
       try{new ResizeObserver(fitR).observe(mL)}catch(e){}window.addEventListener("resize",fitR);fitR.run=fitR;mR._fit=fitR;
       optSet();setM(show3);fitR();
       {const ph=()=>mobQ.matches,xb=el("button","ghost sm mfsx","✕");xb.type="button";xb.title=xb.ariaLabel=prefs.lang==="en"?"Close full screen":"Vollbild schliessen";if(document.fullscreenEnabled){/* Vollbild des Geräts (Statusleiste und Navigationsleiste ausblenden) ein- und ausschalten */const fsb=el("button","zb fsx","");fsb.type="button";const en=prefs.lang==="en",fsI=()=>{const on=!!document.fullscreenElement,NS="http://www.w3.org/2000/svg",sv=document.createElementNS(NS,"svg");sv.setAttribute("viewBox","0 0 16 16");sv.setAttribute("width","16");sv.setAttribute("height","16");sv.setAttribute("aria-hidden","true");const pl=document.createElementNS(NS,"path");pl.setAttribute("d",on?"M6 1.5V6H1.5M10 1.5V6h4.5M6 14.5V10H1.5M10 14.5V10h4.5":"M1.5 6V1.5H6M10 1.5h4.5V6M1.5 10v4.5H6M14.5 10v4.5H10");pl.setAttribute("fill","none");pl.setAttribute("stroke","currentColor");pl.setAttribute("stroke-width","1.8");pl.setAttribute("stroke-linecap","round");pl.setAttribute("stroke-linejoin","round");sv.append(pl);fsb.textContent="";fsb.append(sv);fsb.title=fsb.ariaLabel=on?(en?"Leave device full screen":"Gerätevollbild beenden"):(en?"Device full screen":"Gerätevollbild")};fsI();fsb.onclick=()=>{try{if(document.fullscreenElement){const p=document.exitFullscreen();if(p&&p.then)p.then(fsI,fsI).catch(()=>{})}else{/* Vollbild starten und das Gerät ins Querformat drehen */const p=document.documentElement.requestFullscreen();if(p&&p.then)p.then(()=>{orient("landscape");fsI()},fsI).catch(()=>{})}}catch(e){}};document.addEventListener("fullscreenchange",function h(){if(!fsb.isConnected){document.removeEventListener("fullscreenchange",h);return}fsI()});wrap.append(fsb)}mrow.append(xb);
-        const mfsFit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();mfsFit(n-1)}});
+        const mfsFit=window.__mfsFit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();mfsFit(n-1)}});
         const goFs=on=>{mfsWant=on;OSH=false;if(!on)exitTrueFs();if(on){FSINIT=true;try{localStorage.setItem("fb_v3","0")}catch(e){}}orient("portrait");if(!on)MAPPAD=0;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */mfsFit(2)}};
         xb.onclick=()=>{if(history.state&&history.state.mfs){history.back()}else goFs(false)};
         if(ph()){
@@ -5706,7 +5715,8 @@ const CHANGES=[
   "OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden».",
   "Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts.",
   "Handy: Bei geöffneten Optionen im Vollbild füllt die Karte wieder die ganze Breite.",
-  "Handy: Im Vollbild der Karte gibt es oben rechts in der Karte ein Zeichen, das das Gerät in den Vollbildmodus im Querformat schaltet (Status- und Navigationsleiste werden ausgeblendet). Sonst bleibt die App im Hochformat. Es erscheint nur, wenn der Browser das erlaubt."
+  "Handy: Im Vollbild der Karte gibt es oben rechts in der Karte ein Zeichen, das das Gerät in den Vollbildmodus im Querformat schaltet (Status- und Navigationsleiste werden ausgeblendet). Sonst bleibt die App im Hochformat. Es erscheint nur, wenn der Browser das erlaubt.",
+  "Handy quer: Karte und 3D-Ansicht haben im Vollbild jetzt dasselbe Layout (Bedienung rechts) und unten am Rand ist immer das Höhenprofil sichtbar. Die Karte füllt nach dem Drehen den ganzen Rahmen."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7966,6 +7976,7 @@ EN["OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «E
 EN["Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts."]="Phone: the vario in full screen is narrower and can be moved anywhere on the map, including the very top and right.";
 EN["Handy: Bei geöffneten Optionen im Vollbild füllt die Karte wieder die ganze Breite."]="Phone: with the options open in full screen, the map fills the full width again.";
 EN["Handy: Im Vollbild der Karte gibt es oben rechts in der Karte ein Zeichen, das das Gerät in den Vollbildmodus im Querformat schaltet (Status- und Navigationsleiste werden ausgeblendet). Sonst bleibt die App im Hochformat. Es erscheint nur, wenn der Browser das erlaubt."]="Phone: in the full-screen map there is an icon at the top right of the map that switches the device to full-screen mode in landscape (status and navigation bars are hidden). Otherwise the app stays in portrait. It only appears if the browser allows it.";
+EN["Handy quer: Karte und 3D-Ansicht haben im Vollbild jetzt dasselbe Layout (Bedienung rechts) und unten am Rand ist immer das Höhenprofil sichtbar. Die Karte füllt nach dem Drehen den ganzen Rahmen."]="Phone landscape: map and 3D view now have the same full-screen layout (controls on the right) and the elevation profile is always visible along the bottom edge. After rotating, the map fills the whole frame.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
