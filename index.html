@@ -798,6 +798,7 @@ body.mfsb .ovl{z-index:400}
 .map .sbg .sc,.map .nbg .sc{stroke:var(--muted);stroke-width:1.1;opacity:.85}
 .attb{fill:rgba(255,255,255,.4)}.att{fill:#6b7177;font-size:calc(var(--ts,12px)*.6)}
 .zb{color:var(--muted);background:color-mix(in srgb,var(--surface) 82%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+@media (max-width:560px),((max-height:520px) and (orientation:landscape) and (pointer:coarse)){.mfs .cockpit{padding:5px 8px 6px}.mfs .cockpit .ckg{gap:2px 10px}.mfs .cockpit .ckg div{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -2529,10 +2530,12 @@ function renderDetail(){
     /* Flug abspielen: Marke wandert über Karte und Höhenprofil, die Karte folgt bei Zoom */
     {
       const ckL=(d,e)=>prefs.lang==="en"?e:d,ckPos={p:null};try{ckPos.p=JSON.parse(localStorage.getItem("fb_ckpos")||"null")}catch(e){}
-      const ckPlace=a=>{const P=a.parentNode;if(!P||!P.clientWidth||a.hidden)return;const p=ckPos.p;if(!p||typeof p.x!=="number"){a.style.left="";a.style.top="";a.style.bottom="";return}a.style.left=Math.round(Math.max(0,P.clientWidth-a.offsetWidth)*p.x)+"px";a.style.top=Math.round(Math.max(0,P.clientHeight-a.offsetHeight)*p.y)+"px";a.style.bottom="auto"};
+      /* Das Vario ist auf dem Handy verkleinert (transform: scale, Ursprung links unten). Darum rechnet das Verschieben mit der sichtbaren Grösse, sonst bleiben oben und rechts Streifen, die es nicht erreicht. */
+      const ckVis=a=>{const w=a.offsetWidth||1,h=a.offsetHeight||1,r=a.getBoundingClientRect(),sc=Math.min(1,(r.width||w)/w);return{vw:w*sc,vh:h*sc,dy:h-h*sc}};
+      const ckPlace=a=>{const P=a.parentNode;if(!P||!P.clientWidth||a.hidden)return;const p=ckPos.p;if(!p||typeof p.x!=="number"){a.style.left="";a.style.top="";a.style.bottom="";return}const v=ckVis(a);a.style.left=Math.round(Math.max(0,P.clientWidth-v.vw)*p.x)+"px";a.style.top=Math.round(Math.max(0,P.clientHeight-v.vh)*p.y-v.dy)+"px";a.style.bottom="auto"};
       const mkCk=()=>{const a=el("div","cockpit");a.hidden=true;a.title=ckL("Ziehen: verschieben · Doppelklick: zurücksetzen","Drag to move · double-click to reset");let dr=null;
         a.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();const r=a.getBoundingClientRect();dr={ox:e.clientX-r.left,oy:e.clientY-r.top};try{a.setPointerCapture(e.pointerId)}catch(_){}a.classList.add("drag")});
-        a.addEventListener("pointermove",e=>{if(!dr)return;const P=a.parentNode.getBoundingClientRect(),pw=Math.max(1,P.width-a.offsetWidth),ph=Math.max(1,P.height-a.offsetHeight);ckPos.p={x:Math.max(0,Math.min(1,(e.clientX-P.left-dr.ox)/pw)),y:Math.max(0,Math.min(1,(e.clientY-P.top-dr.oy)/ph))};cks.forEach(ckPlace)});
+        a.addEventListener("pointermove",e=>{if(!dr)return;const P=a.parentNode.getBoundingClientRect(),vz=ckVis(a),pw=Math.max(1,P.width-vz.vw),ph=Math.max(1,P.height-vz.vh);ckPos.p={x:Math.max(0,Math.min(1,(e.clientX-P.left-dr.ox)/pw)),y:Math.max(0,Math.min(1,(e.clientY-P.top-dr.oy)/ph))};cks.forEach(ckPlace)});
         const end=()=>{if(!dr)return;dr=null;a.classList.remove("drag");try{localStorage.setItem("fb_ckpos",JSON.stringify(ckPos.p))}catch(e){}};
         a.addEventListener("pointerup",end);a.addEventListener("pointercancel",end);
         a.addEventListener("dblclick",e=>{e.stopPropagation();ckPos.p=null;try{localStorage.removeItem("fb_ckpos")}catch(e2){}cks.forEach(ckPlace)});return a},cks=[mkCk(),mkCk()];wrap.append(cks[0]);v3.stage.append(cks[1]);
@@ -2544,7 +2547,7 @@ function renderDetail(){
         let vz=0;if(tr&&tr.length>2&&tr[0].length>2){const nT=tr.length,j=Math.round(fr*(nT-1)),sh=tr===full?2:0,dtS=f.dur/(nT-1),wS=Math.max(4,(ps._playing?spd:0)*.25),hw=Math.max(0,Math.round(wS/dtS/2)),c=j-sh;let sv=0,sc=0;for(let k=Math.max(0,c-hw);k<=Math.min(nT-1,c+hw);k++){sv+=tr[k][2]||0;sc++}vz=sc?sv/sc:0}else if(pv.length)vz=pv[Math.round(fr*(pv.length-1))]||0;let hd=null;
         if(tr&&tr.length>2){const j=Math.round(fr*(tr.length-1)),a=tr[Math.max(0,j-3)],b=tr[Math.min(tr.length-1,j+3)],dy=b[0]-a[0],dx=(b[1]-a[1])*Math.cos(a[0]*Math.PI/180);if(Math.abs(dx)+Math.abs(dy)>0)hd=(Math.atan2(dx,dy)*180/Math.PI+360)%360}
         const g=gndAt(f,fr),agl=g==null?null:Math.max(0,alt-g),cp=ckL(["N","NO","O","SO","S","SW","W","NW"],["N","NE","E","SE","S","SW","W","NW"]);
-        const cells=[[ckL("Höhe","Altitude"),Math.round(alt)+" m"],[ckL("Über Grund","Above ground"),agl==null?"–":Math.round(agl)+" m"],[ckL("Geschwindigkeit","Speed"),sp==null?"–":Math.round(sp)+" km/h"],[ckL("Gleitzahl","Glide ratio"),sp==null||vz>-.2?"–":dec(Math.min(99,sp/3.6/-vz),1)],[ckL("Flugzeit","Flight time"),fDur(fr*f.dur)],[ckL("XC-Strecke","XC distance"),f.xc?dec(xcLive(f,fr),1)+" km":"–"],(()=>{const w=windAt(f,fr);return[ckL("Wind","Wind"),w?Math.round(w.spd)+" km/h "+cp[Math.round(w.from/45)%8]:"–",w?(w.from+180)%360:null]})()];
+        const cells=[[ckL("Höhe","Altitude"),Math.round(alt)+" m"],[ckL("Über Grund","Above ground"),agl==null?"–":Math.round(agl)+" m"],[mobQ.matches?ckL("Tempo","Speed"):ckL("Geschwindigkeit","Speed"),sp==null?"–":Math.round(sp)+" km/h"],[ckL("Gleitzahl","Glide ratio"),sp==null||vz>-.2?"–":dec(Math.min(99,sp/3.6/-vz),1)],[ckL("Flugzeit","Flight time"),fDur(fr*f.dur)],[ckL("XC-Strecke","XC distance"),f.xc?dec(xcLive(f,fr),1)+" km":"–"],(()=>{const w=windAt(f,fr);return[ckL("Wind","Wind"),w?Math.round(w.spd)+" km/h "+cp[Math.round(w.from/45)%8]:"–",w?(w.from+180)%360:null]})()];
         for(const a of cks){a.hidden=false;a.textContent="";const vr=Math.round(vz*10)/10,v=el("div","ckv",(vr>=0?"+":"−")+dec(Math.abs(vr),1));v.style.color=climbCol(vz);v.append(el("small","","m/s"));const tp=el("div","cktop"),lgi=el("img","cklogo");lgi.src=LOGO_W;lgi.alt="Volaré";lgi.draggable=false;tp.append(v,lgi);const gr=el("div","ckg");for(const[k,t,ang]of cells){const d=el("div"),bb=el("b","",t);if(ang!=null){const ar=el("span","ckw","↑");ar.style.transform="rotate("+Math.round(ang)+"deg)";bb.prepend(ar)}d.append(el("span","",k),bb);gr.append(d)}a.append(tp,gr);ckPlace(a)}
       };
       const bar=el("div","player"),pb=el("button","pbtn","▶"),rs=el("button","pbtn","■"),jb=el("button","pbtn jbtn","+30 s"),sl=el("input"),sp=el("select"),fl2=el("label","pfol"),fc=el("input"),tl=el("span","ptime","");
@@ -5695,7 +5698,8 @@ const CHANGES=[
   "Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorher wurde ganz nah an die Spur herangezoomt). Die Spur hat ausserdem mehr Abstand zum Kartenrand.",
   "Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung.",
   "Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht).",
-  "OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden»."
+  "OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden».",
+  "Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7952,6 +7956,7 @@ EN["Karte: Bei kurzen Flügen zeigt die Karte jetzt mindestens 3 km Breite (vorh
 EN["Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung."]="Buddy tracks: if they are linked to the foreign flight (original IGC), map, elevation profile and 3D view draw them at full resolution, so circles are no longer angular. Only the small version is still stored.";
 EN["Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht)."]="Maps: north arrow, scale, map source and zoom buttons are smaller and more subtle (not in the 3D view).";
 EN["OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden»."]="OneDrive: the sign-in notice is shorter and has the “Sign in again” button right in it.";
+EN["Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts."]="Phone: the vario in full screen is narrower and can be moved anywhere on the map, including the very top and right.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
