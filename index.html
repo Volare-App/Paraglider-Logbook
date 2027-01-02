@@ -808,6 +808,15 @@ body.mfsb .ovl{z-index:400}
 .mfs:not(.nx):not(.ny) .mapprof svg{height:64px;width:100%}.mfs:not(.nx):not(.ny) .mapprof .hgt{font-size:var(--ts)}
 .mfs:not(.nx):not(.ny) .v3stage .v3pl,.mfs:not(.nx):not(.ny) .v3stage .v3rs,.mfs:not(.nx):not(.ny) .v3stage .v3cm{bottom:10px;top:auto}
 }
+@media (max-height:520px) and (orientation:landscape) and (pointer:coarse){
+.mfs .optb{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:38px;height:38px;box-sizing:border-box;padding:0 8px;font-size:.78rem;line-height:1}
+.mfs .optb .chv{width:11px;height:7px;flex:none;display:block}
+.mfs .mfsx{min-height:38px;height:38px;box-sizing:border-box}
+.mfs.osh:not(.nx):not(.ny) .mapR{left:8px;top:8px;width:min(290px,34vw);max-height:calc(100dvh - 66px - 20px);box-sizing:border-box}
+.mfs.osh:not(.nx):not(.ny) .mrow>.optrow,.mfs.osh:not(.nx):not(.ny) .mrow>.v3side:not([hidden]){display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px}
+.mfs.osh:not(.nx):not(.ny) .mrow>.optrow .opt,.mfs.osh:not(.nx):not(.ny) .mrow>.optrow .pdup,.mfs.osh:not(.nx):not(.ny) .mrow>.v3side .opt{margin:0;height:auto;min-height:24px;white-space:nowrap}
+.mfs.osh:not(.nx):not(.ny) .mrow>.optrow,.mfs.osh:not(.nx):not(.ny) .mrow>.v3side:not([hidden]){left:calc(min(290px,34vw) + 16px);right:auto;top:8px;width:min(290px,34vw);max-height:calc(100dvh - 66px - 20px);box-sizing:border-box}
+}
 </style>
 </head>
 <body>
@@ -5716,7 +5725,8 @@ const CHANGES=[
   "Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts.",
   "Handy: Bei geöffneten Optionen im Vollbild füllt die Karte wieder die ganze Breite.",
   "Handy: Im Vollbild der Karte gibt es oben rechts in der Karte ein Zeichen, das das Gerät in den Vollbildmodus im Querformat schaltet (Status- und Navigationsleiste werden ausgeblendet). Sonst bleibt die App im Hochformat. Es erscheint nur, wenn der Browser das erlaubt.",
-  "Handy quer: Karte und 3D-Ansicht haben im Vollbild jetzt dasselbe Layout (Bedienung rechts) und unten am Rand ist immer das Höhenprofil sichtbar. Die Karte füllt nach dem Drehen den ganzen Rahmen."
+  "Handy quer: Karte und 3D-Ansicht haben im Vollbild jetzt dasselbe Layout (Bedienung rechts) und unten am Rand ist immer das Höhenprofil sichtbar. Die Karte füllt nach dem Drehen den ganzen Rahmen.",
+  "Handy quer: Die Optionen im Vollbild liegen in zwei sauberen Feldern nebeneinander, ohne Überlappung und über dem Höhenprofil. Der Knopf «Optionen» hat Text und Pfeil in einer Zeile und dieselbe Höhe wie ✕."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7977,6 +7987,7 @@ EN["Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der 
 EN["Handy: Bei geöffneten Optionen im Vollbild füllt die Karte wieder die ganze Breite."]="Phone: with the options open in full screen, the map fills the full width again.";
 EN["Handy: Im Vollbild der Karte gibt es oben rechts in der Karte ein Zeichen, das das Gerät in den Vollbildmodus im Querformat schaltet (Status- und Navigationsleiste werden ausgeblendet). Sonst bleibt die App im Hochformat. Es erscheint nur, wenn der Browser das erlaubt."]="Phone: in the full-screen map there is an icon at the top right of the map that switches the device to full-screen mode in landscape (status and navigation bars are hidden). Otherwise the app stays in portrait. It only appears if the browser allows it.";
 EN["Handy quer: Karte und 3D-Ansicht haben im Vollbild jetzt dasselbe Layout (Bedienung rechts) und unten am Rand ist immer das Höhenprofil sichtbar. Die Karte füllt nach dem Drehen den ganzen Rahmen."]="Phone landscape: map and 3D view now have the same full-screen layout (controls on the right) and the elevation profile is always visible along the bottom edge. After rotating, the map fills the whole frame.";
+EN["Handy quer: Die Optionen im Vollbild liegen in zwei sauberen Feldern nebeneinander, ohne Überlappung und über dem Höhenprofil. Der Knopf «Optionen» hat Text und Pfeil in einer Zeile und dieselbe Höhe wie ✕."]="Phone landscape: the options in full screen sit in two clean panels side by side, without overlap and above the elevation profile. The «Options» button has text and arrow on one line and the same height as ✕.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
