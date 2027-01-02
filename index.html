@@ -2288,7 +2288,7 @@ document.addEventListener("keydown",e=>{
   const i=flights.findIndex(x=>x.id===sel),k=e.key==="ArrowLeft"?i-1:i+1;
   if(i<0||k<0||k>=flights.length)return;sel=flights[k].id;renderDetail();e.preventDefault();
 });
-let MAPR=9/16,mfsWant=false;
+let MAPR=9/16,mfsWant=false,OSH=false;
 /* installierte App: Hochformat; nur die Abspielansicht (Vollbild) darf quer */
 const orient=m=>{try{const o=screen.orientation;if(o&&o.lock)o.lock(m).catch(()=>{})}catch(e){}};
 const MAPH=()=>Math.round(VWV*((typeof mobQ!=="undefined"&&mfsWant&&mobQ.matches)?MAPR:9/16));
@@ -2503,12 +2503,13 @@ function renderDetail(){
       try{new ResizeObserver(fitR).observe(mL)}catch(e){}window.addEventListener("resize",fitR);fitR.run=fitR;mR._fit=fitR;
       optSet();setM(show3);fitR();
       {const ph=()=>mobQ.matches,xb=el("button","ghost sm mfsx","✕");xb.type="button";xb.title=xb.ariaLabel=prefs.lang==="en"?"Close full screen":"Vollbild schliessen";mrow.append(xb);
-        const goFs=on=>{mfsWant=on;if(on){FSINIT=true;try{localStorage.setItem("fb_v3","0")}catch(e){}}orient(on?"any":"portrait");if(!on)MAPPAD=0;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */const fit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();fit(n-1)}});fit(2)}};
+        const mfsFit=n=>requestAnimationFrame(()=>{const w=document.querySelector(".mfs .mapwrap");if(!w||!mfsWant)return;const cw=w.clientWidth,ch=w.clientHeight;if(cw<50||ch<50)return;const m=Math.max(.15,Math.min(1.8,ch/cw));if(Math.abs(m-MAPR)>.003&&n>0){MAPR=m;KEEPP=PLAYS?PLAYS():null;rdKeep();mfsFit(n-1)}});
+        const goFs=on=>{mfsWant=on;OSH=false;if(on){FSINIT=true;try{localStorage.setItem("fb_v3","0")}catch(e){}}orient(on?"any":"portrait");if(!on)MAPPAD=0;if(on){try{history.pushState({mfs:1},"")}catch(e){}}if(on){const portrait=innerHeight>=innerWidth;MAPR=Math.max(.15,Math.min(1.8,(innerHeight-(portrait?290:240))/Math.max(300,innerWidth)))}else MAPR=9/16;KEEPP=PLAYS?PLAYS():null;rdKeep();if(on){/* tatsächliche Rahmengrösse übernehmen, damit die Karte den Rahmen ganz füllt (kein grauer Balken) */mfsFit(2)}};
         xb.onclick=()=>{if(history.state&&history.state.mfs){history.back()}else goFs(false)};
         if(ph()){
           if(mfsWant){MAP.classList.add("mfs");document.body.classList.add("mfsb");MAP.prepend(topw);mR.hidden=false;ob.classList.remove("on");ob.removeAttribute("aria-pressed");ob.textContent=prefs.lang==="en"?"Options":"Optionen";
-            const obSet=()=>{const open=MAP.classList.contains("osh"),NS="http://www.w3.org/2000/svg",ch=document.createElementNS(NS,"svg"),pl=document.createElementNS(NS,"polyline");ch.setAttribute("viewBox","0 0 12 7");ch.setAttribute("aria-hidden","true");ch.setAttribute("class","chv");pl.setAttribute("points",open?"1.5,5.5 6,1.5 10.5,5.5":"1.5,1.5 6,5.5 10.5,1.5");pl.setAttribute("fill","none");pl.setAttribute("stroke","currentColor");pl.setAttribute("stroke-width","1.8");pl.setAttribute("stroke-linecap","round");pl.setAttribute("stroke-linejoin","round");ch.append(pl);ob.textContent="";ob.append(el("span","",prefs.lang==="en"?"Options":"Optionen"),ch);ob.setAttribute("aria-expanded",open)};obSet();
-            ob.onclick=()=>{MAP.classList.toggle("osh");ob.classList.toggle("on",MAP.classList.contains("osh"));obSet()};
+            const obSet=()=>{const open=MAP.classList.contains("osh"),NS="http://www.w3.org/2000/svg",ch=document.createElementNS(NS,"svg"),pl=document.createElementNS(NS,"polyline");ch.setAttribute("viewBox","0 0 12 7");ch.setAttribute("aria-hidden","true");ch.setAttribute("class","chv");pl.setAttribute("points",open?"1.5,5.5 6,1.5 10.5,5.5":"1.5,1.5 6,5.5 10.5,1.5");pl.setAttribute("fill","none");pl.setAttribute("stroke","currentColor");pl.setAttribute("stroke-width","1.8");pl.setAttribute("stroke-linecap","round");pl.setAttribute("stroke-linejoin","round");ch.append(pl);ob.textContent="";ob.append(el("span","",prefs.lang==="en"?"Options":"Optionen"),ch);ob.setAttribute("aria-expanded",open)};if(OSH)MAP.classList.add("osh");ob.classList.toggle("on",OSH);obSet();
+            ob.onclick=()=>{MAP.classList.toggle("osh");OSH=MAP.classList.contains("osh");ob.classList.toggle("on",OSH);obSet();/* Karte an die neue Rahmengrösse anpassen, sonst bleibt seitlich ein Streifen */setTimeout(()=>mfsFit(2),80)};
             if(v3.stage)v3.stage.classList.add("fs")}
           else{let dn0=null;const tap=t=>{t.addEventListener("pointerdown",e=>{dn0={x:e.clientX,y:e.clientY}});t.addEventListener("click",e=>{if(!ph()||!dn0||e.target.closest&&e.target.closest("button,select,input,a"))return;if(Math.hypot(e.clientX-dn0.x,e.clientY-dn0.y)<10)goFs(true)})};tap(wrap);if(v3.stage)tap(v3.stage)}
         }
@@ -5699,7 +5700,8 @@ const CHANGES=[
   "Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen Karte, Höhenprofil und 3D-Ansicht sie in voller Auflösung, also ohne eckige Kreise. Gespeichert wird weiterhin die kleine Fassung.",
   "Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht).",
   "OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden».",
-  "Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts."
+  "Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts.",
+  "Handy: Bei geöffneten Optionen im Vollbild füllt die Karte wieder die ganze Breite."
 ];
 async function dlLatest(host){
   const en=prefs.lang==="en",T=(d,e)=>en?e:d;
@@ -7957,6 +7959,7 @@ EN["Buddy-Tracks: Sind sie mit dem Fremdflug (Original-IGC) verknüpft, zeichnen
 EN["Karten: Nordpfeil, Massstab, Kartenquelle und Zoom-Tasten sind kleiner und dezenter (nicht in der 3D-Ansicht)."]="Maps: north arrow, scale, map source and zoom buttons are smaller and more subtle (not in the 3D view).";
 EN["OneDrive: Der Hinweis zur Anmeldung ist kürzer und hat direkt den Knopf «Erneut anmelden»."]="OneDrive: the sign-in notice is shorter and has the “Sign in again” button right in it.";
 EN["Handy: Das Vario im Vollbild ist schmäler und lässt sich überall auf der Karte hinschieben, auch ganz nach oben und rechts."]="Phone: the vario in full screen is narrower and can be moved anywhere on the map, including the very top and right.";
+EN["Handy: Bei geöffneten Optionen im Vollbild füllt die Karte wieder die ganze Breite."]="Phone: with the options open in full screen, the map fills the full width again.";
 EN["Viele Korrekturen in der 3D-Ansicht: Gelände ohne überstehende Ränder, Zoom bis nah ans Gelände"]="Many fixes in the 3D view: terrain without overhanging edges, zoom close to the terrain";
 EN["In den aufgeklappten Kennzahlen eines Gleitschirms steht jetzt die Beschriftung über dem Wert, wie im Dashboard. Die Rekord-Werte sind anklickbar und öffnen den Flug, mit dem der Rekord geflogen wurde."]="In the expanded key figures of a glider, the label now sits above the value, as on the dashboard. The record values are clickable and open the flight the record was flown on.";
 EN["Die aufgeklappten Kennzahlen eines Gleitschirms in der Statistik sind aufgeräumt: Zahlen, die schon in der Zeile stehen, kommen nicht mehr doppelt vor. Die Felder sitzen in einem festen Raster mit 4 Spalten, das Datum der Rekorde steht in einer eigenen Zeile, und die Überschriften haben den gleichen Stil wie sonst in der Statistik."]="The expanded key figures of a glider in the statistics are tidied up: numbers already shown in the row no longer appear twice. The fields sit in a fixed 4-column grid, the date of the records has its own line, and the headings use the same style as elsewhere in the statistics.";
